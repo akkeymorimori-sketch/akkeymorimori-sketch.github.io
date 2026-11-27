@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["CJ7RNPHKKU.io.github.akkeymorimori.gakulog"],
+        "components": [
+          { "/": "/jikanwari/s.html", "?": { "c": "GK-*" }, "comment": "がくログ：時間割の共有リンクをアプリで開く" }
+        ]
+      }
+    ]
+  }
+}

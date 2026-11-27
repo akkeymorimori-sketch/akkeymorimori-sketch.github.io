@@ -1,0 +1,2 @@
+# GitHub Pages（Jekyll）は「.」で始まるフォルダを出さないので、ユニバーサルリンク・App Links の確かめ用ファイルを出すために足す
+include: [".well-known"]
