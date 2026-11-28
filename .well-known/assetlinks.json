@@ -1,0 +1,13 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.akkeymorimori.gakulog",
+    "sha256_cert_fingerprints": [
+      "DD:37:91:65:93:D9:66:46:3B:81:AD:F7:98:D8:63:38:35:CC:09:A3:E4:49:55:E2:BC:49:1D:2D:C4:0D:90:E9",
+      "F3:24:A8:AB:6C:34:BE:0D:F6:3D:B2:FE:E1:58:26:E1:C3:31:DB:A0:8C:CB:82:57:7A:22:7F:D2:AE:A5:0F:22",
+      "3F:F2:2F:84:3C:B6:3A:FF:0E:04:78:5C:DB:6F:0F:F7:7B:D8:EE:D2:BB:CF:B6:F6:C0:DD:16:27:75:90:8D:CB",
+      "C1:EB:80:F7:A6:1B:C2:80:05:6A:AE:16:FE:87:F8:66:AB:B0:73:6C:D3:FD:9F:28:29:D1:17:74:CB:23:81:DC"
+    ]
+  }
+}]
