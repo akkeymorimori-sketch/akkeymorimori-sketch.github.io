@@ -1,0 +1,1 @@
+{"name":"bakage-ranking","private":true,"type":"module","scripts":{"deploy":"wrangler deploy"},"devDependencies":{"wrangler":"4.177.0"}}
