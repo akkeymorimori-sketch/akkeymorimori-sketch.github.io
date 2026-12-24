@@ -1,7 +1,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import {rescore,check} from './rescore.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
-const BOARDS={'hayaben-cls':'cls','hayaben-gym':'gym'};
+const BOARDS={'hayaben-cls':'cls','hayaben-gym':'gym','test-cls':'cls'}; // test-cls は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
