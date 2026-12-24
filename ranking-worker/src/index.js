@@ -1,7 +1,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import {rescore,check} from './rescore.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
-const BOARDS={'hayaben-cls':'cls','hayaben-gym':'gym','test-cls':'cls'}; // test-cls は動作確認用。ゲームには出ない
+const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','test-cls':'cls'}; // test-cls は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
@@ -25,7 +25,7 @@ export class Board extends DurableObject{
     if(!/^[a-z0-9]{16}$/.test(b.pid))return{error:'pid'};
     const end=b.end,bad=check(b.log,end,stage);if(bad)return{error:'check',why:bad};
     if(now-r.at<end*1000-1500)return{error:'check',why:'fast'};
-    const real=rescore(b.log,end),s=Math.round(+b.score);
+    const real=rescore(b.log,end,stage),s=Math.round(+b.score);
     if(!(s>=1)||Math.abs(real-s)>40+s*.03)return{error:'check',why:'score'};
     this.sql.exec('DELETE FROM runs WHERE id=?',String(b.run)); // 1回の記録で登録できるのは1度だけ
     const c=end>=89.9&&b.clear===true?1:0,d=day(now);
