@@ -11,40 +11,39 @@
 <meta property="og:url" content="https://akkeymorimori-sketch.github.io/games/">
 <meta property="og:image" content="https://akkeymorimori-sketch.github.io/games/hayaben/thumb.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23e2321f'/><path d='M12 8l12 8-12 8z' fill='%23fff'/></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f8c800'/><path d='M12 8l12 8-12 8z' fill='%231b1c1e'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;900&display=swap">
 <style>
+:root{color-scheme:light;--ink:#1b1c1e;--sub:#5d6166;--tape:#f8c800}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#ffd61f;color:#17130a;font:500 17px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-header,main,footer{max-width:1120px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
-header{padding-top:clamp(28px,5vw,56px)}
-h1,h2,.play{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400}
-h1{font-size:clamp(34px,7.4vw,84px);line-height:1.08;margin:0;text-wrap:balance}
-header p{margin:14px 0 clamp(20px,3vw,34px);font-weight:700}
-#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
-a.g{display:flex;flex-direction:column;background:#17130a;color:#fff;text-decoration:none;border-radius:14px;overflow:hidden}
-a.g:first-child{grid-column:1/-1}
-a.g img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;transition:transform .35s}
-a.g:hover img{transform:scale(1.025)}a.g .p{overflow:hidden}
-a.g:focus-visible{outline:5px solid #e2321f;outline-offset:4px}
-.b{padding:clamp(16px,2.6vw,30px);display:grid;gap:6px 28px;flex:1}
-h2{font-size:clamp(26px,4.2vw,46px);line-height:1.15;margin:0}
-.b p{margin:0;max-width:40em}.l{font-weight:700;color:#ffd61f}.m{font-size:15px;color:#d5cfbf}
-.play{background:#e2321f;color:#fff;font-size:21px;padding:12px 30px;border-radius:10px;justify-self:start;align-self:end;margin-top:10px}
-@media(min-width:820px){a.g:first-child{display:grid;grid-template-columns:1.75fr 1fr}a.g:first-child img{height:100%}a.g:first-child .b{align-content:center;gap:12px}a.g:first-child .play{font-size:28px;padding:16px 44px;align-self:start}h1 br{display:none}h1{font-size:clamp(44px,6.4vw,76px)}}
-@media(max-width:620px){#list{grid-template-columns:minmax(0,1fr)}.play{justify-self:stretch;text-align:center}}
-footer{padding-block:30px 44px;font-size:15px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
+header,main,footer{max-width:1080px;margin:auto;padding-inline:clamp(20px,4vw,40px)}
+header{padding-top:clamp(28px,6vw,72px);padding-bottom:clamp(20px,3.4vw,40px)}
+h1,h2{font-weight:900;margin:0;line-height:1.3}
+h1{font-size:clamp(25px,3.4vw,36px)}
+p{margin:0;color:var(--sub);text-wrap:pretty;word-break:auto-phrase}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:clamp(26px,4vw,48px) clamp(24px,3.6vw,44px)}
+a.g{color:inherit;text-decoration:none;display:block}
+/* 床の「置き場」テープ：ふだんは四隅だけ、選ぶとつながって枠になる */
+.p{--l:26px;--w:4px;padding:11px;margin:0 -11px 6px;transition:background-size .22s ease-out;
+background:linear-gradient(var(--tape) 0 0) 0 0,linear-gradient(var(--tape) 0 0) 0 0,linear-gradient(var(--tape) 0 0) 100% 0,linear-gradient(var(--tape) 0 0) 100% 0,linear-gradient(var(--tape) 0 0) 0 100%,linear-gradient(var(--tape) 0 0) 0 100%,linear-gradient(var(--tape) 0 0) 100% 100%,linear-gradient(var(--tape) 0 0) 100% 100%;background-repeat:no-repeat;
+background-size:var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l)}
+a.g:hover .p,a.g:focus-visible .p,a.g:active .p{background-size:100% var(--w),var(--w) 100%,100% var(--w),var(--w) 100%,100% var(--w),var(--w) 100%,100% var(--w),var(--w) 100%}
+a.g:focus-visible{outline:3px solid var(--ink);outline-offset:14px}
+.p img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+h2{font-size:clamp(20px,2.2vw,24px)}
+footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width:none;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){.p{transition:none}}
 </style>
 </head>
 <body>
-<header><h1>akkeyの<br>バカゲー置き場</h1><p>インストールもログインもなし。押したらすぐ始まります。</p></header>
+<header><h1>akkeyのバカゲー置き場</h1><p>ログインなしで、すぐ遊べます。</p></header>
 <main><div id="list"></div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
-<footer>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。</footer>
+<footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。</p></footer>
 <script src="games.js?v=4"></script>
 <script>
 {const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
-for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img'),b=el('div','b');a.href=g.id+'/';i.src=g.img;i.alt=g.title+'の画面';i.width=1200;i.height=630;p.append(i);b.append(el('h2','',g.title),el('p','l',g.lead),el('p','',g.text),el('p','m',g.meta),el('span','play','遊ぶ'));a.append(p,b);document.getElementById('list').append(a)}}
+for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt='';i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
 </script>
 </body>
 </html>
