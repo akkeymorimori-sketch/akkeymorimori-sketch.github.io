@@ -1,13 +1,13 @@
 import * as T from '../lib/three.module.min.js';
 import{world}from'./world.js';import{crowd,place,crowdU}from'./crowd.js';import{principal}from'./principal.js';import{loadWig,hairU}from'./wig.js';
-import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,TRIES}from'./logic.js';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js';
+import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,clean,points,gap}from'./logic.js?v=2';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js?v=2';
 const $=i=>document.getElementById(i),V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.random()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(pointer:coarse)').matches;
 const store={get(k,d){try{const v=localStorage.getItem('katsura.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('katsura.'+k,JSON.stringify(v));}catch(e){}}};
-let best=+store.get('best',0)||0,found=new Set([].concat(store.get('found',[])).filter(x=>LIST.some(l=>l[0]==x)));
+let best=+store.get('pt',0)||cm(+store.get('best',0)||0),found=new Set([].concat(store.get('found',[])).filter(x=>LIST.some(l=>l[0]==x)));
 
 // 今日の校長の記録（日付が変わったら空から）
-let day=store.get('day',null);const left=()=>Math.max(0,TRIES-dayRec(today()).n),today=()=>dayOf(rank.now()),dayRec=d=>day&&day.d==d&&isFinite(day.best)&&isFinite(day.n)?day:(day={d,best:0,n:0});
+let day=store.get('day2',null);const today=()=>dayOf(rank.now()),dayRec=d=>day&&day.d==d&&isFinite(day.best)&&isFinite(day.n)?day:(day={d,best:0,n:0});
 
 // ───── せりふ。どれも、うっかり今の状況を言い当てている
 const TALK=[['えー、みなさん、おはようございます。','えー、今日は、大切なお話が、三つあります。','頭の片すみに、置いておいてください。','えー、人は、見た目では、ありません。','隠しごとは、いつか必ず、明らかになります。','目標は、高ければ高いほど、よろしい。','えー、先生にも、若い頃が、ありました。','上には、上が、あります。','身だしなみの乱れは、心の乱れです。','えー、大事なのは、中身です。','失って、初めて気づくものが、あります。','常に、上を、目指しましょう。'],
@@ -64,14 +64,14 @@ function sub(t,big){$('sub').textContent=t||'';$('sub').classList.toggle('big',!
 function say(lv){const l=TALK[Math.min(lv,4)];let t=pick(l);if(t==S.last)t=l[(l.indexOf(t)+1)%l.length];S.last=t;S.tl={t,i:0,d:0,rest:.9+Math.random()*.7};sub(t);}
 function hush(){S.tl=null;S.open=0;S.syOn=0;snd.syl(false);}
 function nextItem(){const un=LIST.map(l=>l[0]).filter(x=>!found.has(x));if(!S.runs&&!found.size)return'mini';return un.length&&Math.random()<.7?pick(un):pick(LIST)[0];}
-function title(){S.m='title';S.t=0;S.g=null;S.drop=null;S.laugh=0;hush();sub('');show('title',true);show('end',false);show('hud',false);show('load',false);S.day=today();const k=dayRec(S.day),n=left();$('go').hidden=!n;$('go').textContent=`今日の校長を釣る（あと${n}回）`;$('free').className=n?'plain':'go';$('over').hidden=!!n;$('td').textContent=k.n?`今日 ${k.best?fmt(k.best):'記録なし'}`:'';$('tb').textContent=best?`自己ベスト ${fmt(best)}`:'';$('tf').textContent=found.size?`カツラの下 ${found.size}/${LIST.length} 発見`:'';reset();}
-function reset(){P.reset();S.g=create(S.mode=='day'?daySeed(S.day):(Math.random()*2**31)|0);S.look=null;S.mt=0;S.lv=0;S.shot=null;S.want=false;S.itemS=0;S.itemV=0;S.drop=null;S.laugh=0;S.capY=0;setItem(nextItem());}
-function begin(mode){if(mode=='day'||mode=='free')S.mode=mode;S.used=false;if(S.mode=='day'&&!left())S.mode='free';S.day=today();snd.start();reset();S.runs++;S.hold=false;S.m='intro';S.t=0;S.dur=S.runs>1?1.0:2.1;show('title',false);show('end',false);show('hud',true);$('hud').className='';$('m').textContent='0cm';$('hint').textContent='押しているあいだ、上がる';$('hint').style.opacity=1;say(0);}
+function title(){S.m='title';S.t=0;S.g=null;S.drop=null;S.laugh=0;hush();sub('');show('title',true);show('end',false);show('hud',false);show('load',false);S.day=today();const k=dayRec(S.day);$('td').textContent=k.n?`今日 ${k.best?k.best+'点':'記録なし'}`:'';$('tb').textContent=best?`自己ベスト ${best}点`:'';$('tf').textContent=found.size?`カツラの下 ${found.size}/${LIST.length} 発見`:'';reset();}
+function reset(){P.reset();S.n=S.mode=='day'?dayRec(S.day).n+1:0;S.g=create(S.mode=='day'?daySeed(S.day):(Math.random()*2**31)|0,S.n);S.look=null;S.mt=0;S.lv=0;S.shot=null;S.want=false;S.itemS=0;S.itemV=0;S.drop=null;S.laugh=0;S.capY=0;setItem(nextItem());}
+function begin(mode){if(mode=='day'||mode=='free')S.mode=mode;S.used=false;S.day=today();snd.start();reset();S.runs++;S.hold=false;S.m='intro';S.t=0;S.dur=S.runs>1?1.0:2.1;show('title',false);show('end',false);show('hud',true);$('hud').className='';$('m').textContent='0cm';$('hint').textContent='押しているあいだ、上がる';$('hint').style.opacity=1;say(0);}
 function press(on){if(on&&S.m=='intro'&&S.t>.35){S.t=Math.max(S.t,S.dur-.02);}S.hold=on;$('hud').classList.toggle('dn',on);}
 function finish(ok){hush();$('m').textContent=fmt(S.g.peak);S.m=ok?'land':'fail';S.why=ok?null:S.g.why;S.t=0;S.hold=false;$('hud').classList.remove('dn');$('hud').className='over';
-  S.dayBest=false;if(S.mode=='day'){const k=dayRec(S.day);S.dayBest=ok&&S.g.peak>k.best;if(S.dayBest){k.best=S.g.peak;const p={run:null,log:[...S.g.log],cm:cm(S.g.peak)};
-      S.run?.then(id=>{if(!id)return;p.run=id;if(!k.post||p.cm>=k.post.cm)k.post=p;store.set('day',k);rkUi();});}store.set('day',k);}
-  if(ok){snd.plop();S.laugh=.5;found.add(itemId);store.set('found',[...found]);S.rec=S.g.peak;S.isBest=S.rec>best;if(S.isBest){best=S.rec;store.set('best',best);}sub(['…えー、以上です。','…はい。では、本日は、ここまで。'][S.g.rank==2?0:1]);setTimeout(()=>S.m=='land'&&snd.clap(2.6),700);}
+  S.pt=ok?points(S.g):0;S.dayBest=false;if(S.mode=='day'){const k=dayRec(S.day);S.dayBest=S.pt>k.best;if(S.dayBest){k.best=S.pt;const p={run:null,log:[...S.g.log],pt:S.pt};
+      S.run?.then(id=>{if(!id)return;p.run=id;if(!k.post||p.pt>=k.post.pt)k.post=p;store.set('day2',k);rkUi();});}store.set('day2',k);}
+  if(ok){snd.plop();S.laugh=.5;found.add(itemId);store.set('found',[...found]);S.rec=S.g.peak;S.isBest=S.pt>best;if(S.isBest){best=S.pt;store.set('pt',best);}sub(['…えー、以上です。','…はい。では、本日は、ここまで。'][S.g.rank==2?0:1]);setTimeout(()=>S.m=='land'&&snd.clap(2.6),700);}
   else{S.rec=S.g.peak;found.add(itemId);store.set('found',[...found]);S.shot=null;if(S.g.why=='touch'){sub('…………');snd.thud();S.look={x:-.30,y:.42};}else{sub('');S.drop={v:V(S.g.vx*1.2,-1.1,S.g.vz+.4),p:wig.position.clone(),a:0,rest:0};S.look={x:-.05,y:-.45};}}}
 const shotCv=document.createElement('canvas');shotCv.width=900;shotCv.height=900;
 function grab(){  // いま描いた画面から、正方形に写真を切り取る
@@ -88,14 +88,14 @@ function tick(dt,draw=true){
   if(S.m=='title'&&S.day!=today())title();S.t+=dt;const g=S.g;crowdU.tm.value+=dt;hairU.time.value+=dt;shaft.material.uniforms.t.value+=dt;
   if(S.m=='intro'&&S.t>=S.dur){S.m='play';S.t=0;snd.hook();}
   if(S.m=='play'){S.acc+=dt;while(S.acc>=DT){S.acc-=DT;step(g,S.hold);for(const e of g.ev){
-      if(e=='lift'){if(S.mode=='day'&&!S.used){S.used=true;const k=dayRec(S.day);k.n++;store.set('day',k);S.run=rank.start(S.day);}  // 浮いた時点で1回。途中で閉じても戻らない
+      if(e=='lift'){if(S.mode=='day'&&!S.used){S.used=true;const k=dayRec(S.day);k.n=S.n;store.set('day2',k);S.run=rank.start(S.day,S.n);}  // 浮いた時点で1回。途中で閉じても戻らない
         snd.pop();$('hint').textContent='離すと、下がる';S.gig=.5;}
       else if(e=='again'){$('hint').textContent='もっと長く押す';}
       else if(e.startsWith('level')){S.lv=+e[5];hush();say(S.lv);if(S.lv==4)$('hud').classList.add('danger');}
       else if(e=='fake'){P.fake(Math.random()<.6?'brow':'mouth');}
       else if(e=='land'){finish(true);}else if(e=='fail')finish(false);}
       if(S.m!='play')break;}
-    if(S.m=='play'){if(g.v<0&&g.peak>S.capY+.02&&g.y>.12&&!S.want){S.want=true;S.capY=g.peak;}snd.reel(g.v,dt);$('m').textContent=fmt(Math.max(0,g.state=='air'?g.y:0));$('hint').style.opacity=g.v>0&&g.y>2.2?0:1;if(g.y>.5&&g.v<0)$('hint').textContent=Math.hypot(g.x,g.z)>R.LAND*.9?'揺れが大きい。真上に来たときに':'頭に戻せば、記録になる';}
+    if(S.m=='play'){if(g.v<0&&g.peak>S.capY+.02&&g.y>.12&&!S.want){S.want=true;S.capY=g.peak;}snd.reel(g.v,dt);$('m').textContent=fmt(Math.max(0,g.state=='air'?g.y:0));$('hint').style.opacity=g.v>0&&g.y>2.2?0:1;if(g.y>.5&&g.v<0)$('hint').textContent=Math.hypot(g.x,g.z)>R.LAND*.9?'揺れが大きい。真上に来たときに':'真ん中に戻すほど、高得点';}
   }
   // 話す
   if(S.tl&&S.m!='title'){const l=S.tl;S.sy-=dt;if(l.i<l.t.length){if(S.sy<=0){const c=l.t[l.i++],q='、。…？'.includes(c);S.syOn=!q;S.sy=q?(c=='…'?.22:.26):.115;snd.syl(!q,l.i<4?1.12:1);S.open=q?0:.25+Math.random()*.6;}}
@@ -153,8 +153,8 @@ let card=null,shareText='';
 async function result(ok){
   S.m='end';S.bad=!ok;S.t=0;sub('');show('hud',false);const h=fmt(S.rec),nm=LIST.find(l=>l[0]==itemId)[1];
   const D=S.mode=='day',k=D?dayRec(S.day):null;
-  shareText=(D?`【${dayName(S.day)}】\n`:'')+(ok?`校長のカツラを ${h} 浮かせました（${grade(S.rec)}）\n下から出てきたもの：${nm}`:S.why=='touch'?`校長のカツラを ${h} まで浮かせたところで、校長と目が合いました`:`校長のカツラを ${h} 浮かせて、頭に戻しそこねました`)+(D?`\n${k.n}/${TRIES}回目`:'');
-  $('eh').textContent=ok?((D?S.dayBest:S.isBest)?(D?'今日のベスト':'自己ベスト'):'記録成立'):S.why=='touch'?'見つかりました':'戻しそこねました';$('ep').textContent=`カツラの下：${nm}（${found.size}/${LIST.length} 発見）`;const n=left();$('again').textContent=D?(n?`もう一回（あと${n}回）`:'練習する'):'もう一回';$('swap').hidden=!n;$('swap').textContent=D?'練習する':`今日の校長へ（あと${n}回）`;$('eb').textContent=D?(S.dayBest&&n?'':k.best?`今日のベスト ${fmt(k.best)}。`:'今日は記録なし。')+(n?`${k.n}回目の挑戦`:'今日の3回はおしまい。次の校長は0時から'):ok?(S.isBest?'':`自己ベスト ${fmt(best)}`):best?`自己ベスト ${fmt(best)}`:'まだ記録なし';$('copy').textContent=navigator.share?'シェアする':'結果をコピー';
+  shareText=(D?`【${dayName(S.day)}】\n`:'')+(ok?`校長のカツラを ${h} 浮かせました（${grade(S.rec)}）\n戻しのズレ ${gap(S.g)}、合計 ${S.pt}点\n下から出てきたもの：${nm}`:S.why=='touch'?`校長のカツラを ${h} まで浮かせたところで、校長と目が合いました`:`校長のカツラを ${h} 浮かせて、頭に戻しそこねました`)+(D?`\n${k.n}回目の挑戦`:'');
+  $('eh').textContent=ok?((D?S.dayBest:S.isBest)?(D?'今日のベスト':'自己ベスト'):'記録成立'):S.why=='touch'?'見つかりました':'戻しそこねました';$('ep').textContent=`カツラの下：${nm}（${found.size}/${LIST.length} 発見）`;$('swap').textContent=D?'練習する':'今日の校長へ';$('es').hidden=!ok;$('es').textContent=ok?`高さ ${cm(S.rec)}点 ＋ 戻し ${clean(S.g)}点 ＝ ${S.pt}点`:'';$('eb').textContent=D?(S.dayBest?'':k.best?`今日のベスト ${k.best}点。`:'今日は記録なし。')+`${k.n}回目の挑戦`:ok&&S.isBest?'':best?`自己ベスト ${best}点`:'まだ記録なし';$('copy').textContent=navigator.share?'シェアする':'結果をコピー';
   try{await Promise.race([Promise.all(['800 60px "Shippori Mincho B1"','700 30px "Shippori Mincho B1"'].map(f=>document.fonts.load(f,'表彰状校長頭'))),new Promise(q=>setTimeout(q,900))]);}catch(e){}
   if(S.m!='end')return;rkUi();certificate(ok,h,nm);$('img').alt=shareText;show('end',true);$('again').focus({preventScroll:true});
 }
@@ -167,8 +167,8 @@ function certificate(ok,h,nm){
   for(const[a,b,q]of[[X+36,36,0],[1164,36,1],[1164,594,2],[X+36,594,3]]){x.save();x.translate(a,b);x.rotate(q*Math.PI/2);for(let i=0;i<3;i++){x.beginPath();x.arc(0,0,20+i*11,0,Math.PI/2);x.stroke();}x.restore();}
   const m=X+Wd/2;x.textAlign='center';x.fillStyle='#1d1611';const sp=(t,y,f,k)=>{x.font=f;const z=[...t],ws=z.map(q=>x.measureText(q).width+k);let a=m-(ws.reduce((p,q)=>p+q)-k)/2;x.textAlign='left';z.forEach((q,i)=>{x.fillText(q,a,y);a+=ws[i];});x.textAlign='center';};
   sp(ok?'表彰状':'反省文',132,F(800,70),34);
-  x.font=F(800,h.length>5?100:116);x.fillStyle=ok?'#8c1420':'#3a3430';x.fillText(h,m,268);x.fillStyle='#1d1611';x.font=F(700,30);x.fillText(ok?grade(S.rec):'（幻の記録）',m,318);
-  x.font=F(700,25);const L=ok?['あなたは 全校朝礼において','校長先生のカツラを だれよりも静かに','高々と浮かせ 元に戻しました',`下から出てきたのは ${nm} でした`]:S.why=='touch'?['わたしは 全校朝礼において','校長先生のカツラを浮かせている最中に','校長先生と 目が合ってしまいました','もうしません たぶん']:['わたしは 全校朝礼において','校長先生のカツラを浮かせましたが','頭に戻しそこねました','いま 演台の上にあります'];L.forEach((t,i)=>x.fillText(t,m,372+i*39));
+  x.font=F(800,h.length>5?100:116);x.fillStyle=ok?'#8c1420':'#3a3430';x.fillText(h,m,268);x.fillStyle='#1d1611';x.font=F(700,30);x.fillText(ok?`${grade(S.rec)}　合計 ${S.pt}点`:'（幻の記録）',m,318);
+  x.font=F(700,25);const L=ok?['あなたは 全校朝礼において','校長先生のカツラを だれよりも静かに',`高々と浮かせ ズレ${gap(S.g)}で戻しました`,`下から出てきたのは ${nm} でした`]:S.why=='touch'?['わたしは 全校朝礼において','校長先生のカツラを浮かせている最中に','校長先生と 目が合ってしまいました','もうしません たぶん']:['わたしは 全校朝礼において','校長先生のカツラを浮かせましたが','頭に戻しそこねました','いま 演台の上にあります'];L.forEach((t,i)=>x.fillText(t,m,372+i*39));
   x.font=F(700,21);x.textAlign='left';x.fillText('校長のカツラ釣り　'+(S.mode=='day'?dayName(S.day):'練習'),X+72,562);x.save();x.translate(1108,549);x.rotate(-.06);x.strokeStyle=x.fillStyle='rgba(176,24,28,.88)';x.lineWidth=5;x.strokeRect(-34,-34,68,68);x.font=F(800,29);x.textAlign='center';x.fillText(ok?'校長':'反省',0,-2);x.fillText(ok?'之印':'中',0,28);x.restore();
   card=c;$('img').src=c.toDataURL('image/jpeg',.9);
 }
@@ -182,7 +182,7 @@ async function share(){
 // 順位表の入口とまわりの表示
 function rkUi(){if(!rank.on)return;const p=rank.canPost(),m=rank.mine(),f=rank.first(),mt=m&&m.day==today();
   $('rk2').textContent=p?'順位表に載せる':'順位表';$('rk2').className='rkb '+(p?'':'plain');
-  $('rkl').textContent=mt?`いま ${m.count}人中 ${m.r}位`:f?`今日の1位 ${fmt(f.s/100)}（${f.n}）`:'';$('er').textContent=S.mode=='day'&&mt?`今日の順位 ${m.count}人中 ${m.r}位`:'';}
+  $('rkl').textContent=mt?`いま ${m.count}人中 ${m.r}位`:f?`今日の1位 ${f.s}点（${f.n}）`:'';$('er').textContent=S.mode=='day'&&mt?`今日の順位 ${m.count}人中 ${m.r}位`:'';}
 
 // ───── 操作
 const st=$('stage');let pid=null;
@@ -193,6 +193,6 @@ addEventListener('keydown',e=>{if(rank.isOpen()||e.target.closest?.('input,a'))r
 const off=()=>{pid=null;press(false);};addEventListener('blur',off);document.addEventListener('visibilitychange',()=>{off();document.hidden?snd.suspend():snd.resume();});
 $('go').onclick=()=>begin('day');$('free').onclick=()=>begin('free');$('again').onclick=()=>begin();$('swap').onclick=()=>begin(S.mode=='day'?'free':'day');$('copy').onclick=share;let mu=!!store.get('mute',false);const ml=()=>{$('mute').textContent=mu?'音を出す':'音を消す';$('mute').setAttribute('aria-pressed',mu);snd.setMute(mu);};$('mute').onclick=()=>{mu=!mu;store.set('mute',mu);ml();};ml();
 el.addEventListener('webglcontextlost',e=>{e.preventDefault();$('lt').textContent='画面の描画が止まりました。ページを開き直してください。';show('load',true);});
-rank.setup({rec:()=>day&&day.d==today()?day:null,save:()=>store.set('day',day),change:rkUi});
+rank.setup({rec:()=>day&&day.d==today()?day:null,save:()=>store.set('day2',day),change:rkUi});
 load().catch(e=>{console.error(e);$('lt').textContent='読み込めませんでした。通信を確かめて、開き直してください。';});
 if(new URLSearchParams(location.search).has('dev'))window.__k={S,tick,begin,press,cam,r,setItem,get P(){return P;},get wig(){return wig;},size};

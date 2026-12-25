@@ -48,14 +48,14 @@ button:active{transform:translateY(2px)}
 #end{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:calc(18px + var(--t)) 16px calc(18px + var(--b));background:rgba(18,7,7,.62);overflow:auto;pointer-events:auto;touch-action:pan-y;text-align:center}
 #end h2{font:800 clamp(30px,5vmin,48px)/1.15 var(--min);margin:0}
 #img{width:min(100%,820px,96vh);height:auto;display:block;box-shadow:0 14px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
-#end p:empty{display:none}#er{color:#f0dcae}.bk{color:#f0dcae;font-size:14px;pointer-events:auto;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+#end p:empty{display:none}#end #es{font-weight:900;font-size:clamp(14.5px,4.6vw,18px);white-space:nowrap;font-variant-numeric:tabular-nums}#er{color:#f0dcae}.bk{color:#f0dcae;font-size:14px;pointer-events:auto;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
 /* 職員室前の掲示板に貼られた紙 */
 #rank{z-index:7;pointer-events:auto;overflow:auto;touch-action:pan-y;background:rgba(18,7,7,.78);display:grid;justify-items:center;align-items:start;padding:calc(20px + var(--t)) 14px calc(20px + var(--b))}
 #rank>div{width:min(100%,520px);background:var(--paper);color:var(--ink);padding:24px clamp(16px,4vw,32px) 20px;box-shadow:0 14px 50px rgba(0,0,0,.6);outline:2px solid #b08a34;outline-offset:-10px}
 #rank h2{font:800 30px/1.2 var(--min);margin:4px 0 12px;text-align:center}#rank p{margin:0 0 8px;text-align:center;font-size:15px}#rank p:empty{display:none}#rmine{font-weight:900;color:var(--red)}
 #rday{display:flex;justify-content:center;gap:8px;margin-bottom:14px}#rday button{min-height:44px;padding:8px 22px;background:none;border-bottom:3px solid transparent;border-radius:0}#rday [aria-pressed=true]{border-color:var(--red);font-weight:900}
 #rp{margin:0 0 12px;padding:14px;background:#efe4c6}#rp label{display:block;margin-bottom:8px}#rp div{display:flex;gap:8px}#rp input{flex:1;font:700 17px/1.2 var(--sans);min-height:50px;padding:0 12px;border:2px solid #8d7a55;border-radius:4px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}#rp input:focus-visible{outline:3px solid var(--red);outline-offset:1px}#rp .go{min-height:50px;font-size:17px;padding:10px 20px}#rp small{display:block;margin-top:6px;font-size:13px}#pb:disabled{opacity:.5}
-#rl{list-style:none;margin:8px 0 16px;padding:0}#rl li{display:grid;grid-template-columns:3.6em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font:800 21px/1.2 var(--min);font-variant-numeric:tabular-nums}#rl .me{background:#f3d9b4}
+#rl{list-style:none;margin:8px 0 16px;padding:0}#rl li{display:grid;grid-template-columns:3.6em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font:800 21px/1.2 var(--min);font-variant-numeric:tabular-nums}#rl b{text-align:right}#rl small{display:block;font:700 12.5px/1.4 var(--sans);color:#5d4c33}#rl .me{background:#f3d9b4}
 #rx{display:block;margin:0 auto;background:var(--ink);color:#fff}
 #end p{margin:0;font-size:16px}#eb{color:#f0dcae}
 #bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
@@ -74,12 +74,12 @@ button:active{transform:translateY(2px)}
   <h1>校長のカツラ、<br>何m浮かせられる？</h1>
   <p>押すと上がる。離すと下がる。<br>気づかれる前に、頭へ戻せ。</p>
   <div class="pick"><button id="go" class="go">今日の校長を釣る</button><button id="free" class="plain">練習する</button><button class="plain rkb" hidden>順位表</button></div>
-  <p class="note"><span id="over" hidden>今日の3回はおしまい。次の校長は0時から。<br></span>今日の校長は1日3回、全員同じ条件。0時に交代。<br>練習は何回でも。気づく早さが毎回ちがう。</p>
+  <p class="note">高さ1cmで1点。真ん中に戻すほど、最大300点。<br>何回でも挑戦可。全員同じ条件で、0時に交代。</p>
   <div id="rec"><span id="rkl"></span><span id="td"></span><span id="tb"></span><span id="tf"></span></div>
   <a class="bk" href="../" hidden>ほかのバカゲーを見る</a>
 </section>
 <section id="end" class="scr" hidden>
-  <h2 id="eh"></h2><img id="img" alt=""><p id="ep"></p><p id="eb"></p><p id="er"></p>
+  <h2 id="eh"></h2><img id="img" alt=""><p id="es"></p><p id="ep"></p><p id="eb"></p><p id="er"></p>
   <div id="bt"><button id="again" class="go">もう一回</button><button id="rk2" class="rkb plain" hidden>順位表</button><button id="copy">結果をコピー</button><button id="swap" class="plain">練習する</button></div>
 </section>
 <section id="rank" class="scr" role="dialog" aria-labelledby="rtt" hidden><div>
@@ -90,6 +90,6 @@ button:active{transform:translateY(2px)}
 </div></section>
 <button id="mute" class="plain">音を消す</button>
 <section id="load" class="scr"><p id="lt">全校生徒が整列しています</p><div><i id="lb"></i></div></section>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>
