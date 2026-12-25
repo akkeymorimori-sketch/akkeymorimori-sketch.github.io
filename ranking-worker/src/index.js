@@ -6,6 +6,7 @@ const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
 const HIDE=[];
+const CLEAR=1.5; // クリアした記録の倍率。ゲームは倍率をかける前の点を送り、ここでかける（ゲーム側の CLEAR_BONUS とそろえる）
 const TOP=20,json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const day=t=>new Date(t+9*36e5).toISOString().slice(0,10); // 日本時間の日付
 
@@ -15,7 +16,10 @@ export class Board extends DurableObject{
       CREATE TABLE IF NOT EXISTS total(pid TEXT PRIMARY KEY,n TEXT,s INTEGER,c INTEGER,at INTEGER);
       CREATE TABLE IF NOT EXISTS daily(day TEXT,pid TEXT,n TEXT,s INTEGER,c INTEGER,at INTEGER,PRIMARY KEY(day,pid));`);
     // t は生き残った秒数。あとから足した列なので、前からの記録では空になる
-    for(const k of['total','daily'])if(!this.sql.exec(`PRAGMA table_info(${k})`).toArray().some(c=>c.name==='t'))this.sql.exec(`ALTER TABLE ${k} ADD COLUMN t REAL`)}
+    for(const k of['total','daily'])if(!this.sql.exec(`PRAGMA table_info(${k})`).toArray().some(c=>c.name==='t'))this.sql.exec(`ALTER TABLE ${k} ADD COLUMN t REAL`);
+    // クリアの倍率を入れる前の記録を、一度だけ直す
+    this.sql.exec('CREATE TABLE IF NOT EXISTS done(k TEXT PRIMARY KEY)');
+    if(!this.sql.exec("SELECT k FROM done WHERE k='clear15'").toArray().length)ctx.storage.transactionSync(()=>{for(const k of['total','daily'])this.sql.exec(`UPDATE ${k} SET s=CAST(ROUND(s*1.5) AS INTEGER) WHERE c=1`);this.sql.exec("INSERT INTO done VALUES('clear15')")})}
   limit(ip,max){const now=Date.now();if(this.hits.size>5000)this.hits.clear();const a=(this.hits.get(ip)||[]).filter(t=>now-t<60000);a.push(now);this.hits.set(ip,a);return a.length>max}
   start(ip){if(this.limit('s'+ip,150))return{error:'busy'};const now=Date.now(),id=crypto.randomUUID();
     this.sql.exec('DELETE FROM runs WHERE at<?',now-36e5*2);this.sql.exec('INSERT INTO runs VALUES(?,?)',id,now);return{run:id}}
@@ -27,10 +31,10 @@ export class Board extends DurableObject{
     if(!/^[a-z0-9]{16}$/.test(b.pid))return{error:'pid'};
     const end=b.end,bad=check(b.log,end,stage);if(bad)return{error:'check',why:bad};
     if(now-r.at<end*1000-1500)return{error:'check',why:'fast'};
-    const real=rescore(b.log,end,stage),s=Math.round(+b.score);
-    if(!(s>=1)||Math.abs(real-s)>40+s*.03)return{error:'check',why:'score'};
+    const real=rescore(b.log,end,stage),raw=Math.round(+b.score);
+    if(!(raw>=1)||Math.abs(real-raw)>40+raw*.03)return{error:'check',why:'score'};
     this.sql.exec('DELETE FROM runs WHERE id=?',String(b.run)); // 1回の記録で登録できるのは1度だけ
-    const c=end>=89.9&&b.clear===true?1:0,d=day(now),t=Math.min(90,Math.floor(end*10)/10);
+    const c=end>=89.9&&b.clear===true?1:0,s=c?Math.round(raw*CLEAR):raw,d=day(now),t=Math.min(90,Math.floor(end*10)/10);
     this.sql.exec('INSERT INTO total(pid,n,s,c,at,t) VALUES(?,?,?,?,?,?) ON CONFLICT(pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>total.s',b.pid,n,s,c,now,t);
     this.sql.exec('INSERT INTO daily(day,pid,n,s,c,at,t) VALUES(?,?,?,?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>daily.s',d,b.pid,n,s,c,now,t);
     this.sql.exec(`DELETE FROM total WHERE pid NOT IN (SELECT pid FROM total ORDER BY s DESC,at LIMIT ${TOP})`);

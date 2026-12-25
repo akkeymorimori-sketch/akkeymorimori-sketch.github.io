@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--egg);outline-offset:2px}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
-.play #hud{opacity:1}
+.play #hud,.clear #hud{opacity:1}.over #hud{transition:none}.clear #hud>:not(#top):not(#toast),.clear #mult{display:none}.clear #top{left:0;right:0;top:27%;text-align:center}.clear #score{font-size:clamp(68px,13vw,130px);color:var(--egg)}
 #danger{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 160px 40px var(--red)}
 #top{position:absolute;left:20px;top:14px;text-shadow:0 2px 8px #0009}
 #score{font-weight:900;font-size:clamp(36px,6vw,56px);line-height:1;font-variant-numeric:tabular-nums}
@@ -120,7 +120,7 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
     <dt>T（体育館）</dt><dd>校長が見回りで離れていく間だけ壇上に上がれる。壇上のダンスは超高得点</dd>
     <dt>X 長押し（理科室）</dt><dd>勝手に実験（座っているとき）。反応が満タンになると大爆発。先生は必ず振り向くが、煙が晴れるまでは何をしても見えない。驚いて空腹も少し引く</dd>
   </dl>
-  <p>同じことばかりだと飽きて点が下がる。いろいろ混ぜると倍率が上がり、前の列ほど高得点。早弁とダンスは音が出るので、続けるほど振り向かれやすい。</p></details>
+  <p>同じことばかりだと飽きて点が下がる。いろいろ混ぜると倍率が上がり、前の列ほど高得点。早弁とダンスは音が出るので、続けるほど振り向かれやすい。チャイムまで逃げ切ると、最終スコアが1.5倍になる。</p></details>
   <p style="margin-top:14px"><a href="../" style="color:var(--egg);font-weight:700;display:inline-block;padding:10px 0">ほかのバカゲーを見る</a></p>
 </div></section>
 <section id="over" class="panel"><div>
@@ -805,13 +805,16 @@ function erase(dt){for(const e of erasers)if(e.on){e.on+=dt;if(e.rest){if(e.frog
 function caught(by,name){S.mode='over';S.by=by;S.over=0;{const c=current()||'stand';S.why=c==='lab'?'勝手な実験':c==='dance'&&S.seat.r===5?'壇上のダンス':(ACT[c]||OFF[c]).n}S.wasForced=S.forced;S.forced=false;for(const k in held)held[k]=0;tone(150,.9,.4,'sawtooth',0,60);noise(200,1,.5,.8);
   finish(`${S.why}が${name}に見つかった`,`${floor(S.t/60)}分${floor(S.t%60)}秒`,900)}
 function clearGame(){S.mode='clear';document.body.className='clear';S.over=0;S.forced=false;S.mv&&me.root.position.set(sx(S.seat=S.mv.to),0,sz(S.seat));S.mv=null;for(const k in held)held[k]=0;chime();reward();finish('逃げ切り成功','クリア',2600)}
-function finish(title,time,wait){const sc=Math.round(S.score),nb=sc>best,me0={s:sc,c:S.mode==='clear'?1:0};if(nb){best=sc;try{localStorage.setItem(recKey('best3'),best)}catch(e){}}
+const CLEAR_BONUS=1.5;let resN=0;
+function finish(title,time,wait){const raw=Math.round(S.score),win=S.mode==='clear',sc=win?Math.round(raw*CLEAR_BONUS):raw,nb=sc>best,me0={s:sc,c:S.mode==='clear'?1:0};if(nb){best=sc;try{localStorage.setItem(recKey('best3'),best)}catch(e){}}
   if(sc>0)recs=[...recs,me0].sort((a,b)=>b.s-a.s).slice(0,5);try{localStorage.setItem(recKey('recs3'),JSON.stringify(recs))}catch(e){}
   const rank=sc<1000?'まじめな生徒':sc<2500?'内職見習い':sc<5000?'早弁部員':sc<9000?'教室の自由人':'伝説の問題児';
-  $('ot').textContent=title;$('res').replaceChildren(...[['スコア',sc.toLocaleString()],[nb?'自己ベスト更新':'自己ベスト',best.toLocaleString()],['粘った時間',time],['最大倍率','×'+S.maxM.toFixed(1)],['評定',rank]].map(([a,b])=>{const d=document.createElement('div'),s=document.createElement('strong');s.textContent=b;d.append(a,s);return d}));
+  $('ot').textContent=title;$('res').replaceChildren(...[['スコア',sc.toLocaleString()],...(win?[['クリアボーナス ×1.5','+'+(sc-raw).toLocaleString()]]:[]),[nb?'自己ベスト更新':'自己ベスト',best.toLocaleString()],['粘った時間',time],['最大倍率','×'+S.maxM.toFixed(1)],['評定',rank]].map(([a,b])=>{const d=document.createElement('div'),s=document.createElement('strong');s.textContent=b;d.append(a,s);return d}));
   rewardText();$('log').textContent=!recs.length?'':`${G.n}の上位　`+recs.map((x,i)=>`${i+1}位 ${x.s.toLocaleString()}${x.c?'（クリア）':''}`).join('　');
-  offerPost(sc);shareText=`${S.mode==='clear'?'チャイムまで逃げ切った':title}\n${G.n}　${sc.toLocaleString()}点　評定「${rank}」\n#早弁の時間`;$('to').hidden=true;$('shc').textContent='文をコピー';
-  const g=S;setTimeout(()=>{if(S===g)document.body.className='over'},wait)}
+  offerPost(sc,raw);shareText=`${S.mode==='clear'?'チャイムまで逃げ切った':title}\n${G.n}　${sc.toLocaleString()}点　評定「${rank}」\n#早弁の時間`;$('to').hidden=true;$('shc').textContent='文をコピー';
+  const g=S;setTimeout(()=>{if(S===g)document.body.className='over'},wait);
+  // クリアしたら、点数が1.5倍まで増えていくのを見せる
+  if(win){const a=$('score'),id=++resN;a.textContent=raw.toLocaleString();setTimeout(()=>{if(S!==g||id!==resN)return;toast('クリアボーナス ×1.5',1.6);const t0=performance.now();let n=0;const f=()=>{if(S!==g||id!==resN)return;const k=min(1,(performance.now()-t0)/1100),q=floor(k*14);a.textContent=Math.round(raw+(sc-raw)*(1-(1-k)**3)).toLocaleString();if(q>n){n=q;tone(520+q*55,.06,.09,'square')}if(k<1)requestAnimationFrame(f);else tone(1320,.35,.16,'triangle')};f()},700)}}
 let shareText='';
 /* カメラ */
 const VIEWS=['後ろ','一人称','全体','正面'];let view=0,oy=0,op=0;try{view=(+localStorage.getItem('hayaben-view')||0)%4}catch(e){}
@@ -895,6 +898,8 @@ function loop(now){const raw=(now-prev)/1000;prev=now;const dt=min(.05,raw||.016
 /* ───────── ステージ切り替え・ごほうび ───────── */
 const TP={cls:T.p,lab:Tlab,gym:V.types[0].p},VT={cls:V.types,lab:V.types,gym:[V.types[1],V.types[2],{n:'担任の先生',p:T.p}]};
 const ITEMS=[{id:'afro',n:'アフロ',st:'cls',c:1,head:1},{id:'juba',n:'豪華な重箱',st:'cls',c:2},{id:'ball',n:'ミラーボール',st:'cls',c:3},{id:'cap',n:'赤白帽',st:'gym',c:1,head:1},{id:'gold',n:'金のジャージ',st:'gym',c:2,body:1},{id:'crown',n:'王冠',st:'gym',c:3,head:1},{id:'coat',n:'白衣',st:'lab',c:1,body:1},{id:'gas',n:'ガスマスク',st:'lab',c:2},{id:'bone',n:'踊る骨格標本',st:'lab',c:3}];
+// 前からのクリア記録も、一度だけ1.5倍に直す
+try{if(!localStorage.getItem('hayaben-bonus15')){for(const s of['','-lab','-gym']){const a=JSON.parse(localStorage.getItem('hayaben-recs3'+s)||'[]');if(!Array.isArray(a)||!a.some(x=>x&&x.c))continue;for(const x of a)if(x&&x.c)x.s=Math.round(x.s*CLEAR_BONUS);a.sort((p,q)=>q.s-p.s);localStorage.setItem('hayaben-recs3'+s,JSON.stringify(a));localStorage.setItem('hayaben-best3'+s,max(+localStorage.getItem('hayaben-best3'+s)||0,a[0].s))}localStorage.setItem('hayaben-bonus15','1')}}catch(e){}
 let stage='cls';function recKey(k,s=stage){return'hayaben-'+k+(s==='cls'?'':'-'+s)}
 const lsRecs=s=>{try{const a=JSON.parse(localStorage.getItem(recKey('recs3',s))||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.s==='number'):[]}catch(e){return[]}},lsBest=s=>{try{return+localStorage.getItem(recKey('best3',s))||0}catch(e){return 0}};
 const prog={cls:0,lab:0,gym:0,eq:[]};
@@ -923,7 +928,7 @@ const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 try{pid=localStorage.getItem('hayaben-pid')||'';if(!/^[a-z0-9]{16}$/.test(pid)){pid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');localStorage.setItem('hayaben-pid',pid)}posted=JSON.parse(localStorage.getItem('hayaben-posted')||'{}')||{};myName=localStorage.getItem('hayaben-name')||''}catch(e){if(!pid)pid=[...Array(16)].map(()=>floor(random()*36).toString(36)).join('')}
 async function rkFetch(k,op,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const x=await fetch(`${RANK}/hayaben-${k}/${op}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c.signal}),j=await x.json();if(!x.ok)throw Object.assign(Error('rank'),{code:j.error});return j}finally{clearTimeout(t)}}
 function rkStart(){if(!rkOn)return;const g=S;rkFetch(stage,'start').then(r=>g.run=r.run,()=>{})}
-function offerPost(sc){if(!rkOn)return;const p=posted[stage]||{},d=today(),ok=sc>=100&&S.run&&(sc>(p.s||0)||p.d!==d||sc>(p.ds||0));pend=ok?{k:stage,s:sc,b:{run:S.run,pid,score:sc,end:+S.t.toFixed(3),clear:S.mode==='clear',log:S.log}}:null;$('post').hidden=!ok;$('pm2').textContent='';$('pb').disabled=false;$('nm').value=myName}
+function offerPost(sc,raw=sc){if(!rkOn)return;const p=posted[stage]||{},d=today(),ok=sc>=100&&S.run&&(sc>(p.s||0)||p.d!==d||sc>(p.ds||0));pend=ok?{k:stage,s:sc,b:{run:S.run,pid,score:raw,end:+S.t.toFixed(3),clear:S.mode==='clear',log:S.log}}:null;$('post').hidden=!ok;$('pm2').textContent='';$('pb').disabled=false;$('nm').value=myName}
 $('post').onsubmit=async e=>{e.preventDefault();const q=pend;if(!q)return;const n=$('nm').value.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,10);
   if(!n){$('pm2').textContent='名前を入れてください';return}if(NG.test(n)){$('pm2').textContent='その名前は使えません';return}
   $('pb').disabled=true;$('pm2').textContent='送信中';$('nm').blur();try{const r=await rkFetch(q.k,'submit',{...q.b,name:n});
