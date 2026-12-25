@@ -13,7 +13,9 @@ export class Board extends DurableObject{
   constructor(ctx,env){super(ctx,env);this.sql=ctx.storage.sql;this.hits=new Map();
     this.sql.exec(`CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,at INTEGER);
       CREATE TABLE IF NOT EXISTS total(pid TEXT PRIMARY KEY,n TEXT,s INTEGER,c INTEGER,at INTEGER);
-      CREATE TABLE IF NOT EXISTS daily(day TEXT,pid TEXT,n TEXT,s INTEGER,c INTEGER,at INTEGER,PRIMARY KEY(day,pid));`)}
+      CREATE TABLE IF NOT EXISTS daily(day TEXT,pid TEXT,n TEXT,s INTEGER,c INTEGER,at INTEGER,PRIMARY KEY(day,pid));`);
+    // t は生き残った秒数。あとから足した列なので、前からの記録では空になる
+    for(const k of['total','daily'])if(!this.sql.exec(`PRAGMA table_info(${k})`).toArray().some(c=>c.name==='t'))this.sql.exec(`ALTER TABLE ${k} ADD COLUMN t REAL`)}
   limit(ip,max){const now=Date.now();if(this.hits.size>5000)this.hits.clear();const a=(this.hits.get(ip)||[]).filter(t=>now-t<60000);a.push(now);this.hits.set(ip,a);return a.length>max}
   start(ip){if(this.limit('s'+ip,150))return{error:'busy'};const now=Date.now(),id=crypto.randomUUID();
     this.sql.exec('DELETE FROM runs WHERE at<?',now-36e5*2);this.sql.exec('INSERT INTO runs VALUES(?,?)',id,now);return{run:id}}
@@ -28,14 +30,14 @@ export class Board extends DurableObject{
     const real=rescore(b.log,end,stage),s=Math.round(+b.score);
     if(!(s>=1)||Math.abs(real-s)>40+s*.03)return{error:'check',why:'score'};
     this.sql.exec('DELETE FROM runs WHERE id=?',String(b.run)); // 1回の記録で登録できるのは1度だけ
-    const c=end>=89.9&&b.clear===true?1:0,d=day(now);
-    this.sql.exec('INSERT INTO total VALUES(?,?,?,?,?) ON CONFLICT(pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at WHERE excluded.s>total.s',b.pid,n,s,c,now);
-    this.sql.exec('INSERT INTO daily VALUES(?,?,?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at WHERE excluded.s>daily.s',d,b.pid,n,s,c,now);
+    const c=end>=89.9&&b.clear===true?1:0,d=day(now),t=Math.min(90,Math.floor(end*10)/10);
+    this.sql.exec('INSERT INTO total(pid,n,s,c,at,t) VALUES(?,?,?,?,?,?) ON CONFLICT(pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>total.s',b.pid,n,s,c,now,t);
+    this.sql.exec('INSERT INTO daily(day,pid,n,s,c,at,t) VALUES(?,?,?,?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>daily.s',d,b.pid,n,s,c,now,t);
     this.sql.exec(`DELETE FROM total WHERE pid NOT IN (SELECT pid FROM total ORDER BY s DESC,at LIMIT ${TOP})`);
     this.sql.exec(`DELETE FROM daily WHERE day=? AND pid NOT IN (SELECT pid FROM daily WHERE day=? ORDER BY s DESC,at LIMIT ${TOP})`,d,d);
     this.sql.exec('DELETE FROM daily WHERE day<?',day(now-864e5*7));
     return{ok:true,...this.list(b.pid)}}
-  list(pid){const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,me:x.pid===pid}));
+  list(pid){const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
     return{total:f(this.sql.exec('SELECT * FROM total ORDER BY s DESC,at')),daily:f(this.sql.exec('SELECT * FROM daily WHERE day=? ORDER BY s DESC,at',day(Date.now())))}}
 }
 export default{async fetch(q,env){
