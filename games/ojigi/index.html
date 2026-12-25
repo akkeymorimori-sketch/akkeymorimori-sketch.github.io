@@ -65,25 +65,28 @@ h1{margin:0;font:400 clamp(44px,13vmin,104px)/1.05 var(--disp);color:#fff;text-a
 .more{display:block;text-align:center;color:var(--ink);font-weight:700;padding:10px 0 0;font-size:15px}
 .go:hover{background:#c52d1b}.go:active{transform:translateY(2px)}
 .sub{display:block;width:100%;margin-top:8px;background:#e6f1f2;font-weight:700;border-radius:6px}
-#over{background:#10262dcc;align-content:safe center}
+#over,.dim{background:#10262dcc;align-content:safe center}
+.menu{width:min(300px,100%);text-align:center}.menu>div,.two{display:flex;gap:8px;margin-top:8px}.two{margin-bottom:0}
+.menu .sub,.two .sub{margin:0;flex:1}.menu .sub{background:#fff}.menu .go{box-shadow:0 5px 0 #0003}
+.menu a{display:inline-block;color:#fff;font-weight:700;font-size:15px;padding:12px 8px 0}
+.sheet h2{margin:0 0 8px;font:400 28px/1.2 var(--disp)}
+.tabs{margin:0 0 10px}.tabs button{flex:1;background:#e6f1f2;font-weight:700;border-radius:6px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#rl{list-style:none;margin:0 0 14px;padding:0;max-height:50vh;max-height:50dvh;overflow-y:auto}
+#rl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:8px;align-items:baseline;justify-content:normal;padding:6px 8px}
+#rl li.me{background:#ffe9a8}#rl span{overflow-wrap:anywhere}#rl small{font-size:13px}#rl b:last-child{text-align:right;min-width:4em;font-variant-numeric:tabular-nums}
+#rmsg:empty,#pmsg:empty{display:none}
+#post{margin-bottom:12px;font-size:14px;line-height:1.45}#post div{display:flex;gap:8px;margin-top:6px}
+#post input{flex:1;font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+#post button{background:var(--ink);color:#fff;font-weight:700;padding:0 18px;border-radius:6px}#post button:disabled{opacity:.5}
 #over h2{margin:0;font:400 44px/1.1 var(--disp);color:var(--red)}
 #oScore{font:400 clamp(48px,14vmin,76px)/1.1 var(--disp);font-variant-numeric:tabular-nums}
 </style>
 <main id="title" class="panel">
   <div><h1>おじぎバトル</h1><p class="lead">相手より深く。でも、深すぎない。</p></div>
-  <div class="sheet">
-    <p>画面を長押しすると頭が下がり、離すと止まります。上には戻せません。相手が止まると、すぐ判定です。止まるのを待っていては間に合いません。面目は3つで、なくなると終了。</p>
-    <ul>
-      <li><span>完璧な礼儀（差1度まで）</span><b>100点・面目＋1</b></li>
-      <li><span>礼儀正しい（3度まで）</span><b>60点</b></li>
-      <li><span>ふつう（8度まで）</span><b>30点・面目−1</b></li>
-      <li><span>へりくだりすぎ（8度超）</span><b>10点・面目−2</b></li>
-      <li><span>相手より浅い</span><b>失礼。そこで終了</b></li>
-      <li><span>一礼：1回の長押しで決める</span><b>+20点</b></li>
-      <li><span>同時礼：相手と同時に止まる</span><b>+50点</b></li>
-    </ul>
-    <button class="go" id="start">ごあいさつに伺う</button>
-    <a class="more" href="../">ほかのバカゲーを見る</a>
+  <div class="menu">
+    <button class="go" id="start">はじめる</button>
+    <div><button class="sub" id="tRank" hidden>ランキング</button><button class="sub" id="tHow">遊び方</button></div>
+    <a href="../">ほかのバカゲー</a>
   </div>
 </main>
 <section id="over" class="panel" hidden>
@@ -91,29 +94,47 @@ h1{margin:0;font:400 clamp(44px,13vmin,104px)/1.05 var(--disp);color:#fff;text-a
     <h2 id="oHead">失礼</h2><p id="oWhy"></p>
     <div id="oScore">0</div><p id="oBest"></p>
     <ul id="oList"></ul>
-    <button class="go" id="again">もう一度伺う</button>
-    <button class="sub" id="copy">結果をコピー</button>
+    <form id="post" hidden><label for="nm">ランキングに載せる名前（10文字まで。全員に見えるので本名は避けてください）</label>
+      <div><input id="nm" maxlength="10" autocomplete="off" placeholder="名前"><button id="pb">載せる</button></div></form>
+    <p id="pmsg" role="status"></p>
+    <button class="go" id="again">もう一度</button>
+    <div class="two"><button class="sub" id="oRank" hidden>ランキング</button><button class="sub" id="copy">結果をコピー</button></div>
     <a class="more" href="../">ほかのバカゲーを見る</a>
   </div>
+</section>
+<section id="how" class="panel dim" hidden>
+  <div class="sheet"><h2>遊び方</h2>
+    <p>長押しで頭が下がり、離すと止まります。上には戻せません。相手が止まるとすぐ判定です。</p>
+    <ul>
+      <li><span>完璧な礼儀（差1度まで）</span><b>100点・面目＋1</b></li>
+      <li><span>礼儀正しい（3度まで）</span><b>60点</b></li>
+      <li><span>ふつう（8度まで）</span><b>30点・面目−1</b></li>
+      <li><span>へりくだりすぎ（8度超）</span><b>10点・面目−2</b></li>
+      <li><span>一礼：1回の長押しで決める</span><b>+20点</b></li>
+      <li><span>同時礼：相手と同時に止まる</span><b>+50点</b></li>
+    </ul>
+    <p>相手より浅いか、3つある面目がなくなると終了です。</p>
+    <button class="go x">閉じる</button></div>
+</section>
+<section id="rank" class="panel dim" hidden>
+  <div class="sheet"><h2>ランキング</h2>
+    <div class="two tabs"><button data-d="1">今日</button><button data-d="0">通算</button></div>
+    <p id="rmsg" role="status"></p><ol id="rl"></ol>
+    <button class="go x">閉じる</button></div>
 </section>
 <section id="paused" class="panel" hidden style="background:#10262dcc;align-content:center">
   <div class="sheet"><p>離席中です。戻ると、同じ順番の相手からやり直します。</p><button class="go" id="resume">戻りました</button></div>
 </section>
 
-<script>
+<script type="module">
+import {SPEED,MAX,FACE,REDO,ENTER,NEXT,makePlan,settle,apply,newRun,rankOf} from './logic.js?v=1';
 const $=i=>document.getElementById(i), cv=$('stage'), g=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}, mix=(a,b,k)=>a+(b-a)*k;
 const RAD=Math.PI/180;
 
-/* ---- 調整用の数字 ---- */
-const SPEED=60, MAX=90, FACE=3, WINDOW=[.45,.4,.36,.32,.3], REACT=.33, SYNC=.1, MULT_STEP=.5, MULT_MAX=5, SWAY=.32;
-const GRADES=[
-  {to:1,name:'完璧な礼儀',pt:100,up:true,face:1},
-  {to:3,name:'礼儀正しい',pt:60,up:true,face:0},
-  {to:8,name:'ふつう',pt:30,up:false,face:-1},
-  {to:999,name:'へりくだりすぎ',pt:10,up:false,face:-2}];
+const SWAY=.32; // フリの前に肩が揺れる秒数。角度・得点・相手の動きの決まりは logic.js
 
 /* ---- 相手 ---- */
 const RANKS=[
@@ -129,27 +150,6 @@ const RANKS=[
   wall:'#31424c',low:'#25333b',floor:'#131d22',hud:'#ffffff',look:{suit:'#0b1013',tie:'#e9eef0',hair:'#0d0d0f',skin:'#efc3a0',style:'slick'}}];
 const ME={suit:'#23508c',tie:'#e23a26',hair:'#2b1c16',skin:'#f1c19b',style:'short'};
 
-/* 動きは「この角度まで・この速さで」と「止まるフリ」の並び */
-const rankOf=n=>n<1?0:n<3?1:n<6?2:n<9?3:4;
-function makePlan(n){
-  const r=rankOf(n),late=Math.max(0,n-9),quick=Math.min(1.5,1+late*.04); let goal,steps=[];
-  const go=(to,v)=>steps.push({to,v:v*quick}), feint=()=>steps.push({wait:rand(.12,.19)});
-  /* フリの回数は毎回変わる。区切りごとに必ず8度以上は下がる */
-  const cut=(k,lo,hi)=>{let a=0;for(let i=0;i<k;i++){const q=goal*(i+rand(.75,1.1))/(k+.75),to=clamp(q,a+8,goal-8*(k-i));go(mix(a,to,.5),rand(lo,hi));go(to,rand(lo,hi));feint();a=to}go(mix(a,goal,.5),rand(lo,hi));go(goal,rand(lo,hi))};
-  const p=Math.random();
-  if(r===0){goal=rand(15,30);cut(0,24,34)}
-  if(r===1){goal=rand(30,45);cut(p<.35?1:0,60,85)}
-  if(r===2){goal=rand(30,60);cut(p<.2?0:p<.75?1:2,40,70)}
-  if(r===3){if(p<.45){goal=rand(10,18);cut(0,22,45)}else{goal=rand(40,70);cut(p<.7?0:1,30,75)}}
-  if(r===4){goal=rand(60,80);cut(p<.15?0:p<.45?1:p<.8?2:3,30,90)}
-  let t=rand(.4,1.05),ang=0;const segs=[],fakes=[];
-  for(const s of steps){
-    if(s.wait){fakes.push(t);segs.push({a:t,b:t+s.wait,p:ang,q:ang});t+=s.wait}
-    else{const d=(s.to-ang)/s.v;segs.push({a:t,b:t+d,p:ang,q:s.to});t+=d;ang=s.to}
-  }
-  const base=Math.max(.2,WINDOW[r]-late*.01),win=Math.max(base,goal/SPEED+REACT-(t-segs[0].a));
-  return{r,goal,segs,fakes,win,stop:t,name:pick(RANKS[r].names)};
-}
 function oppAngle(p,t){
   if(t<=p.segs[0].a)return 0; if(t>=p.stop)return p.goal;
   const s=p.segs.find(s=>t<s.b);return mix(s.p,s.q,(t-s.a)/(s.b-s.a));
@@ -160,46 +160,38 @@ function oppSway(p,t){
 }
 
 /* ---- 進行 ---- */
-let phase='title',phaseAt=0,n=0,plan=null,run=null,res=null,bow=null,kon=-9,best=0;
+let phase='title',phaseAt=0,n=0,plan=null,run=null,res=null,redo=0,busy=false,bow=null,kon=-9,best=0;
 try{best=+localStorage.getItem('ojigi-best2')||0}catch(e){}
 const now=()=>performance.now()/1000;
-const newBow=()=>({base:0,down:null,presses:0,stopAt:null});
+const newBow=()=>({base:0,down:null,taps:[]});
 const bowAngle=t=>Math.min(MAX,bow.base+(bow.down===null?0:Math.max(0,t-bow.down)*SPEED));
 const setPhase=(p,t=now())=>{phase=p;phaseAt=t};
 const multText=m=>'×'+(m%1?m.toFixed(1):m);
 
 function hud(){$('hScore').textContent=run.score.toLocaleString();$('hMult').textContent=multText(run.mult);$('hCards').textContent=run.cards+'枚';$('hFace').textContent='●'.repeat(run.face)+'○'.repeat(FACE-run.face)}
-function begin(){
-  audio();run={face:FACE,score:0,mult:1,top:1,cards:0,perfect:0,sync:0,one:0};n=0;
+async function begin(){
+  audio();if(busy)return;busy=true;
+  const id=await rkTake();busy=false;
+  run={...newRun(),id,seed:id||String(Math.random()),log:[],redos:0};n=0;redo=0;
   $('title').hidden=$('over').hidden=true;$('hud').hidden=false;hud();enter();
 }
+const HINTS=['長押しで頭を下げる。離すと止まる','下げすぎると、面目が減る'];
 function enter(){
-  plan=makePlan(n);bow=newBow();res=null;const R=RANKS[plan.r];
+  plan={...makePlan(run.seed,n,redo),name:pick(RANKS[rankOf(n)].names)};bow=newBow();res=null;const R=RANKS[plan.r];
   $('mCo').textContent=R.co;$('mRole').textContent=R.role;$('mName').textContent=plan.name;
-  $('meishi').classList.remove('off');$('verdict').hidden=true;$('hint').hidden=n>0;
+  $('meishi').classList.remove('off');$('verdict').hidden=true;$('hint').hidden=n>=HINTS.length;$('hint').textContent=HINTS[n]||'';
   document.documentElement.style.setProperty('--hud',R.hud);setPhase('enter');
 }
-function grade(me,you,b,p){
-  const d=Math.round(me*10)/10-Math.round(you*10)/10, diff=Math.round(d*10)/10;
-  if(diff<0)return{diff,fail:true};
-  const k=GRADES.find(x=>diff<=x.to);
-  return{diff,...k,one:b.presses===1,sync:b.stopAt!==null&&Math.abs(b.stopAt-p.stop)<=SYNC};
-}
 function judge(){
-  const t=plan.stop+plan.win,me=bowAngle(t);
-  if(bow.down!==null&&me<MAX)bow.stopAt=null;
-  bow.base=me;bow.down=null;creak(false);
-  res=grade(me,plan.goal,bow,plan);res.me=me;
-  if(!res.fail){run.face=clamp(run.face+res.face,0,FACE);if(!run.face)res.fail=res.lost=true}
-  $('hint').hidden=true;
+  if(bow.down!==null)bow.taps.push([bow.down,null]);
+  bow.base=bowAngle(plan.stop+plan.win);bow.down=null;creak(false);
+  const m=run.mult;res=settle(plan,bow.taps);run.log.push([redo,...bow.taps]);redo=0;
+  const got=apply(run,res);$('hint').hidden=true;
   const v=$('verdict');v.className='';
   if(res.fail){v.innerHTML=res.lost?`<strong>引かれました</strong><p>${res.name}で面目がなくなった</p>`:'<strong>失礼</strong>';$('meishi').classList.add('off')}
   else{
-    const bonus=(res.one?20:0)+(res.sync?50:0),got=Math.round(res.pt*run.mult)+bonus;
-    v.innerHTML=`<strong>${res.name}</strong><p>${res.pt}${run.mult>1?' '+multText(run.mult):''}${res.one?' ＋ 一礼20':''}${res.sync?' ＋ 同時礼50':''} ＝ ${got}点${res.face<0?'　面目 −'+-res.face:''}</p>`;
-    run.score+=got;run.cards++;run.one+=res.one;run.sync+=res.sync;
-    run.mult=res.up?Math.min(MULT_MAX,run.mult+MULT_STEP):1;run.top=Math.max(run.top,run.mult);
-    if(res.pt===100){run.perfect++;v.className='best';kon=now();clack(.36)}
+    v.innerHTML=`<strong>${res.name}</strong><p>${res.pt}${m>1?' '+multText(m):''}${res.one?' ＋ 一礼20':''}${res.sync?' ＋ 同時礼50':''} ＝ ${got}点${res.face<0?'　面目 −'+-res.face:''}</p>`;
+    if(res.pt===100){v.className='best';kon=now();clack(.36)}
   }
   v.hidden=false;hud();setPhase('judge');
 }
@@ -212,31 +204,32 @@ function finish(){
   $('oScore').textContent=run.score.toLocaleString()+'点';
   $('oBest').textContent=nb?'自己ベスト更新':`自己ベスト ${best.toLocaleString()}点`;
   $('oList').innerHTML=[['もらった名刺',run.cards+'枚'],['完璧な礼儀',run.perfect+'回'],['一礼',run.one+'回'],['同時礼',run.sync+'回'],['最高倍率',multText(run.top)]].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('');
-  $('copy').textContent='結果をコピー';$('over').hidden=false;$('over').scrollTop=0;
+  $('copy').textContent='結果をコピー';$('over').hidden=false;$('over').scrollTop=0;rkOffer();rkNext();
 }
 
 /* ---- 入力 ---- */
 let finger=null;
 const stamp=e=>{const t=e.timeStamp/1000,c=now();return t>c-.1&&t<=c?t:c};
+const tidy=k=>Math.round(k*1e4)/1e4;
 function press(t){
   if(phase!=='play'||bow.down!==null)return;
-  const k=t-phaseAt;if(k<0||bow.base>=MAX||k>plan.stop+plan.win)return;
-  bow.down=k;bow.presses++;bow.stopAt=null;creak(true);
+  const k=tidy(t-phaseAt);if(k<0||bow.base>=MAX||k>plan.stop+plan.win)return;
+  bow.down=k;creak(true);
 }
 function release(t){
   creak(false);if(phase!=='play'||bow.down===null)return;
-  const k=t-phaseAt,full=bow.down+(MAX-bow.base)/SPEED;
-  bow.stopAt=Math.min(k,full);bow.base=bowAngle(k);bow.down=null;
+  const k=Math.max(bow.down,tidy(t-phaseAt));if(k>plan.stop+plan.win)return;
+  bow.base=bowAngle(k);bow.taps.push([bow.down,k]);bow.down=null;
 }
 cv.addEventListener('pointerdown',e=>{if(finger!==null||e.button)return;e.preventDefault();finger=e.pointerId;try{cv.setPointerCapture(finger)}catch(x){}press(stamp(e))});
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(e.pointerId===finger){finger=null;release(stamp(e))}});
-addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.code!=='Space'||e.target.tagName==='BUTTON'&&e.target.id!=='mute')return;e.preventDefault();if(!e.repeat)press(stamp(e))});
+addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.code!=='Space'||/^(BUTTON|INPUT|A)$/.test(e.target.tagName)&&e.target.id!=='mute')return;e.preventDefault();if(!e.repeat)press(stamp(e))});
 addEventListener('keyup',e=>{if(e.code==='Space')release(stamp(e))});
 function away(){finger=null;creak(false);if(['enter','play'].includes(phase)){setPhase('paused');$('paused').hidden=false}}
 addEventListener('blur',away);document.addEventListener('visibilitychange',()=>document.hidden&&away());
 $('start').onclick=$('again').onclick=e=>{e.currentTarget.blur();begin()};
-$('resume').onclick=e=>{e.currentTarget.blur();audio();$('paused').hidden=true;enter()};
+$('resume').onclick=e=>{e.currentTarget.blur();audio();$('paused').hidden=true;redo++;run.redos++;enter()};
 $('copy').onclick=async()=>{
   const s=`おじぎバトル ${run.score.toLocaleString()}点／名刺${run.cards}枚／完璧な礼儀${run.perfect}回\nhttps://akkeymorimori-sketch.github.io/games/ojigi/`;
   try{await navigator.clipboard.writeText(s);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent=s}
@@ -377,14 +370,70 @@ function draw(t){
 }
 function tick(){
   const t=now(),k=t-phaseAt;
-  if(phase==='enter'&&k>.58){setPhase('play')}
+  if(phase==='enter'&&k>ENTER){setPhase('play')}
   else if(phase==='play'){
     if(ac&&bow.down!==null){co.frequency.value=88+bowAngle(k)*.9;if(bowAngle(k)>=MAX)creak(false)}
     if(k>=plan.stop+plan.win)judge();
   }
-  else if(phase==='judge'&&k>(res.fail?2.1:1.25)){if(res.fail)finish();else{n++;enter()}}
+  else if(phase==='judge'&&k>(res.fail?2.1:NEXT)){if(res.fail)finish();else{n++;enter()}}
   draw(now());requestAnimationFrame(tick);
 }
+
+/* ---- 順位表（公開サイトだけ。ほかの場所では何も出さない） ---- */
+const RANK=location.hostname==='akkeymorimori-sketch.github.io'?'https://bakage-ranking.akkeymorimori.workers.dev/ojigi/':window.BAKAGE_RANK||'';
+let pid='',posted={},myName='',rkDay=1,rkN=0,rkData=null,next=null;
+const freshId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');
+try{pid=localStorage.getItem('ojigi-pid')||'';if(!/^[a-z0-9]{16}$/.test(pid)){pid=freshId();localStorage.setItem('ojigi-pid',pid)}
+  posted=JSON.parse(localStorage.getItem('ojigi-posted')||'{}')||{};myName=localStorage.getItem('ojigi-name')||localStorage.getItem('hayaben-name')||''}catch(e){pid=pid||freshId()}
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+async function rkFetch(op,b){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  try{const x=await fetch(RANK+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c.signal}),j=await x.json();if(!x.ok)throw Object.assign(Error('rank'),{code:j.error});return j}finally{clearTimeout(t)}
+}
+/* 回の番号は先にもらっておく。相手の動きもこの番号で決まる */
+function rkNext(){if(RANK)next={at:Date.now(),id:rkFetch('start').then(r=>r.run,()=>null)}}
+async function rkTake(){
+  if(!RANK)return null;if(!next||Date.now()-next.at>45*6e4)rkNext();
+  const q=next;next=null;return Promise.race([q.id,new Promise(r=>setTimeout(r,1500,null))]);
+}
+function rkOffer(){
+  const f=$('post'),m=$('pmsg'),d=today();f.hidden=true;m.textContent='';if(!RANK||!run.score)return;
+  if(run.redos>REDO){m.textContent='途中で離れた回数が多いため、この回はランキングに載せられません。';return}
+  if(!run.id){m.textContent='通信できなかったため、この回はランキングに載せられません。';return}
+  if(posted.d===d&&run.score<=(posted.ds||0))return;
+  $('nm').value=myName;$('pb').disabled=false;f.hidden=false;
+}
+const WHY={name:'その名前は使えません。',busy:'混み合っています。少し待ってからもう一度押してください。',run:'時間がたちすぎたため、この回は載せられません。',check:'この記録は登録できませんでした。ページを読み込み直すと直ることがあります。'};
+$('post').onsubmit=async e=>{
+  e.preventDefault();const q=run,name=$('nm').value.trim(),say=t=>{if(run===q)$('pmsg').textContent=t};
+  if(!name){say('名前を入れてください。');return}
+  $('nm').blur();$('pb').disabled=true;say('送信中');
+  try{
+    const r=await rkFetch('submit',{run:q.id,pid,name,score:q.score,log:q.log}),d=today();
+    posted={d,ds:q.score};myName=name;try{localStorage.setItem('ojigi-posted',JSON.stringify(posted));localStorage.setItem('ojigi-name',name)}catch(x){}
+    if(run!==q||phase!=='over')return;
+    $('post').hidden=true;const a=r.daily.some(x=>x.me),b=r.total.some(x=>x.me);
+    if(a||b){say('ランキングに載りました。');rkDay=a?1:0;showRank(r)}else say('今回は20位に届きませんでした。');
+  }catch(x){if(run===q)$('pb').disabled=false;say(WHY[x.code]||'送れませんでした。通信を確かめて、もう一度押してください。')}
+};
+function drawRank(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===rkDay));
+  const a=rkData?rkDay?rkData.daily:rkData.total:[];
+  $('rl').replaceChildren(...a.map((x,i)=>{const l=document.createElement('li');if(x.me)l.className='me';
+    for(const[t,v]of[['b',i+1],['span',x.n],['small',`名刺${x.t??0}枚`],['b',x.s.toLocaleString()]]){const c=document.createElement(t);c.textContent=v;l.append(c)}return l}));
+  if(rkData)$('rmsg').textContent=a.length?'':rkDay?'今日はまだ誰もいません。':'まだ誰もいません。';
+}
+async function showRank(ready){
+  const id=++rkN;rkData=ready||null;$('rank').hidden=false;$('rank').scrollTop=0;drawRank();if(ready)return;$('rmsg').textContent='読み込み中';
+  try{const r=await rkFetch('list',{pid});if(id===rkN){rkData=r;drawRank()}}catch(e){if(id===rkN)$('rmsg').textContent='ランキングを読み込めませんでした。'}
+}
+const closeAll=()=>{rkN++;$('rank').hidden=$('how').hidden=true};
+document.querySelectorAll('.x').forEach(b=>b.onclick=closeAll);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{rkDay=+b.dataset.d;drawRank()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+$('tHow').onclick=()=>{$('how').hidden=false;$('how').scrollTop=0};
+$('tRank').hidden=$('oRank').hidden=!RANK;$('tRank').onclick=$('oRank').onclick=()=>showRank();
+rkNext();
 tick();
 </script>
 </body></html>
