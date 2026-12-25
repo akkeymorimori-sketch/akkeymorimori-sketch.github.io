@@ -54,16 +54,21 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mv button{background:none;min-height:36px;font-weight:900;padding:0 0 6px}
 #mv button:active{background:#fff3}
 .panel{position:fixed;inset:0;display:none;align-items:center;padding:24px clamp(20px,6vw,88px)}
-#title{background:linear-gradient(90deg,#0d211af2 0,#0d211ad0 42%,#0d211a00 78%)}
+#title,#prize{background:linear-gradient(90deg,#0d211aeb 0,#0d211ab8 34%,#0d211a00 66%)}
+#title>div{align-self:stretch;margin-block:0!important;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding-block:clamp(4px,3vh,36px)}
+#title p{margin:0}#title #best{min-height:1.6em;margin:8px 0 16px;color:#c3d1c8;font-weight:700;font-variant-numeric:tabular-nums}
+#start{font-size:24px;padding:15px 46px}
+#links{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:14px}#links>*{background:none;color:var(--chalk);font-weight:700;font-size:16px;padding:0;min-height:44px;display:flex;align-items:center;text-decoration:none}#links>[hidden]{display:none}#links>:hover{color:var(--egg)}
+.sheet{z-index:4}.how #how,.prize #prize{display:flex}.how .menu #title,.prize .menu #title{display:none}#how{background:#0d211af7}#how>div{width:100%;max-width:640px;margin:auto}#prize>div{width:100%;max-width:470px}.sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.sheet h2{font-size:clamp(26px,4.4vw,38px);font-weight:900;margin:0}.sheet .sub{min-height:44px;padding:9px 20px}.sheet p{margin-bottom:14px}
 .menu #title,.over #over{display:flex}
 #pause{background:#0d211ad9;justify-content:center;text-align:center;z-index:3}.paused #pause{display:flex}#pause h2{font-size:44px;font-weight:900;margin:0 0 20px}#pause .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sub{background:#2c6b52;font-weight:700;font-size:17px;padding:13px 22px;border-radius:8px}
 #log{margin:0 0 18px;font-size:15px;color:#d4dfd7}
 #title>div,#over>div{max-width:470px;width:100%}
 h1{font-weight:900;font-size:clamp(44px,8vw,76px);line-height:1.05;margin:0 0 12px}
 .panel{overflow-y:auto;touch-action:pan-y}.panel button{touch-action:manipulation}.panel>div{margin-block:auto}
-#stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}#stages button{text-align:left;background:#17352b;border-radius:8px;padding:10px 11px;font-weight:900;font-size:20px;line-height:1.35;border:3px solid #0000}#stages button small{display:block;white-space:pre-line;font-size:13px;font-weight:500;color:#d4dfd7}#stages [aria-pressed=true]{border-color:var(--egg);background:#2c6b52}
-h3{font-size:17px;font-weight:900;margin:22px 0 8px}#items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#items button{background:#2c6b52;border-radius:8px;min-height:54px;padding:7px 8px;font-weight:700;font-size:15px;line-height:1.3;border:3px solid #0000}#items button small{display:block;white-space:pre-line;font-weight:500;font-size:13px;color:#d4dfd7}#items button[aria-pressed=true]{border-color:var(--egg)}#items button:disabled{background:#17352b;color:#9fb3a7;cursor:default}#items button:disabled small{color:#9fb3a7}
-details{margin-top:18px}summary{cursor:pointer;font-weight:900;min-height:44px;padding:10px 0}#rew{font-weight:900;font-size:19px;color:var(--egg);margin:0 0 10px}#rew:empty{display:none}#post{margin:0 0 16px;font-size:15px}#post[hidden],#rko[hidden],#rkt[hidden]{display:none}#post div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#post input{font:700 17px/1.3 inherit;font-family:inherit;width:11em;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:#f4f3ea;color:#17352b;user-select:text;-webkit-user-select:text}#post p{margin:6px 0 0;color:var(--egg);font-weight:700}#post p:empty{display:none}
+#stages{display:flex;gap:28px}#stages button{background:none;padding:0 0 5px;min-height:44px;font-weight:900;font-size:clamp(21px,2.4vw,26px);color:#c3d1c8;border-bottom:4px solid #0000}#stages button:hover{color:var(--chalk)}#stages [aria-pressed=true]{color:var(--chalk);border-color:var(--egg)}
+#items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#items button{background:#2c6b52;border-radius:8px;min-height:54px;padding:7px 8px;font-weight:700;font-size:15px;line-height:1.3;border:3px solid #0000}#items button small{display:block;white-space:pre-line;font-weight:500;font-size:13px;color:#d4dfd7}#items button[aria-pressed=true]{border-color:var(--egg)}#items button:disabled{background:#17352b;color:#9fb3a7;cursor:default}#items button:disabled small{color:#9fb3a7}
+#rew{font-weight:900;font-size:19px;color:var(--egg);margin:0 0 10px}#rew:empty{display:none}#post{margin:0 0 16px;font-size:15px}#post[hidden],#rko[hidden],#rkt[hidden]{display:none}#post div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#post input{font:700 17px/1.3 inherit;font-family:inherit;width:11em;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:#f4f3ea;color:#17352b;user-select:text;-webkit-user-select:text}#post p{margin:6px 0 0;color:var(--egg);font-weight:700}#post p:empty{display:none}
 #rank{background:#0d211af7;z-index:4}.rk #rank{display:flex}#rank>div{width:100%;max-width:560px;margin:auto}#rank h2{font-size:clamp(28px,5vw,40px);font-weight:900;margin:0 0 14px}#rtab{display:flex;gap:8px;margin-bottom:12px}#rtab button{flex:1;min-height:46px;border-radius:8px;background:#17352b;font-weight:900;border:3px solid #0000}#rtab [aria-pressed=true]{background:#2c6b52;border-color:var(--egg)}#rmsg:empty{display:none}#rday{display:flex;gap:6px;margin-bottom:8px}#rday button{min-height:44px;padding:0 20px;border-radius:8px;background:none;font-weight:700;border-bottom:4px solid #0000}#rday [aria-pressed=true]{border-color:var(--egg)}
 #rl{list-style:none;margin:0 0 18px;padding:0}#rl li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid #ffffff1f;font-weight:700}#rl li b{font-variant-numeric:tabular-nums;font-size:19px}#rl li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl li small{display:block;color:var(--dim);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}#rl li small i{font-style:normal;color:var(--egg);margin-left:8px}#rl li.me small{color:var(--chalk)}#rl li.me{background:#2c6b52;border-radius:8px}
 #to{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#to[hidden]{display:none}#to a{color:inherit;text-decoration:none}#over .go,#over .sub{margin-bottom:6px}
@@ -79,9 +84,9 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
 #res div{font-size:14px;color:#d4dfd7}#res strong{display:block;font-size:30px;line-height:1.15;color:var(--chalk);font-weight:900;font-variant-numeric:tabular-nums}
 @media(max-width:640px){
  #dock{flex-wrap:wrap}.act{flex:1 1 30%;min-height:56px}#mv{flex:1 1 100%;order:9}#mv button{min-height:44px}#mv span{grid-column:auto;grid-column-end:span 4}
- .act small.k{display:none}#tr{flex-wrap:wrap;justify-content:flex-end;max-width:200px}#warn{top:112px}#mute,#retry{display:none}#time{left:20px;top:76px;transform:none}#title{background:#0d211ad9}.panel{padding:20px}#over{background:linear-gradient(#0a1a1400 8%,#0a1a14d9 30%,#0a1a14f2)}#over h2{font-size:28px}dl{font-size:14px}
+ .act small.k{display:none}#tr{flex-wrap:wrap;justify-content:flex-end;max-width:200px}#warn{top:112px}#mute,#retry{display:none}#time{left:20px;top:76px;transform:none}#title,#prize{background:linear-gradient(#0d211ae0 0,#0d211a66 24%,#0d211a26 42%,#0d211ae0 68%,#0d211af2)}#prize{background:linear-gradient(#0d211a00 0,#0d211a26 26%,#0d211af2 46%)}#prize>div{margin-block:auto 0}.panel{padding:20px}#start{width:100%}#links{justify-content:space-between;gap:0 14px}#links>*{font-size:15px}#stages{justify-content:space-between;gap:10px}#over{background:linear-gradient(#0a1a1400 8%,#0a1a14d9 30%,#0a1a14f2)}#over h2{font-size:28px}dl{font-size:14px}
 }
-@media(max-height:520px){.act{min-height:48px;padding:4px 4px 8px}#title p{margin-bottom:8px}h1{font-size:38px;margin:0 0 4px}dl{font-size:13px;gap:0 12px;margin-bottom:8px}#bottom{gap:6px;padding-bottom:6px}#warn{top:50px}}
+@media(max-height:520px){.act{min-height:48px;padding:4px 4px 8px}#title>div{gap:8px;padding-block:0}#title #best{margin:2px 0 8px}#links{margin-top:4px}#start{font-size:20px;padding:11px 36px}h1{font-size:38px;margin:0 0 4px}dl{font-size:13px;gap:0 12px;margin-bottom:8px}#bottom{gap:6px;padding-bottom:6px}#warn{top:50px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -102,13 +107,13 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
   </div>
 </div>
 <section id="title" class="panel"><div>
-  <h1>早弁の時間</h1>
-  <p>1分30秒後のチャイムまで、見つからずに悪ふざけで点を稼ごう。先生の声やチョークの音が止まったら、すぐ普通の生徒に戻ること。</p>
-  <div id="stages"></div>
-  <button class="go" id="start" disabled>教室を準備中</button> <button class="sub" id="rkt" hidden>ランキング</button>
-  <h3>クリアのごほうび</h3>
-  <div id="items"></div>
-  <details id="how"><summary>操作とコツ</summary>
+  <div><h1>早弁の時間</h1><p>先生に見つからず、1分30秒ふざけきれ。</p></div>
+  <div><div id="stages" role="group" aria-label="場所"></div><p id="best"></p>
+  <button class="go" id="start" disabled>教室を準備中</button>
+  <nav id="links"><button id="rkt" hidden>ランキング</button><button id="pzo">ごほうび</button><button id="hwo">遊び方</button><a href="../">ほかのゲーム</a></nav></div>
+</div></section>
+<section id="prize" class="panel sheet"><div><header><h2>クリアのごほうび</h2><button class="sub" data-x>戻る</button></header><p>手に入れたものは、押すと使える。</p><div id="items"></div></div></section>
+<section id="how" class="panel sheet"><div><header><h2>遊び方</h2><button class="sub" data-x>戻る</button></header><p>1分30秒後のチャイムまで、見つからなければクリア。先生の声やチョークの音が止まったら、すぐ普通の生徒に戻ること。</p>
   <dl>
     <dt>E 長押し</dt><dd>早弁（座っているとき）</dd>
     <dt>Q 長押し</dt><dd>スマホ。いちばん見つかりにくい</dd>
@@ -121,8 +126,7 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
     <dt>T（体育館）</dt><dd>校長が見回りで離れていく間だけ壇上に上がれる。壇上のダンスは超高得点</dd>
     <dt>X 長押し（理科室）</dt><dd>勝手に実験（座っているとき）。反応が満タンになると大爆発。先生は必ず振り向くが、煙が晴れるまでは何をしても見えない。驚いて空腹も少し引く</dd>
   </dl>
-  <p>同じことばかりだと飽きて点が下がる。いろいろ混ぜると倍率が上がり、前の列ほど高得点。早弁とダンスは音が出るので、続けるほど振り向かれやすい。チャイムまで逃げ切ると、最終スコアが1.5倍になる。</p></details>
-  <p style="margin-top:14px"><a href="../" style="color:var(--egg);font-weight:700;display:inline-block;padding:10px 0">ほかのバカゲーを見る</a></p>
+<p>同じことばかりだと飽きて点が下がる。いろいろ混ぜると倍率が上がり、前の列ほど高得点。早弁とダンスは音が出るので、続けるほど振り向かれやすい。チャイムまで逃げ切ると、最終スコアが1.5倍になる。</p>
 </div></section>
 <section id="over" class="panel"><div>
   <h2 id="ot"></h2><div id="res"></div><p id="rew"></p><p id="log"></p>
@@ -871,7 +875,7 @@ function hud(dt){S.toastT=max(0,S.toastT-dt);S.warnT=max(0,S.warnT-dt);put('to',
 let paused=false;function pause(v){if(v&&S.mode!=='play')return;if(v===paused)return;paused=v;for(const k in held)held[k]=0;document.body.classList.toggle('paused',v);if(AC)v?AC.suspend():AC.resume()}
 /* 入力 */
 const KM={KeyE:'eat',KeyQ:'phone',KeyF:'dance',KeyX:'lab'},DM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target?.tagName==='INPUT')return;const c=e.code;if(document.documentElement.classList.contains('rk')){if(c==='Escape')hideRank();return}if(c==='KeyR'){if(!e.repeat&&ready)start();return}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target?.tagName==='INPUT')return;const c=e.code;if(document.documentElement.classList.contains('rk')){if(c==='Escape')hideRank();return}if(RC.contains('how')||RC.contains('prize')){if(c==='Escape')closeSheet();return}if(c==='KeyR'){if(!e.repeat&&ready)start();return}
   if(c==='Escape'||c==='KeyP'){if(!e.repeat){e.preventDefault();pause(!paused)}return}
   if(S.mode!=='play'||paused)return;
   if(KM[c]){held[KM[c]]=1;e.preventDefault()}else if(DM[c]){e.preventDefault();if(!e.repeat)moveCam(...DM[c])}else if(c==='Space'){e.preventDefault();if(!e.repeat)toggleStand()}else if(c==='KeyG'&&!e.repeat)throwE();else if(c==='KeyC'&&!e.repeat)goSpot('hide');else if(c==='KeyT'&&!e.repeat)goSpot('stage');else if(c==='KeyV'&&!e.repeat)setView((view+1)%4)});
@@ -918,8 +922,10 @@ function setStage(){const y=stage==='gym';G=STG[stage];const lb=stage==='lab';ro
   const c=sun.shadow.camera,k=y?1.75:1;sun.position.set(-11*k,8.6*k,3.2*k+(y?1:0));sun.target.position.set(0,0,y?1.3:.3);Object.assign(c,y?{left:-11.5,right:11.5,top:9.5,bottom:-9.5,near:4,far:42}:{left:-8,right:8,top:6,bottom:-6,near:2,far:26});c.updateProjectionMatrix();sun.shadow.normalBias=y?.04:.025;
   best=lsBest(stage);recs=lsRecs(stage);if(y)crowdAt(0)}
 function pickStage(k){stage=k;saveProg();reset('menu');titleUI()}
-function titleUI(){$('stages').replaceChildren(...['cls','lab','gym'].map(k=>{const b=document.createElement('button'),s=document.createElement('small');b.append(STG[k].n);s.textContent=`${{cls:'2年3組の数学',lab:'勝手に実験',gym:'全校集会'}[k]}\nクリア${prog[k]}回　最高${lsBest(k).toLocaleString()}点`;b.append(s);b.setAttribute('aria-pressed',stage===k);b.onclick=()=>pickStage(k);return b}));
-  $('items').replaceChildren(...ITEMS.map(i=>{const b=document.createElement('button'),s=document.createElement('small'),o=owns(i),h=has(i.id);b.append(o?i.n:'？？？');s.textContent=o?(h?'使用中':'使わない'):`${STG[i.st].n}\nクリア${i.c}回`;b.append(s);b.disabled=!o;b.setAttribute('aria-pressed',h);b.onclick=()=>{equip(i.id,!h);titleUI()};return b}));$('start').textContent=ready?'はじめる':$('start').textContent}
+const PSORT=['cls','lab','gym'];
+function titleUI(){$('stages').replaceChildren(...PSORT.map(k=>{const b=document.createElement('button');b.append(STG[k].n);b.setAttribute('aria-pressed',stage===k);b.onclick=()=>{pickStage(k);$('stages').querySelector('[aria-pressed=true]').focus()};return b}));
+  const hi=lsBest(stage),c=prog[stage];$('best').textContent=hi?`自己ベスト ${hi.toLocaleString()}点${c?`　クリア${c}回`:''}`:'まだ記録なし';$('pzo').textContent=`ごほうび ${ITEMS.filter(owns).length}/${ITEMS.length}`;
+  $('items').replaceChildren(...[...ITEMS].sort((a,b)=>PSORT.indexOf(a.st)-PSORT.indexOf(b.st)||a.c-b.c).map(i=>{const b=document.createElement('button'),s=document.createElement('small'),o=owns(i),h=has(i.id);b.append(o?i.n:'？？？');s.textContent=o?(h?'使用中':'使わない'):`${STG[i.st].n}\nクリア${i.c}回`;b.append(s);b.disabled=!o;b.setAttribute('aria-pressed',h);b.onclick=()=>{equip(i.id,!h);titleUI()};return b}));$('start').textContent=ready?'はじめる':$('start').textContent}
 function toTitle(){paused=false;if(AC)AC.resume();reset('menu');titleUI()}
 /* みんなのランキング（公開サイトだけ。設定がなければ何も出さない） */
 const RANK=self.BAKAGE_RANK||null,rkOn=!!RANK;
@@ -948,7 +954,11 @@ const PUB='https://akkeymorimori-sketch.github.io/games/hayaben/';
 function shareLinks(){$('shx').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(PUB);$('shl').href='https://line.me/R/share?text='+encodeURIComponent(shareText+'\n'+PUB);$('to').hidden=false}
 $('share').onclick=async()=>{$('share').blur();if(coarse&&navigator.share){try{await navigator.share({text:shareText,url:PUB});return}catch(e){if(e.name==='AbortError')return}}shareLinks()};
 $('shc').onclick=async()=>{const t=shareText+'\n'+PUB;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('shc').textContent=ok?'コピーした':'コピーできませんでした'};
-$('ttl').onclick=$('pt').onclick=toTitle;$('how').open=!prog.cls&&!prog.gym&&!prog.lab&&!lsBest('cls')&&!lsBest('gym')&&!lsBest('lab')&&innerWidth>700;applyItems();
+$('ttl').onclick=$('pt').onclick=toTitle;// ごほうびと遊び方の画面
+const RC=document.documentElement.classList;let sheetBy=null;const closeSheet=()=>{RC.remove('how','prize');sheetBy?.focus();sheetBy=null};
+for(const[b,k]of[['hwo','how'],['pzo','prize']])$(b).onclick=()=>{sheetBy=$(b);RC.add(k);$(k).scrollTop=0;$(k).querySelector('[data-x]').focus({preventScroll:true})};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);
+applyItems();
 
 size();reset('menu');titleUI();
 const go=()=>{if(ready)return;ready=true;boardClear();B.pg=0;for(let i=0;i<10;i++)boardChar();const b=$('start');b.disabled=false;b.textContent='はじめる';requestAnimationFrame(loop)};
