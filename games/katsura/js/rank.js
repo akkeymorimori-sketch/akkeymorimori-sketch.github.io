@@ -1,4 +1,4 @@
-// 今日の校長の順位表。公開サイトの上でだけ動く（ほかの場所では入口ごと隠す）
+// 今日・昨日・通算（1人1つ、いちばんよかった1回）の順位表。公開サイトの上でだけ動く（ほかの場所では入口ごと隠す）
 import{fmt,dayName}from'./logic.js?v=2';
 const $=i=>document.getElementById(i),SITE='akkeymorimori-sketch.github.io';
 const URL_=location.hostname===SITE?'https://bakage-ranking.akkeymorimori.workers.dev/katsura/':window.BAKAGE_RANK||'';
@@ -19,10 +19,10 @@ export const canPost=()=>on&&!!pending();
 function draw(){
   document.querySelectorAll('#rday button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===tab));
   const k=tab=='today'?pending():null;$('rp').hidden=!k;if(k)$('rpl').textContent=`今日の ${k.post.pt}点 を載せる名前`;
-  const d=data&&data[tab];$('rmine').textContent='';$('rl').replaceChildren();$('rtt').textContent=d?dayName(d.day):'順位表';if(!d)return;
-  $('rmsg').textContent=d.count?`${d.count}人が載せています`:tab=='today'?'まだ誰も載っていません。最初の1人になれます':'この日は記録がありません';
+  const d=data&&data[tab];$('rmine').textContent='';$('rl').replaceChildren();$('rtt').textContent=tab=='all'?'通算の順位':d?dayName(d.day):'順位表';if(!d){if(data)$('rmsg').textContent='順位表を読み込めませんでした。少し待って、もう一度開いてください';return;}
+  $('rmsg').textContent=d.count?`${d.count}人が載せています`:tab=='prev'?'この日は記録がありません':'まだ誰も載っていません。最初の1人になれます';
   if(d.me)$('rmine').textContent=`あなたは ${d.me.r}位、${d.me.s}点`;
-  $('rl').replaceChildren(...d.top.map(x=>{const l=document.createElement('li'),e=(t,s)=>{const q=document.createElement(t);q.textContent=s;return q;};const v=e('b',x.s+'点');v.append(e('small',`${fmt(x.h/100)}＋戻し${x.s-x.h}`));l.append(e('span',x.r+'位'),e('span',x.n),v);if(x.me)l.className='me';return l;}));}
+  $('rl').replaceChildren(...d.top.map(x=>{const l=document.createElement('li'),e=(t,s)=>{const q=document.createElement(t);q.textContent=s;return q;};const v=e('b',x.s+'点');v.append(e('small',`${fmt(x.h/100)}＋戻し${x.s-x.h}`));const w=e('span',x.n);if(x.d)w.append(e('small',`${+x.d.slice(5,7)}/${+x.d.slice(8)}`));l.append(e('span',x.r+'位'),w,v);if(x.me)l.className='me';return l;}));}
 export function open(){tab='today';$('rank').hidden=false;$('rank').scrollTop=0;$('rmsg').textContent=data?'':'読み込み中';$('rpm').textContent='';$('nm').value=get('katsura.name')||get('gomiri-name')||get('hayaben-name');draw();load();(canPost()?$('nm'):$('rx')).focus({preventScroll:true});}
 export const isOpen=()=>!$('rank').hidden,close=()=>{$('rank').hidden=true;document.activeElement?.blur();};
 export function setup(h){H=h;document.querySelectorAll('.rkb').forEach(b=>{b.hidden=!on;b.onclick=open;});document.querySelectorAll('.bk').forEach(b=>b.hidden=location.hostname!==SITE);if(!on)return;
