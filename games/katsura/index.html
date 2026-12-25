@@ -55,7 +55,7 @@ button:active{transform:translateY(2px)}
 #rank h2{font:800 30px/1.2 var(--min);margin:4px 0 12px;text-align:center}#rank p{margin:0 0 8px;text-align:center;font-size:15px}#rank p:empty{display:none}#rmine{font-weight:900;color:var(--red)}
 #rday{display:flex;justify-content:center;gap:8px;margin-bottom:14px}#rday button{min-height:44px;padding:8px 22px;background:none;border-bottom:3px solid transparent;border-radius:0}#rday [aria-pressed=true]{border-color:var(--red);font-weight:900}
 #rp{margin:0 0 12px;padding:14px;background:#efe4c6}#rp label{display:block;margin-bottom:8px}#rp div{display:flex;gap:8px}#rp input{flex:1;font:700 17px/1.2 var(--sans);min-height:50px;padding:0 12px;border:2px solid #8d7a55;border-radius:4px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}#rp input:focus-visible{outline:3px solid var(--red);outline-offset:1px}#rp .go{min-height:50px;font-size:17px;padding:10px 20px}#rp small{display:block;margin-top:6px;font-size:13px}#pb:disabled{opacity:.5}
-#rl{list-style:none;margin:8px 0 16px;padding:0}#rl li{display:grid;grid-template-columns:3.6em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font:800 21px/1.2 var(--min);font-variant-numeric:tabular-nums}#rl b{text-align:right}#rl small{display:block;font:700 12.5px/1.4 var(--sans);color:#5d4c33}#rl .me{background:#f3d9b4}
+#rl{list-style:none;margin:8px 0 16px;padding:0}#rl li{display:grid;grid-template-columns:2.7em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font:800 21px/1.2 var(--min);font-variant-numeric:tabular-nums}#rl b{text-align:right}#rl small{display:block;font:700 12.5px/1.4 var(--sans);color:#5d4c33}#rl .me{background:#f3d9b4}
 #rx{display:block;margin:0 auto;background:var(--ink);color:#fff}
 #end p{margin:0;font-size:16px}#eb{color:#f0dcae}
 #bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
@@ -84,13 +84,13 @@ button:active{transform:translateY(2px)}
 </section>
 <section id="rank" class="scr" role="dialog" aria-labelledby="rtt" hidden><div>
   <h2 id="rtt">順位表</h2>
-  <div id="rday"><button data-d="today">今日</button><button data-d="prev">昨日</button></div>
+  <div id="rday"><button data-d="today">今日</button><button data-d="prev">昨日</button><button data-d="all">通算</button></div>
   <form id="rp" hidden><label id="rpl" for="nm"></label><div><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="send" placeholder="名前"><button id="pb" class="go">載せる</button></div><small>10文字まで。全員に見えるので、本名は避けてください</small></form>
   <p id="rpm" role="status"></p><p id="rmine"></p><p id="rmsg" role="status"></p><ol id="rl"></ol><button id="rx">閉じる</button>
 </div></section>
 <button id="mute" class="plain">音を消す</button>
 <section id="load" class="scr"><p id="lt">全校生徒が整列しています</p><div><i id="lb"></i></div></section>
-<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/main.js?v=4"></script>
 <script src="../count.js" data-g="katsura" defer></script>
 </body>
 </html>

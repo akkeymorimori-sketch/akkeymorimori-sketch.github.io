@@ -1,6 +1,6 @@
 import * as T from '../lib/three.module.min.js';
 import{world}from'./world.js';import{crowd,place,crowdU}from'./crowd.js';import{principal}from'./principal.js';import{loadWig,hairU}from'./wig.js';
-import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,clean,points,gap}from'./logic.js?v=2';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js?v=2';
+import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,clean,points,gap}from'./logic.js?v=2';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js?v=3';
 const $=i=>document.getElementById(i),V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.random()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(pointer:coarse)').matches;
 const store={get(k,d){try{const v=localStorage.getItem('katsura.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('katsura.'+k,JSON.stringify(v));}catch(e){}}};
