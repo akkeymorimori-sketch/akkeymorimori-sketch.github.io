@@ -113,7 +113,7 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
     <dt>Q 長押し</dt><dd>スマホ。いちばん見つかりにくい</dd>
     <dt>Space</dt><dd>立つ・座る</dd>
     <dt>F 長押し</dt><dd>踊る（立っているとき）</dd>
-    <dt>G・クリック</dt><dd>消しゴムを投げる。人を狙ってクリックできる</dd>
+    <dt>G・クリック</dt><dd>物を投げる。教室は消しゴム、理科室は人体模型の臓器（ときどきカエル）、体育館は上履き。人を狙ってクリックできる</dd>
     <dt>V・ドラッグ</dt><dd>視点を切り替える・見回す</dd>
     <dt>矢印・WASD</dt><dd>空いている席へ移動。早弁ゲージが大きく減る</dd>
     <dt>C（体育館）</dt><dd>跳び箱の陰に隠れる。舞台からは見えないが、入口と見回りからは見える。長居すると校長が捜しに来る</dd>
@@ -291,7 +291,7 @@ const STG={
   out:[],back:b=>[[clamp(b,-2,2),-4.05]],leave:[[2.95,-4.05],[3.1,-3.35],[5,-3.35],[5,-7.5]],y:(x,z)=>x>3.6?0:.18*(1-ss(-3.5,-3.3,z))},
  gym:{id:'gym',n:'体育館',tn:'校長先生',H:7,floor:1,sit:.13,bx:6,bz:8,bf:-4.6,by:5,door:2.5,home:[0,-5.8],ev:['box','rope'],thr:'上履き',mv:'場所移動',spot:'空いた場所',ey:.03,vt:[10,20],
   out:[[1.7,-5.8],[1.7,-3.9]],back:()=>[[1.7,-3.9],[1.7,-5.8],[0,-5.8]],leave:[[-2.6,-5.8],[-5.3,-6.3]],y:(x,z)=>clamp((-4.05-z)/.95,0,1)}};
-STG.lab={...STG.cls,id:'lab',n:'理科室',ev:['model','rope'],spot:'空いた椅子',ais:[-3.42,-.675,.675,3.42],zf:-2.31,out:[[1.75,-4.05],[1.75,-2.31]],back:()=>[[1.75,-2.31],[1.75,-4.05]]};
+STG.lab={...STG.cls,id:'lab',n:'理科室',ev:['model','rope'],spot:'空いた椅子',thr:'臓器',ais:[-3.42,-.675,.675,3.42],zf:-2.31,out:[[1.75,-4.05],[1.75,-2.31]],back:()=>[[1.75,-2.31],[1.75,-4.05]]};
 let G=STG.cls;
 /* ───────── 人物（顔に表情はつけない） ───────── */
 const headG=(()=>{const g=new THREE.SphereGeometry(.105,40,32),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
@@ -477,10 +477,7 @@ const boneG=(()=>{const c='#e9e0c6',q=[],p=(a,b,r)=>q.push(flat(pipe(a,b,r),c)),
  return mergeGeometries(q)})();
 const mBone=mVC(.55),boneP=new THREE.Group();scene.add(boneP);{const b=add(boneG,mBone,0,0,0,{p:boneP});boneP.visible=false}
 const MX=-3.3,MZ=-4.18,modelP=person({top:'#a63d33',bottom:'#b9574a',skin:'#c98a72',hair:'#a63d33',style:null,seed:1,shoe:'#c98a72',shirt:'#c98a72',lo:1});
-{const q=[],o=(g,c,x,y,z)=>q.push(flat(g,c,x,y,z)),e=(r,a,b,c)=>{const g=sph(r);g.scale(a,b,c);return g};
- o(e(.07,.75,1.3,.45),'#d98a86',-.062,.36,-.085);o(e(.07,.75,1.3,.45),'#d98a86',.062,.36,-.085);o(e(.035,.9,1.2,.8),'#7d1520',.01,.33,-.118);o(e(.075,1.2,.55,.5),'#6b2a20',.025,.225,-.085);o(e(.05,1,.8,.6),'#d8a25a',-.055,.215,-.088);
- for(let i=0;i<9;i++){const g=new THREE.TorusGeometry(.024,.013,8,14);o(g,i%2?'#e0a08c':'#d58f7c',(i%3-1)*.045,.06+floor(i/3)*.042,-.108)}
- add(mergeGeometries(q),mVC(.35),0,0,0,{p:modelP.up});modelP.root.visible=false}
+modelP.root.visible=false;
 const MPOSE={...JO,lx:.12,lz:-.22,le:.2,rx:.12,rz:.22,re:.2},modelAt=home=>{modelP.root.position.set(home?MX:4.55,home?.3:0,home?MZ:-3.35);modelP.yaw=home?PI+.55:PI/2;Object.assign(modelP.cur,MPOSE);modelP.pose=MPOSE;modelP.upd(1)};
 const labFlaskAt=(s)=>[s.x+.2,.7065,s.z-.02];
 {world=labW;
@@ -539,7 +536,7 @@ const puffs=[];for(let i=0;i<44;i++){const s=new THREE.Sprite(new THREE.SpriteMa
 let puffN=0,flash=0;const rx0=new THREE.Color(),RXC=['#3f8fd6','#3fae6a','#e3c23a','#e8702c','#e0302a'].map(c=>new THREE.Color(c));
 const rxCol=r=>{const f=clamp(r,0,.999)*4,i=floor(f);return rx0.copy(RXC[i]).lerp(RXC[i+1],f-i)};
 function puff(x,y,z,o){const p=puffs[puffN=(puffN+1)%puffs.length];p.s.position.set(x,y,z);p.t=0;p.l=o.l;p.a=o.a;p.z=o.z;p.g=o.g;p.v.set(...o.v);p.s.material.color.set(o.c);p.s.material.rotation=random()*6;p.s.visible=true}
-function boom(){const s=S.seat;S.react=0;S.smoke=SMOKE;S.sx=s.x;S.sz=sz(s);S.sooty=1;S.kitT=1.4;S.cnt.boom=(S.cnt.boom||0)+1;rec('b');const v=gain('lab',BOOM);toast(`大爆発 +${Math.round(v)}`,1.8);warn('煙が晴れる前に戻れ',2.6);flash=1;S.sus=min(1,S.sus+.35);S.hunger=max(0,S.hunger-30);sootLook();
+function boom(){const s=S.seat;S.react=0;S.smoke=SMOKE;S.sx=s.x;S.sz=sz(s);S.sooty=1;S.kitT=1.4;S.cnt.boom=(S.cnt.boom||0)+1;rec('b',combo(),S.seat.r);const v=gain('lab',BOOM);toast(`大爆発 +${Math.round(v)}`,1.8);warn('煙が晴れる前に戻れ',2.6);flash=1;S.sus=min(1,S.sus+.35);S.hunger=max(0,S.hunger-30);sootLook();
  noise(90,.5,1.3,2.4);noise(1800,.6,.35,.7);tone(85,.9,.6,'sine',0,28);noise(4200,3,.3,.3,0,.12);
  for(let i=0;i<30;i++){const a=random()*7,q=random();const n=i%3===0;puff(s.x+sin(a)*q*.45,.7+random()*.6,sz(s)+(n?rnd(.38,.6):rnd(-1,-.42)),{l:SMOKE+rnd(-.5,.3),a:rnd(.5,.75),z:rnd(.55,1.05),g:rnd(.1,.22),v:[sin(a)*rnd(.2,1.7),rnd(.2,1.3),n?.1:-.2],c:pick(['#8f8b86','#b5b0a8','#6f6c69','#d2cdc4'])})}
  for(const m of mates){m.lookT=rnd(2,3.2);m.hit=0}
@@ -556,6 +553,37 @@ function sootLook(){const on=!!S.sooty;me.ms.color.copy(skin0);if(on)me.ms.color
 const coat=add(coatG,mCoat,0,.02,0,{p:me.hips}),gas=new THREE.Group();me.head.add(gas);
 {const q=[],r='#2c3230';const a=sph(.075,20);a.scale(.95,1.05,.75);q.push(flat(a,r,0,-.03,-.055));const c=cyl(.034,.034,.05,20);c.rotateX(PI/2-.25);q.push(flat(c,'#6d7672',0,-.075,-.125));const d=cyl(.028,.028,.006,20);d.rotateX(PI/2-.25);q.push(flat(d,'#1a1d1c',0,-.082,-.152));for(const s of[-1,1]){const l=cyl(.031,.031,.02,22);l.rotateX(PI/2);l.rotateY(-s*.25);q.push(flat(l,'#8b9591',s*.036,.016,-.103));const m=cyl(.025,.025,.006,22);m.rotateX(PI/2);m.rotateY(-s*.25);q.push(flat(m,'#c98f2e',s*.0385,.016,-.1145))}for(const y of[.05,-.03]){const b=new THREE.TorusGeometry(.107,.008,6,30);b.rotateX(PI/2);b.scale(.93,1.3,1.08);q.push(flat(b,r,0,y,.008))}add(mergeGeometries(q),mVC(.4),0,0,0,{p:gas})}
 function boneDance(){const on=has('bone')&&(S.act==='dance'||S.mode==='clear');boneP.visible=on;if(!on)return;const p=me.root.position,b=S.t*PI*2*1.05;boneP.position.set(p.x+(p.x>1.9?-.68:.68)*(onStage()?-1:1),p.y+abs(sin(b))*.11,p.z+.12);boneP.rotation.set(0,me.yaw+sin(b*.5)*1.1,sin(b)*.17)}
+/* 理科室で投げるもの：人体模型の臓器。ときどきカエルが混ざる */
+const FROG=.2,ORG=[['心臓','heart'],['右の肺','lungR'],['肝臓','liver'],['胃','stomach'],['左の肺','lungL'],['腸','gut']];
+const organG=(()=>{const e=(r,a,b,c)=>{const g=sph(r,18);g.scale(a,b,c);return g},lung=s=>{const g=e(.07,.75,1.3,.45),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/.091;p.setX(i,p.getX(i)*(1-.28*max(0,y))-s*.008*y)}g.computeVertexNormals();return flat(g,'#d98a86')};
+ const gut=[];for(let i=0;i<9;i++)gut.push(flat(new THREE.TorusGeometry(.024,.013,8,14),i%2?'#e0a08c':'#d58f7c',(i%3-1)*.045,(floor(i/3)-1)*.042,0));
+ const heart=mergeGeometries([flat(e(.038,.95,1.25,.85),'#8d1622'),flat(cyl(.011,.013,.04,12),'#b5303a',.008,.05,0),flat(cyl(.009,.01,.034,12),'#4a5f9e',-.014,.046,0)]);
+ const st=e(.05,1.05,.8,.6),p=st.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-(p.getX(i)/.05)**2*.014);st.computeVertexNormals();
+ return{lungL:lung(-1),lungR:lung(1),heart,liver:flat(e(.075,1.2,.55,.5),'#6b2a20'),stomach:flat(st,'#d8a25a'),gut:mergeGeometries(gut)}})();
+const mOrg=mVC(.28),OPOS={lungL:[-.062,.36,-.086],lungR:[.062,.36,-.086],heart:[.01,.33,-.12],liver:[.025,.225,-.088],stomach:[-.055,.215,-.09],gut:[0,.102,-.11]},modelO={};
+{const q=[];for(const[,k]of ORG){const p=OPOS[k];modelO[k]=add(organG[k],mOrg,...p,{p:modelP.up});if(k==='gut'){const g=sph(.075,18);g.scale(1.05,.95,.32);q.push(flat(g,'#3a0d0f',0,.102,-.092))}else{const g=organG[k].clone();g.scale(.92,.92,.8);q.push(flat(g,'#3a0d0f',p[0],p[1],p[2]+.008))}}add(mergeGeometries(q),mVC(.7),0,0,0,{p:modelP.up})}
+const frogG=(()=>{const c='#5f9e3a',d='#4a8230',q=[],e=(r,a,b,z,C,x,y,w,rx=0,ry=0)=>{const g=sph(r,16);g.scale(a,b,z);g.rotateX(rx);g.rotateY(ry);q.push(flat(g,C,x,y,w))};
+ e(.05,1,.68,1.25,c,0,.042,.008,-.3);e(.042,.98,.5,1.1,'#dfe3b4',0,.03,-.004,-.3);e(.036,1.12,.68,.95,c,0,.062,-.05);
+ for(const s of[-1,1]){e(.0135,1,1,1,c,s*.024,.086,-.054);e(.0105,1,1,.8,'#e8c84a',s*.028,.089,-.06);e(.0055,.9,1.2,.8,'#15120e',s*.031,.0895,-.0675);
+  e(.03,.62,.75,1.5,d,s*.05,.032,.04,0,s*.45);e(.02,.5,.4,2,c,s*.062,.01,.03,0,-s*.5);e(.016,1.2,.25,1.1,d,s*.066,.005,-.012);e(.014,.6,1.9,.6,d,s*.034,.022,-.044);e(.012,1.2,.3,1.3,d,s*.038,.005,-.058)}
+ for(let i=0;i<5;i++)e(.007,1,.4,1,d,(i%2?1:-1)*.016,.076-i*.004,-.01+i*.013);
+ return mergeGeometries(q)})();
+for(const e of erasers){e.o={};for(const[,k]of ORG){const m=add(organG[k],mOrg,0,0,0,{p:e.g});m.scale.setScalar(1.3);m.visible=false;e.o[k]=m}const f=add(frogG,mVC(.35),0,0,0,{p:e.g});f.scale.setScalar(1.35);f.visible=false;e.o.frog=f}
+const organShow=()=>{for(const[,k]of ORG)modelO[k].visible=S.org.includes(k)};
+function loadLab(e){const f=!S.org.length||random()<FROG,k=f?'frog':S.org.shift();e.frog=f;e.nm=f?'カエル':ORG.find(o=>o[1]===k)[0];for(const q in e.o)e.o[q].visible=q===k;e.hp=null;e.hn=0;
+ if(f){croak(.8);toast('カエルだった',.9)}else{organShow();if(!S.org.length)S.orgN=1}}
+function croak(v=1){for(let i=0;i<2;i++){tone(rnd(165,190),.13,.13*v,'sawtooth',i*.17,rnd(120,140));noise(900,3,.1,.16*v,0,i*.17)}}
+const squish=()=>{noise(420,1.2,.14,.8);noise(1500,2,.07,.35,0,.05);tone(210,.12,.18,'sine',0,70)};
+// 実験台・教卓・教壇の高さ
+const TOPS=[...ROWS.flatMap(z=>[[-2.025,1.05],[0,.43],[2.025,1.05]].map(([x,w])=>[x,z-.035,w,.265,.7065])),[0,-2.98,1.3,.36,.92]];
+function labY(x,y,z,m=0){for(const[a,b,w,d,h]of TOPS)if(abs(x-a)<w+m&&abs(z-b)<d+m&&y>h-.2)return h;return z<-3.45?.18:0}
+// 着地したカエルは、床や実験台の上を跳ね回る。近くの生徒は驚いて立つ
+function hop(e,dt){const p=e.g.position;if(e.hp){const h=e.hp;h.t+=dt;const k=min(1,h.t/h.d);p.set(lerp(h.a[0],h.b[0],k),lerp(h.a[1],h.b[1],k)+4*h.h*k*(1-k),lerp(h.a[2],h.b[2],k));e.g.rotation.x=lerp(.5,-.4,k);if(k>=1){e.hp=null;e.g.rotation.x=0;e.w=e.hn>14?1e9:rnd(.15,.8);noise(500,2,.05,.25)}return}
+ e.w-=dt;if(e.w>0||S.mode!=='play')return;
+ for(let i=0;i<16;i++){const a=random()*6.283,r=rnd(.45,1.15),x=clamp(p.x+sin(a)*r,-3.6,3.6),z=clamp(p.z+cos(a)*r,-2.3,5),y=labY(x,9,z);if(y?labY(x-.1,9,z)!==y||labY(x+.1,9,z)!==y||labY(x,9,z-.08)!==y||labY(x,9,z+.08)!==y:labY(x,9,z,.12))continue;if(!y&&seats.some(s=>s.who&&hypot(s.x-x,s.z+.5-z)<.34))continue;
+  e.g.rotation.y=Math.atan2(-(x-p.x),-(z-p.z));e.hp={t:0,d:rnd(.38,.5),h:rnd(.22,.34)+abs(y-p.y)*.5,a:[p.x,p.y,p.z],b:[x,y+.002,z]};e.hn++;if(random()<.45)croak(.5);
+  for(const m of mates)if(hypot(m.s.x-x,m.s.z+.45-z)<.85&&!(m.up>0)){m.up=rnd(1.1,1.9);m.lookT=1.2;noise(420,2,.1,.25);break}return}e.w=.3}
+function organFx(){const s=S.te.st;if(S.orgN===1&&s==='board'&&S.te.t>.5){S.orgN=2;S.te.angry=1;tset('warn',.95);warn('先生が空っぽの人体模型に気づいた',2.6);tone(150,.4,.2,'triangle')}else if(S.orgN===2&&s!=='warn'&&s!=='look'){S.orgN=0;S.org=ORG.map(o=>o[1]);organShow()}}
 
 const rope=new THREE.Group();scene.add(rope);{const g=new THREE.CylinderGeometry(.016,.016,2.9,10);g.translate(0,-1.45,0);add(g,M('#c2a56d',.95,{bumpMap:clothB,bumpScale:2}),0,0,0,{p:rope});const k=add(new THREE.SphereGeometry(.035,12,10),M('#b39459',.95),0,-2.88,0,{p:rope});k.scale.y=1.3;rope.position.y=2.98;rope.visible=false}
 const hole=new THREE.Group();scene.add(hole);box(.86,.02,.86,new THREE.MeshBasicMaterial({color:'#0b0a09'}),0,2.988,0,{p:hole,c:0});{const d=new THREE.Group();d.position.set(-.43,2.97,0);d.rotation.z=-1.35;box(.84,.02,.84,mWhite,.42,0,0,{p:d,c:0});hole.add(d)}hole.visible=false;
@@ -581,7 +609,7 @@ function tone(f,d,v,ty='sine',t=0,f2){if(!AC)return;const o=AC.createOscillator(
 const chime=()=>[[659,0],[523,.55],[587,1.1],[392,1.65]].forEach(([f,t])=>{tone(f,1.6,.12,'sine',t);tone(f*2.01,.9,.03,'sine',t)});
 
 /* ───────── ゲーム ───────── */
-const TUNE={base:.18,hard:.18,sus:1.3,warn0:.6,warn1:.3,vis:1.8};
+const TUNE={base:.18,hard:.18,sus:1.3,warn0:.6,warn1:.3,vis:1.8,h0:2.3,h1:.5,hw:.4,hs:76};
 const ACT={ // 点/秒（単発は1回）, 目立ちやすさ, 飽きる速さ
  eat:{n:'早弁',k:'E',pts:42,vis:2.4,tire:.17},phone:{n:'スマホ',k:'Q',pts:15,vis:1,tire:.13},stand:{n:'起立',k:'Space',pts:10,vis:3,tire:.12},
  dance:{n:'踊る',k:'F',pts:115,vis:4.6,tire:.16},throw:{n:'消しゴム',k:'G',pts:130,vis:2.6,tire:.3},move:{n:'席移動',k:'矢印',pts:110,vis:3.8,tire:.28},lab:{n:'実験',k:'X',pts:60,vis:2.8,tire:.13}};
@@ -608,7 +636,7 @@ function reset(mode='play'){
   cand.forEach((k,i)=>{const m=mates[i],s=seats[k];s.who=m;m.s=s;m.p.root.position.set(sx(s),0,sz(s));m.p.pose=POSE.sit;Object.assign(m.p.cur,POSE.sit,G.floor?FLOOR:{});m.look=m.lookT=m.hit=0});
   seats.forEach((s,i)=>mateProps[i].visible=!!s.who);
   S={mode,t:0,score:0,hunger:25,seat:mine,st:'sit',act:null,forced:false,exp:0,fresh:Object.fromEntries(KEYS.map(k=>[k,1])),last:{},mv:null,thr:0,cnt:{},toastT:0,warnT:0,seen:null,
-    te:{st:'board',t:0,min:3.5,x:G.home[0],z:G.home[1],yaw:0,ph:0,path:null},vis:{st:'off',t:rnd(G.vt[0],G.vt[1])},lv:1,over:0,sus:0,log:[],lk:'',beat:0,maxM:1,all:0,react:0,smoke:0,kitT:0};modelAt(true);sootLook();puffs.forEach(p=>p.s.visible=false);flash=0;
+    te:{st:'board',t:0,min:3.5,x:G.home[0],z:G.home[1],yaw:0,ph:0,path:null},vis:{st:'off',t:rnd(G.vt[0],G.vt[1])},lv:1,over:0,sus:0,log:[[0,'v',2]],lk:'',beat:0,maxM:1,all:0,react:0,smoke:0,kitT:0};S.org=ORG.map(o=>o[1]);S.orgN=0;organShow();mates.forEach(m=>m.up=0);modelAt(true);sootLook();puffs.forEach(p=>p.s.visible=false);flash=0;
   me.root.position.set(sx(mine),0,sz(mine));me.yaw=0;me.pose=POSE.sit;Object.assign(me.cur,POSE.sit,G.floor?FLOOR:{});
   rope.visible=hole.visible=false;T.p.root.visible=true;T.p.yaw=G.floor?PI:0;Object.assign(T.p.cur,G.floor?READ:POSE.write);T.p.look=0;T.p.root.position.set(G.home[0],G.y(...G.home),G.home[1]);lid.position.y=0;erasers.forEach(e=>{e.on=0;e.g.visible=false});
   boardClear();B.pg=0;for(let i=0;i<6;i++)boardChar();
@@ -620,7 +648,7 @@ function warn(s,t=2.4){$('warn').textContent=s;S.warnT=t}
 const combo=()=>KEYS.filter(k=>S.last[k]!==undefined&&S.t-S.last[k]<14).length;
 const mult=()=>(1+.5*max(0,combo()-1))*ROWM[S.seat.r];
 function gain(k,p){const v=p*S.fresh[k]*mult()*(k==='dance'&&S.seat.r===5?2:1);S.score+=v;S.maxM=max(S.maxM,mult());return v}
-function use(k){S.last[k]=S.t;if(combo()===(G.id==='lab'?7:6)&&S.t-S.all>14){S.all=S.t;const v=1000*ROWM[S.seat.r];S.score+=v;toast(`全種類コンプリート +${v}`,1.8);[523,659,784,1046].forEach((f,i)=>tone(f,.25,.12,'triangle',i*.08))}}
+function use(k){S.last[k]=S.t;if(combo()===(G.id==='lab'?7:6)&&S.t-S.all>14){S.all=S.t;rec('c',S.seat.r);const v=1000*ROWM[S.seat.r];S.score+=v;toast(`全種類コンプリート +${v}`,1.8);[523,659,784,1046].forEach((f,i)=>tone(f,.25,.12,'triangle',i*.08))}}
 function toggleStand(){if(S.mode!=='play'||S.forced||S.mv)return;S.st=S.st==='sit'?'stand':'sit';noise(S.st==='sit'?240:420,2,.12,.35);if(S.st==='stand')S.cnt.stand=(S.cnt.stand||0)+1}
 function moveSeat(dx,dz){if(S.mode!=='play'||S.mv)return;if(S.forced){toast('箸が止まらない');return}
   if(S.seat.sp){goSpot(S.seat.sp);return}
@@ -629,17 +657,17 @@ function moveSeat(dx,dz){if(S.mode!=='play'||S.mv)return;if(S.forced){toast('箸
   const y0=sz(a),y1=sz(b),g=a.z+1.0,pts=[[a.x,y0]],dir=Math.sign(b.x-a.x)||(a.x>=2.6?-1:1),a1=a.x+dir*.675,a2=b.x===a.x?a1:b.x-Math.sign(b.x-a.x)*.675;
   if(G.id==='lab'&&a.r!==b.r){const w=[-3.42,-.675,dir*.675,.675,3.42],n=w[b.c];if(a.c===b.c)pts.push([n,y0]);else pts.push([a1,y0],[a1,g],[n,g]);pts.push([n,y1],[b.x,y1])}else{pts.push([a1,y0]);if(abs(a1-a2)>.01)pts.push([a1,g],[a2,g]);pts.push([a2,y1],[b.x,y1])}
   let L=0;const seg=[];for(let i=1;i<pts.length;i++){const l=hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);L+=l}
-  a.who=null;b.who='me';mateProps[seats.indexOf(a)].visible=false;S.mv={pts,seg,L,d:0,to:b};S.st='sit';S.cnt.move=(S.cnt.move||0)+1;rec('m');gain('move',ACT.move.pts);use('move');S.fresh.move=max(.1,S.fresh.move-ACT.move.tire);noise(300,2,.15,.4)}
+  a.who=null;b.who='me';mateProps[seats.indexOf(a)].visible=false;S.mv={pts,seg,L,d:0,to:b};S.st='sit';S.cnt.move=(S.cnt.move||0)+1;rec('m',combo(),S.seat.r);gain('move',ACT.move.pts);use('move');S.fresh.move=max(.1,S.fresh.move-ACT.move.tire);noise(300,2,.15,.4)}
 function goSpot(k){if(S.mode!=='play'||S.mv||!G.floor)return;if(S.forced){toast('箸が止まらない');return}
   const a=S.seat,b=a===SPOT[k]?S.home:SPOT[k];if(b===SPOT.stage&&!stageOpen()){toast('壇上は校長が見回りで離れていく間だけ',1.2);return}
   const leg=s=>{const x=s.x,z=sz(s);if(s.r===5)return[[x,z],[1.7,z],[1.7,-3.9]];if(s.r===4)return[[x,z],[-3.2,-2.3]];const q=x+(x>.1?-.675:.675);return[[x,z],[q,z],[q,-2.2]]};
   const pts=[...leg(a),...leg(b).reverse()],seg=[];let L=0;for(let i=1;i<pts.length;i++){const l=hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);L+=l}
-  if(!a.sp)S.home=a;a.who=null;b.who='me';S.mv={pts,seg,L,d:0,to:b,sp:4.6};S.st='sit';S.cnt.move=(S.cnt.move||0)+1;rec('m');gain('move',ACT.move.pts);use('move');S.fresh.move=max(.1,S.fresh.move-ACT.move.tire);noise(300,2,.15,.4)}
+  if(!a.sp)S.home=a;a.who=null;b.who='me';S.mv={pts,seg,L,d:0,to:b,sp:4.6};S.st='sit';S.cnt.move=(S.cnt.move||0)+1;rec('m',combo(),S.seat.r);gain('move',ACT.move.pts);use('move');S.fresh.move=max(.1,S.fresh.move-ACT.move.tire);noise(300,2,.15,.4)}
 function throwE(target){if(S.mode!=='play'||S.forced||S.mv||S.thr>0)return;
   if(!target){const f=mates.filter(m=>m.s.z<S.seat.z-.5),l=f.length?f:mates;target=l.slice().sort((a,b)=>hypot(a.s.x-S.seat.x,a.s.z-S.seat.z)-hypot(b.s.x-S.seat.x,b.s.z-S.seat.z))[floor(random()*min(3,l.length))]}
   S.thr=.55;S.cnt.throw=(S.cnt.throw||0)+1;rec('w');use('throw');noise(1400,1,.16,.25);
   const e=erasers.find(e=>!e.on)||erasers.reduce((a,b)=>a.on>b.on?a:b),p=new THREE.Vector3(),q=new THREE.Vector3();scene.updateMatrixWorld();me.R.h.getWorldPosition(p);target.p.head.getWorldPosition(q);
-  p.set(me.root.position.x+.2,(S.st==='stand'?1.65:G.floor?.95:1.3)+me.root.position.y,me.root.position.z-.1);const d=p.distanceTo(q),t=.22+d*.075;e.g.position.copy(p);e.v.subVectors(q,p).divideScalar(t);e.v.y+=4.9*t;e.g.visible=true;e.on=.001;e.hit=t;e.tg=target;e.rest=false}
+  p.set(me.root.position.x+.2,(S.st==='stand'?1.65:G.floor?.95:1.3)+me.root.position.y,me.root.position.z-.1);const d=p.distanceTo(q),t=.22+d*.075;e.g.position.copy(p);e.v.subVectors(q,p).divideScalar(t);e.v.y+=4.9*t;e.g.visible=true;e.on=.001;e.hit=t;e.tg=target;e.rest=false;e.frog=false;if(G.id==='lab')loadLab(e)}
 
 /* 見えているか */
 // 跳び箱が視線をさえぎっているか（立つと頭が出る。中にいる校長には効かない）
@@ -730,16 +758,16 @@ function dancePose(t){const b=t*PI*2*1.05,m=floor(t/3.8)%3,s=sin(b),c=cos(b),a=a
 const upK=()=>clamp((me.cur.y-G.sit)/(.895-G.sit),0,1);
 function player(dt){const w=S.mode==='play';if(S.thr>0)S.thr-=dt;let pose;me.sp=11;S.act=null;
   if(w){
-    if(S.hunger>=100&&!S.forced&&!S.mv){S.forced=true;S.st='sit';toast('もう我慢できない');tone(90,.7,.35,'sawtooth',0,45)}
+    if(S.hunger>=100&&!S.forced&&!S.mv){S.forced=true;S.cnt.forced=(S.cnt.forced||0)+1;S.st='sit';toast('もう我慢できない');tone(90,.7,.35,'sawtooth',0,45)}
     if(S.forced)S.act='eat';
     else if(!S.mv&&S.thr<=0){if(held.eat){if(S.st==='sit')S.act='eat';else if(S.toastT<=0)toast('座らないと食べられない',.7)}else if(held.dance){if(S.st==='stand')S.act='dance';else if(S.toastT<=0)toast('立たないと踊れない',.7)}else if(held.lab&&G.id==='lab'){if(S.st==='sit'){if(S.kitT<=0)S.act='lab'}else if(S.toastT<=0)toast('座らないと実験できない',.7)}else if(held.phone)S.act='phone'}
     // ゲージ：席移動だけ大きく、ほかはゆっくり減る
-    const lv=1+floor(S.t/15);if(lv>S.lv&&lv<7){S.lv=lv;toast(`腹が減りやすくなった　Lv${lv}`,1.2);tone(110,.5,.16,'sawtooth',0,60)}const rise=2+.5*(lv-1);let d=rise*(S.te.watch||S.vis.st==='look'?.35:1);if(S.forced)d=-14;else if(S.act==='eat')d=-8.5;else if(S.mv)d=-30/(S.mv.L/3);else if(S.act==='dance')d=-3.5;else if(S.st==='stand')d=-2.2;
-    S.hunger=clamp(S.hunger+d*dt,0,100);if(S.forced&&S.hunger<=60)S.forced=false;
+    const lv=1+floor(S.t/15);if(lv>S.lv&&lv<7){S.lv=lv;toast(`腹が減りやすくなった　Lv${lv}`,1.2);tone(110,.5,.16,'sawtooth',0,60)}const rise=TUNE.h0+TUNE.h1*(lv-1);let d=rise*(S.te.watch||S.vis.st==='look'?TUNE.hw:1);if(S.forced)d=-14;else if(S.act==='eat')d=-8.5;else if(S.mv)d=-30/(S.mv.L/3);else if(S.act==='dance')d=-3.5;else if(S.st==='stand')d=-2.2;
+    S.hunger=clamp(S.hunger+d*dt,0,100);if(S.forced&&S.hunger<=TUNE.hs)S.forced=false;
     const cur=S.act||(S.st==='stand'&&!S.mv?'stand':null);
     {const c=cur?KEYS.indexOf(cur):-1,b=S.mv||S.thr>0?1:0,k=c+'|'+b+'|'+S.seat.r;if(k!==S.lk){S.lk=k;rec('s',c,b,S.seat.r)}}
     for(const k of KEYS)if(k===cur)S.fresh[k]=max(.1,S.fresh[k]-ACT[k].tire*dt);else S.fresh[k]=min(1,S.fresh[k]+(cur||S.mv||S.thr>0?.09:.02)*dt);
-    if(cur){gain(cur,ACT[cur].pts*dt);S.held=(S.heldK===cur?S.held:0)+dt;S.heldK=cur;if(S.held>.45)use(cur)}else S.heldK=null;
+    if(cur){gain(cur,ACT[cur].pts*dt);S.held=(S.heldK===cur?S.held:0)+dt;S.heldK=cur;if(S.held>.45){if(S.held-dt<=.45)rec('u',KEYS.indexOf(cur));use(cur)}}else S.heldK=null;
     if(S.act==='lab'){S.react+=dt/REACT;if(S.react>=1)boom()}
     // 物音：早弁とダンスは続けるほど先生が警戒する
     const nz={dance:.5,eat:.3,lab:.15}[S.act]||(S.mv?.25:S.thr>0?.2:0);S.sus=clamp(S.sus+(nz||-.16)*dt,0,1);
@@ -762,17 +790,18 @@ function player(dt){const w=S.mode==='play';if(S.thr>0)S.thr-=dt;let pose;me.sp=
   me.upd(dt,pose);
   phone.visible=S.act==='phone';chop.visible=S.act==='eat';bento.visible=S.act==='eat';shield.visible=bento.visible&&!G.floor;bag.visible=bento.visible&&!!G.floor;
   if(S.act==='eat'){const s=S.seat;bento.position.set(s.x+.2,.7055,s.z+(view===1?-.02:.1));shield.position.set(s.x+.13,.7055,s.z-.17);mateProps[seats.indexOf(s)].visible=false;if(G.floor){const q=s.r===5?-1:1,by=s.y||0,bz=sz(s)-q*(view===1?.62:.3);bento.position.set(s.x+q*.36,.345+by,bz);bag.position.set(s.x+q*.36,by,bz)}}else if(!S.mv)mateProps[seats.indexOf(S.seat)].visible=true}
-function crowd(dt){for(const m of mates){m.t+=dt;m.lookT-=dt;m.hit=max(0,m.hit-dt);const over=S.mode==='over';
+function crowd(dt){for(const m of mates){m.t+=dt;m.lookT-=dt;m.hit=max(0,m.hit-dt);m.up=max(0,(m.up||0)-dt);const over=S.mode==='over';
   const near=hypot(m.s.x-S.seat.x,m.s.z-S.seat.z)<(S.seat.r===5?20:2.1)&&S.act==='dance';let to=0;
   if(over||m.lookT>0||near){to=clamp(angTo(0,Math.atan2(-(me.root.position.x-m.s.x),-(me.root.position.z-m.s.z))),-1.75,1.75)}
   m.look=lerp(m.look,to,1-Math.exp(-(over?5:7)*dt));m.p.look=m.look;
   if(S.mode==='clear'){const k=S.over>.5+m.s.c*.12;m.p.look*=.9;m.p.upd(dt,k?dancePose(S.t+m.s.r*.12):POSE.sitUp);if(k)m.p.root.position.z=lerp(m.p.root.position.z,sz(m.s)-.08,.1);continue}
-  const w=sin(m.t*1.1)>-.3,a=abs(to)>.1;m.p.upd(dt,{...(a?POSE.sitUp:POSE.sit),twist:m.look*.35,hx:m.hit>1.25?-.75:a?0:-.3+sin(m.t*.35)*.13,rz:-.06+(w&&!a?sin(m.t*8)*.022:0),rx:.66+(w&&!a?sin(m.t*11)*.014:0)})}}
-function erase(dt){for(const e of erasers)if(e.on){e.on+=dt;if(e.rest)continue;e.v.y-=9.8*dt;e.g.position.addScaledVector(e.v,dt);e.g.rotation.x+=dt*11;e.g.rotation.z+=dt*7;
-  if(e.tg&&e.on>=e.hit){const m=e.tg;e.tg=null;e.v.set(rnd(-.8,.8),1.2,rnd(.3,1.2));noise(800,2,.09,.7);tone(620,.08,.12,'square');
-    if(m===T){if(S.mode==='play'&&T.p.root.visible){rec('h',1);const v=gain('throw',420);toast(`${G.tn}に命中 +${Math.round(v)}`);if(S.te.st==='board'||S.te.st==='warn'){S.te.angry=1;tset('warn',.6)}}}
-    else{m.hit=1.5;m.lookT=1.9;if(S.mode==='play'){rec('h',0);const v=gain('throw',ACT.throw.pts);toast(`命中 +${Math.round(v)}`,.8)}}if(S.mode==='play')S.fresh.throw=max(.1,S.fresh.throw-ACT.throw.tire)}
-  if(e.g.position.y<G.ey&&e.v.y<0){e.g.position.y=G.ey;if(e.v.y>-1.2){e.rest=true;e.g.rotation.set(0,e.g.rotation.y,0)}else{e.v.y*=-.35;e.v.x*=.5;e.v.z*=.5}}}}
+  const w=sin(m.t*1.1)>-.3,a=abs(to)>.1;m.p.root.position.z=sz(m.s)-(m.up>0?.08:0);if(m.up>0){m.p.upd(dt,{...POSE.stand,lx:.9,lz:-.5,le:1.3,rx:.9,rz:.5,re:1.3,lean:.08,twist:m.look*.3});continue}m.p.upd(dt,{...(a?POSE.sitUp:POSE.sit),twist:m.look*.35,hx:m.hit>1.25?-.75:a?0:-.3+sin(m.t*.35)*.13,rz:-.06+(w&&!a?sin(m.t*8)*.022:0),rx:.66+(w&&!a?sin(m.t*11)*.014:0)})}}
+function erase(dt){for(const e of erasers)if(e.on){e.on+=dt;if(e.rest){if(e.frog)hop(e,dt);continue}e.v.y-=9.8*dt;e.g.position.addScaledVector(e.v,dt);e.g.rotation.x+=dt*11;e.g.rotation.z+=dt*7;
+  if(e.tg&&e.on>=e.hit){const m=e.tg;e.tg=null;e.v.set(rnd(-.8,.8),1.2,rnd(.3,1.2));if(G.id==='lab'){if(e.frog)croak();else squish()}else{noise(800,2,.09,.7);tone(620,.08,.12,'square')}const nm=G.id==='lab'?e.nm+'が':'';
+    if(m===T){if(S.mode==='play'&&T.p.root.visible){rec('h',1,combo(),S.seat.r);const v=gain('throw',420);toast(`${nm}${G.tn}に命中 +${Math.round(v)}`);if(S.te.st==='board'||S.te.st==='warn'){S.te.angry=1;tset('warn',.6)}}}
+    else{m.hit=1.5;m.lookT=1.9;if(e.frog)m.up=1.8;if(S.mode==='play'){rec('h',0,combo(),S.seat.r);const v=gain('throw',ACT.throw.pts);toast(`${nm}命中 +${Math.round(v)}`,.8)}}if(S.mode==='play')S.fresh.throw=max(.1,S.fresh.throw-ACT.throw.tire)}
+  const gy=G.id==='lab'?labY(e.g.position.x,e.g.position.y,e.g.position.z)+(e.frog?0:.03):0;
+  if(e.g.position.y<G.ey+gy&&e.v.y<0){e.g.position.y=G.ey+gy;if(e.frog){e.rest=true;e.w=.35;e.g.position.y=gy;e.g.rotation.set(0,random()*6,0);continue}if(e.v.y>-1.2){e.rest=true;e.g.rotation.set(0,e.g.rotation.y,0)}else{e.v.y*=-.35;e.v.x*=.5;e.v.z*=.5}}}}
 function caught(by,name){S.mode='over';S.by=by;S.over=0;{const c=current()||'stand';S.why=c==='lab'?'勝手な実験':c==='dance'&&S.seat.r===5?'壇上のダンス':(ACT[c]||OFF[c]).n}S.wasForced=S.forced;S.forced=false;for(const k in held)held[k]=0;tone(150,.9,.4,'sawtooth',0,60);noise(200,1,.5,.8);
   finish(`${S.why}が${name}に見つかった`,`${floor(S.t/60)}分${floor(S.t%60)}秒`,900)}
 function clearGame(){S.mode='clear';document.body.className='clear';S.over=0;S.forced=false;S.mv&&me.root.position.set(sx(S.seat=S.mv.to),0,sz(S.seat));S.mv=null;for(const k in held)held[k]=0;chime();reward();finish('逃げ切り成功','クリア',2600)}
@@ -818,7 +847,7 @@ function tick(dt){S.t+=dt;
   if(S.mode==='play'){const c=current(),see=max(a,b);S.hideT=S.seat.r===4&&!S.mv?(S.hideT||0)+dt:0;
     if(c&&see){S.exp+=(ACT[c]||OFF[c]).vis*TUNE.vis*see*[1.2,1.1,1,.92,1,1.3][S.seat.r]*dt;if(S.exp>=1)caught(b>a?S.vis.p:T.p,b>a?S.vis.k.n:({climb:'窓の',rope:'ロープの',box:'跳び箱の',model:'人体模型の'}[S.te.st]||'')+G.tn)}else S.exp=max(0,S.exp-dt*1.1);if(S.mode==='play'&&S.t>=LIMIT)clearGame()}
   else S.over+=dt;
-  party(dt);labFx(dt);boneDance();camera(dt)}
+  party(dt);labFx(dt);if(G.id==='lab'&&S.mode==='play')organFx();boneDance();camera(dt)}
 /* 表示 */
 const dock=$('dock');for(const k of KEYS){const a=ACT[k];let e;if(k==='move'){e=document.createElement('div');e.id='mv';e.innerHTML='<span class="nm">席移動</span>'+[['←','左',-1,0],['↑','前',0,-1],['↓','後ろ',0,1],['→','右',1,0]].map(([c,n,x,z])=>`<button aria-label="${n}の空席へ" data-x="${x}" data-z="${z}">${c}</button>`).join('')+'<b></b>'}else{e=document.createElement('button');e.innerHTML=`<span class="nm">${a.n}</span><small class="k">${a.k}</small><b></b>`}
   e.classList.add('act');dock.append(e);a.el=e;a.bar=e.querySelector('b');
@@ -879,7 +908,7 @@ function applyItems(){afro.visible=has('afro');capH.visible=has('cap');crown.vis
 let gift=null;function reward(){prog[stage]++;gift=ITEMS.find(i=>i.st===stage&&i.c===prog[stage])||null;if(gift)equip(gift.id,true);else saveProg()}
 function rewardText(){const c=S.mode==='clear',n=ITEMS.find(i=>i.st===stage&&i.c>prog[stage]);$('rew').textContent=c&&gift?`ごほうび「${gift.n}」を手に入れた`:n?`あと${n.c-prog[stage]}回クリアで「${n.n}」`:'';gift=null}
 function setStage(){const y=stage==='gym';G=STG[stage];const lb=stage==='lab';roomW.visible=!y;clsW.visible=stage==='cls';labW.visible=lb;gymW.visible=y;for(const k in TP)TP[k].root.visible=false;modelP.root.visible=lb;gogs.forEach(g=>g.visible=lb);for(let i=0;i<20;i++){const c=mateProps[i].children;c[0].visible=stage==='cls';c[1].visible=lb}ACT.lab.el.style.display=lb?'':'none';$('rn').hidden=$('rbx').hidden=!lb;for(const v of[...VT.cls,...VT.gym])v.p.root.visible=false;T.p=TP[stage];T.p.R.h.add(chalk);V.types=VT[stage];blobs.forEach(b=>b.visible=y);
-  erasers.forEach(e=>e.g.children.forEach((c,i)=>c.visible=(i>1)===y));ACT.throw.n=G.thr;ACT.move.n=G.mv;for(const k of['throw','move'])ACT[k].el.querySelector('.nm').textContent=ACT[k].n;
+  erasers.forEach(e=>e.g.children.forEach((c,i)=>c.visible=!lb&&i<4&&(i>1)===y));ACT.throw.n=G.thr;ACT.move.n=G.mv;for(const k of['throw','move'])ACT[k].el.querySelector('.nm').textContent=ACT[k].n;
   const c=sun.shadow.camera,k=y?1.75:1;sun.position.set(-11*k,8.6*k,3.2*k+(y?1:0));sun.target.position.set(0,0,y?1.3:.3);Object.assign(c,y?{left:-11.5,right:11.5,top:9.5,bottom:-9.5,near:4,far:42}:{left:-8,right:8,top:6,bottom:-6,near:2,far:26});c.updateProjectionMatrix();sun.shadow.normalBias=y?.04:.025;
   best=lsBest(stage);recs=lsRecs(stage);if(y)crowdAt(0)}
 function pickStage(k){stage=k;saveProg();reset('menu');titleUI()}
