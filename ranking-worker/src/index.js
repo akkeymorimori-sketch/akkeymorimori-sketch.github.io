@@ -1,7 +1,8 @@
 import {DurableObject} from 'cloudflare:workers';
 import {rescore,check} from './rescore.js';
+import {judge} from './gomiri.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
-const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','test-cls':'cls'}; // test-cls は動作確認用。ゲームには出ない
+const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','test-cls':'cls','test-gomiri':'gomiri'}; // test- で始まる表は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
@@ -29,12 +30,19 @@ export class Board extends DurableObject{
     const n=String(b.name??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,10);
     if(!n||NG.test(n))return{error:'name'};
     if(!/^[a-z0-9]{16}$/.test(b.pid))return{error:'pid'};
+    if(stage==='gomiri'){const j=judge(b.log); // 5ミリ上：t には逃がした数、c には全員逃がしたかを入れる
+      if(j.bad)return{error:'check',why:j.bad};
+      if(now-r.at<(j.sec+b.log.length*2)*1000-1500)return{error:'check',why:'fast'};
+      if(!(j.score>=1)||j.score!==b.score)return{error:'check',why:'score'};
+      return this.save(b,n,j.score,j.saved===7?1:0,j.saved,now)}
     const end=b.end,bad=check(b.log,end,stage);if(bad)return{error:'check',why:bad};
     if(now-r.at<end*1000-1500)return{error:'check',why:'fast'};
     const real=rescore(b.log,end,stage),raw=Math.round(+b.score);
     if(!(raw>=1)||Math.abs(real-raw)>40+raw*.03)return{error:'check',why:'score'};
+    const c=end>=89.9&&b.clear===true?1:0;
+    return this.save(b,n,c?Math.round(raw*CLEAR):raw,c,Math.min(90,Math.floor(end*10)/10),now)}
+  save(b,n,s,c,t,now){const d=day(now);
     this.sql.exec('DELETE FROM runs WHERE id=?',String(b.run)); // 1回の記録で登録できるのは1度だけ
-    const c=end>=89.9&&b.clear===true?1:0,s=c?Math.round(raw*CLEAR):raw,d=day(now),t=Math.min(90,Math.floor(end*10)/10);
     this.sql.exec('INSERT INTO total(pid,n,s,c,at,t) VALUES(?,?,?,?,?,?) ON CONFLICT(pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>total.s',b.pid,n,s,c,now,t);
     this.sql.exec('INSERT INTO daily(day,pid,n,s,c,at,t) VALUES(?,?,?,?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET n=excluded.n,s=excluded.s,c=excluded.c,at=excluded.at,t=excluded.t WHERE excluded.s>daily.s',d,b.pid,n,s,c,now,t);
     this.sql.exec(`DELETE FROM total WHERE pid NOT IN (SELECT pid FROM total ORDER BY s DESC,at LIMIT ${TOP})`);
