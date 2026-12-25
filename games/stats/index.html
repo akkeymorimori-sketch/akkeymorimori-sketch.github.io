@@ -39,6 +39,8 @@ dt{font-size:13px;line-height:1.4}dd{font-weight:900;line-height:1.2;font-varian
 details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--sub);font-weight:500}
 .note{margin-top:28px;font-size:14px}.note p+p{margin-top:8px}
+#voice{margin-top:8px}.vo{padding:14px 0;border-bottom:1px solid var(--line)}.vo>p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.vo>div{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}.vo mark{background:var(--tape);color:var(--ink);font-weight:900;padding:0 6px}
+.ln{background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;color:var(--sub)}.vo .ln{margin-left:auto;font-size:13px}
 label.me{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);margin-top:20px}label.me input{width:22px;height:22px;accent-color:var(--ink);flex:none}
 form{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}form input{flex:1 1 200px;min-height:48px;padding:0 12px;border:1px solid var(--sub)}form button{min-height:48px;padding:0 24px;border:0;background:var(--tape);font-weight:900}
 </style>
@@ -51,6 +53,7 @@ form{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}form input{flex:1 1 20
 <div id="body" hidden>
 <div class="tabs" role="group" aria-label="期間"><button data-p="today">今日</button><button data-p="week">7日間</button><button data-p="all">全部</button></div>
 <dl id="sum"></dl>
+<h2 id="vh">意見箱</h2><div id="voice"></div><button class="ln" id="vm" hidden></button>
 <h2>この2週間に遊ばれた回数</h2><p id="pick" role="status"></p>
 <div id="chart" role="group" aria-label="日ごとの遊ばれた回数"></div><div class="ax"><span id="a0"></span><span>今日</span></div>
 <details><summary>日ごとの数を表で見る</summary><table><thead><tr><th>日付</th><th>遊んだ回数</th><th>開いた回数</th></tr></thead><tbody id="tb"></tbody></table></details>
@@ -84,6 +87,13 @@ function draw(){
   $('games').replaceChildren(...G.map(g=>{const i=el('img');i.src='../'+g.img;i.alt='';i.width=1200;i.height=630;i.style.height='auto';const r=el('div',null,i,el('div',null,el('h3',g.title),el('dl',null,...dl(v(g),g.id==='sandal'?['r']:[]))));r.className='g';return r}));
   $('since').textContent=data.since?`${md(data.since)}から数えています。`:'まだ1回も数えていません。誰かが開くと、ここに出ます。';
 }
+// 意見箱。前に開いたときより後に届いたものに「新着」を付ける
+let vall=false,vseen=+get('bk-voice')||0;
+function voices(){const V=data.voice||[],n=vall?V.length:5;$('vh').textContent=V.length?`意見箱 ${num(V.length)}件`:'意見箱';
+  $('voice').replaceChildren(...(V.length?V.slice(0,n).map(v=>{const b=el('button','消す'),i=el('div',null,el('span',new Date(v.at).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Tokyo'})),...(v.id>vseen?[el('mark','新着')]:[]),b),r=el('div',null,el('p',v.m),i);r.className='vo';b.className='ln';
+    b.onclick=async()=>{if(b.dataset.ok){b.disabled=true;try{const q=await fetch(U+'/unvoice',{method:'POST',body:JSON.stringify({key,id:v.id})});if(!q.ok)throw 0;data.voice=V.filter(x=>x!==v);voices()}catch(e){b.disabled=false;b.textContent='消せませんでした。もう一度押す'}}else{b.dataset.ok=1;b.textContent='本当に消す'}};return r}):[el('p','まだ届いていません。')]));
+  $('vm').hidden=V.length<=n;$('vm').textContent=`残り${V.length-n}件を見る`;if(V.length)put('bk-voice',String(V[0].id))}
+$('vm').onclick=()=>{vall=true;voices()};
 async function load(){
   $('re').disabled=true;const ask=t=>{$('msg').textContent=t;$('f').hidden=false;$('body').hidden=$('re').hidden=true};
   try{if(!key)return ask('合言葉を入れると見られます。');
@@ -92,7 +102,7 @@ async function load(){
     put('bk-key',key);if(!get('bk-me'))put('bk-me','1');$('me').checked=get('bk-me')==='1';
     const ds=Object.values(j.games)[0]?.days.map(d=>({d:d.d,o:0,p:0}))||[...Array(14)].map((_,i)=>({d:new Date(j.now+9*36e5-(13-i)*864e5).toISOString().slice(0,10),o:0,p:0}));
     for(const[g,x]of Object.entries(j.games))if(g==='top'||GAMES.some(q=>q.id===g))x.days.forEach((d,i)=>{ds[i].o+=d.o;ds[i].p+=d.p});
-    data={...j,days:ds};$('f').hidden=true;$('body').hidden=$('re').hidden=false;$('msg').textContent=new Date(j.now).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Tokyo'})+' 時点';draw()}
+    data={...j,days:ds};$('f').hidden=true;$('body').hidden=$('re').hidden=false;$('msg').textContent=new Date(j.now).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Tokyo'})+' 時点';draw();voices()}
   catch(e){$('msg').textContent='読み込めませんでした。少し待って「更新」を押してください。';$('re').hidden=false}
   finally{$('re').disabled=false}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{per=b.dataset.p;draw()});

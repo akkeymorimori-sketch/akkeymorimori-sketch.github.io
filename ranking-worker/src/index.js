@@ -74,10 +74,12 @@ export default{async fetch(q,env,ctx){
   const o=q.headers.get('Origin'),ok=o===ORIGIN||(env.DEV_ORIGIN&&o===env.DEV_ORIGIN),cors=r=>{if(ok){r.headers.set('Access-Control-Allow-Origin',o);r.headers.set('Vary','Origin')}return r};
   if(q.method==='OPTIONS'){const r=cors(new Response(null,{status:204}));r.headers.set('Access-Control-Allow-Methods','POST');r.headers.set('Access-Control-Allow-Headers','Content-Type');r.headers.set('Access-Control-Max-Age','86400');return r}
   const path=new URL(q.url).pathname,stats=()=>env.STATS.get(env.STATS.idFromName('stats')),from=q.headers.get('CF-Connecting-IP')||'x';
-  if(q.method==='POST'&&(path==='/count'||path==='/stats')){if(!ok)return json({error:'origin'},403);
-    try{const raw=await q.text();if(raw.length>500)throw 0;const b=JSON.parse(raw);
+  if(q.method==='POST'&&['/count','/stats','/voice','/unvoice'].includes(path)){if(!ok)return json({error:'origin'},403);
+    try{const raw=await q.text();if(raw.length>(path==='/voice'?2000:500))throw 0;const b=JSON.parse(raw);if(!b||typeof b!=='object')throw 0;
+      if(path==='/voice'){const r=await stats().say(from,b);return cors(json(r,r.error==='busy'?429:r.error?400:200))} // 意見箱
       if(path==='/count'){const r=/bot|crawl|spider|lighthouse/i.test(q.headers.get('User-Agent')||'')?{ok:true}:await stats().count(from,b);return cors(json(r,r.error==='busy'?429:r.error?400:200))}
       if(await sha(String(b.key))!==VIEW)return cors(json({error:'key'},403));
+      if(path==='/unvoice'){if(!Number.isInteger(b.id))throw 0;return cors(json(await stats().unsay(b.id)))}
       const old=await Promise.all(Object.keys(BOARDS).filter(k=>!k.startsWith('test-')).map(async k=>(await env.BOARD.get(env.BOARD.idFromName(k)).pids(BOARDS[k])).map(x=>[k.split('-')[0],x.pid,x.at])));
       return cors(json(await stats().view(old.flat(),await env.BOARD.get(env.BOARD.idFromName('katsura')).gone())))}
     catch(e){return cors(json({error:'bad'},400))}}

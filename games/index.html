@@ -33,6 +33,12 @@ a.g:hover .p,a.g:focus-visible .p,a.g:active .p{background-size:100% var(--w),va
 a.g:focus-visible{outline:3px solid var(--ink);outline-offset:14px}
 .p img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
 h2{font-size:clamp(20px,2.2vw,24px)}
+#box{margin-top:clamp(52px,8vw,96px);max-width:620px}#box p{margin-top:4px}
+#box textarea,#box button{font:inherit;color:inherit;border-radius:0;-webkit-appearance:none;appearance:none}
+#box textarea{display:block;width:100%;min-height:112px;margin:16px 0 12px;padding:12px 14px;border:2px solid var(--ink);background:#fff;resize:vertical}
+#box button{min-height:48px;padding:0 30px;border:0;background:var(--tape);font-weight:900;cursor:pointer}#box button:disabled{opacity:.5;cursor:default}
+#box :focus-visible{outline:3px solid var(--ink);outline-offset:3px}#box textarea:focus-visible{outline-offset:0}
+#box div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}#box div p{margin:0;flex:1 1 200px}#box #vs{color:var(--ink)}
 footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width:none;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.p{transition:none}}
 </style>
@@ -46,12 +52,24 @@ footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width
 <a class="g" href="ojigi/"><div class="p"><img src="ojigi/thumb.jpg" alt="おじぎバトル" width="1200" height="630"></div><h2>おじぎバトル</h2><p>相手より深く。でも、深すぎない。</p></a>
 <a class="g" href="sandal/"><div class="p"><img src="sandal/thumb.png" alt="サンダル飛ばし" width="1200" height="630"></div><h2>サンダル飛ばし</h2><p>10mぴったりを狙うか、月まで飛ばすか。</p></a>
 <a class="g" href="hayaben/"><div class="p"><img src="hayaben/thumb.jpg" alt="早弁の時間" width="1200" height="630"></div><h2>早弁の時間</h2><p>先生が黒板を向いているあいだだけ、弁当を食え。</p></a>
-</div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
+</div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
+<form id="box"><h2 id="vh">意見箱</h2><p id="vn">感想でも、「こんなゲームがほしい」でも。読むのは作者だけです。名前や連絡先は書かないでください。</p>
+<textarea id="vm" maxlength="300" required aria-labelledby="vh" aria-describedby="vn"></textarea>
+<div><button id="vb">送る</button><p id="vs" role="status"></p></div></form></main>
 <footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。どれだけ遊ばれたかを知るため、開いた回数と遊んだ回数を数えています。</p></footer>
 <script src="games.js?v=7"></script>
 <script>
 {document.getElementById('list').textContent='';const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt=g.title;i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
+// 意見箱：送れなかったときは、書いた文をそのまま残す
+{const $=i=>document.getElementById(i),U=location.hostname==='akkeymorimori-sketch.github.io'?'https://bakage-ranking.akkeymorimori.workers.dev':window.BAKAGE_COUNT||'';
+$('box').onsubmit=async e=>{e.preventDefault();const m=$('vm').value.trim();if(!m){$('vs').textContent='何か書いてから送ってください。';return}
+  $('vb').disabled=true;$('vs').textContent='送っています';
+  try{const r=await fetch(U+'/voice',{method:'POST',body:JSON.stringify({m})}),j=await r.json();
+    if(j.ok){$('vm').value='';$('vs').textContent='届きました。ありがとう！'}else $('vs').textContent=j.error==='busy'?'続けて送りすぎです。1分ほど待ってください。':'送れませんでした。300字以内か確かめてください。'}
+  catch(x){$('vs').textContent='送れませんでした。通信を確かめて、もう一度押してください。'}
+  $('vb').disabled=false};
+$('vm').oninput=()=>{$('vs').textContent=''}}
 </script>
 <script src="count.js" data-g="top" defer></script>
 </body>
