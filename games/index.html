@@ -2,9 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>akkeyのバカゲー置き場</title>
+<title>akkeyのバカゲー置き場｜無料ですぐ遊べるブラウザゲーム</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="インストールもログインもいらない、すぐ遊べるくだらないゲームの置き場。">
+<meta name="description" content="インストールもログインもいらない、無料のブラウザゲーム集。早弁の時間、サンダル飛ばし、おじぎバトル、5ミリ上など、くだらないゲームをスマホとPCですぐ遊べます。">
+<link rel="canonical" href="https://akkeymorimori-sketch.github.io/games/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="akkeyのバカゲー置き場">
 <meta property="og:description" content="インストールもログインもなし。すぐ遊べるくだらないゲームの置き場。">
@@ -38,12 +39,18 @@ footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width
 </head>
 <body>
 <header><h1>akkeyのバカゲー置き場</h1><p>ログインなしで、すぐ遊べます。</p></header>
-<main><div id="list"></div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
+<main><!-- 検索エンジン向けに同じ一覧を書いておく。表示は games.js の内容に置き換わる。ゲームを足したらここにも1件足す -->
+<div id="list">
+<a class="g" href="gomiri/"><div class="p"><img src="gomiri/thumb.jpg" alt="5ミリ上" width="1200" height="630"></div><h2>5ミリ上</h2><p>壊したふりで、逃がせ。</p></a>
+<a class="g" href="ojigi/"><div class="p"><img src="ojigi/thumb.jpg" alt="おじぎバトル" width="1200" height="630"></div><h2>おじぎバトル</h2><p>相手より深く。でも、深すぎない。</p></a>
+<a class="g" href="sandal/"><div class="p"><img src="sandal/thumb.png" alt="サンダル飛ばし" width="1200" height="630"></div><h2>サンダル飛ばし</h2><p>10mぴったりを狙うか、月まで飛ばすか。</p></a>
+<a class="g" href="hayaben/"><div class="p"><img src="hayaben/thumb.jpg" alt="早弁の時間" width="1200" height="630"></div><h2>早弁の時間</h2><p>先生が黒板を向いているあいだだけ、弁当を食え。</p></a>
+</div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
 <footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。</p></footer>
 <script src="games.js?v=5"></script>
 <script>
-{const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
-for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt='';i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
+{document.getElementById('list').textContent='';const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
+for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt=g.title;i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
 </script>
 </body>
 </html>
