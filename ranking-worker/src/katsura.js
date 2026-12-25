@@ -32,6 +32,14 @@ export function submit(sql,b,n,hide,now=Date.now()){
   sql.exec(`DELETE FROM kday WHERE day=? AND pid NOT IN (SELECT pid FROM kday WHERE day=? ORDER BY s DESC,at LIMIT ${KEEP})`,r.day,r.day);
   sql.exec('DELETE FROM kday WHERE day<?',dayOf(now-864e5*7));
   return{ok:true,...list(sql,b.pid,hide,now)}}
+// 本人が別のブラウザからも登録して2人になった分を外す（2026年12月25日の「こんぴゅーた」）。ちょうど2人のときだけ、下の順位の方を kgone に移す
+const kana=s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[ー\s]/g,'');
+export function dedupe(sql){sql.exec('CREATE TABLE IF NOT EXISTS kgone(day TEXT,pid TEXT,n TEXT,s INTEGER,h INTEGER,at INTEGER)');
+  const day='2026-12-25',a=sql.exec('SELECT pid,n FROM kday WHERE day=? ORDER BY s DESC,at',day).toArray().filter(x=>kana(x.n)==='こんぴゅた');
+  if(a.length!==2)return;
+  sql.exec('INSERT INTO kgone(day,pid,n,s,h,at) SELECT day,pid,n,s,h,at FROM kday WHERE day=? AND pid=?',day,a[1].pid);
+  sql.exec('DELETE FROM kday WHERE day=? AND pid=?',day,a[1].pid)}
+export const gone=sql=>sql.exec('SELECT pid FROM kgone').toArray().map(x=>x.pid);
 // 同じ点は同じ順位。20位までと、自分の順位、人数を返す
 function one(sql,day,pid,hide){const a=sql.exec('SELECT pid,n,s,h FROM kday WHERE day=? ORDER BY s DESC,at',day).toArray().filter(x=>!hide.includes(x.n));
   let r=0;a.forEach((x,i)=>{if(!i||x.s!==a[i-1].s)r=i+1;x.r=r});const m=a.find(x=>x.pid===pid);

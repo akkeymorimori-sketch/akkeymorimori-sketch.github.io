@@ -17,7 +17,8 @@ export class Stats extends DurableObject{
     return{ok:true}}
   player(g,pid,at){this.sql.exec('INSERT INTO player VALUES(?,?,?) ON CONFLICT(g,pid) DO UPDATE SET last=MAX(last,excluded.last)',g,pid,at)}
   // old：順位表に残っている人。数え始める前に登録した人を足すために渡す
-  view(old){const now=Date.now();for(const[g,pid,at]of old)this.player(g,pid,at);
+  view(old,gone=[]){const now=Date.now();for(const[g,pid,at]of old)this.player(g,pid,at);
+    for(const pid of gone)this.sql.exec("DELETE FROM player WHERE g='katsura' AND pid=?",pid); // 二重に登録した分は、カツラ釣りの人数に入れない
     const ds=Array.from({length:SPAN},(_,i)=>day(now-(SPAN-1-i)*DAY)),week=ds.slice(-7),games={},of=g=>games[g]??={today:{o:0,p:0,v:0,r:0},week:{o:0,p:0,v:0,r:0},all:{o:0,p:0,v:0,r:0},days:ds.map(d=>({d,o:0,p:0}))};
     for(const{d,g,k,c}of this.sql.exec('SELECT * FROM cnt')){const x=of(g),w=week.indexOf(d),t=d===ds[SPAN-1];
       if(k==='o'||k==='p'){x.all[k]+=c;if(w>=0)x.week[k]+=c;if(t)x.today[k]+=c;const q=ds.indexOf(d);if(q>=0)x.days[q][k]+=c;continue}

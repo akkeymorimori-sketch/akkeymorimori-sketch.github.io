@@ -26,7 +26,9 @@ export class Board extends DurableObject{
     for(const k of['total','daily'])if(!this.sql.exec(`PRAGMA table_info(${k})`).toArray().some(c=>c.name==='t'))this.sql.exec(`ALTER TABLE ${k} ADD COLUMN t REAL`);
     // クリアの倍率を入れる前の記録を、一度だけ直す
     this.sql.exec('CREATE TABLE IF NOT EXISTS done(k TEXT PRIMARY KEY)');
-    if(!this.sql.exec("SELECT k FROM done WHERE k='clear15'").toArray().length)ctx.storage.transactionSync(()=>{for(const k of['total','daily'])this.sql.exec(`UPDATE ${k} SET s=CAST(ROUND(s*1.5) AS INTEGER) WHERE c=1`);this.sql.exec("INSERT INTO done VALUES('clear15')")})}
+    if(!this.sql.exec("SELECT k FROM done WHERE k='clear15'").toArray().length)ctx.storage.transactionSync(()=>{for(const k of['total','daily'])this.sql.exec(`UPDATE ${k} SET s=CAST(ROUND(s*1.5) AS INTEGER) WHERE c=1`);this.sql.exec("INSERT INTO done VALUES('clear15')")});
+    if(!this.sql.exec("SELECT k FROM done WHERE k='kdup1225'").toArray().length)ctx.storage.transactionSync(()=>{katsura.dedupe(this.sql);this.sql.exec("INSERT INTO done VALUES('kdup1225')")})}
+  gone(){return katsura.gone(this.sql)}
   limit(ip,max){const now=Date.now();if(this.hits.size>5000)this.hits.clear();const a=(this.hits.get(ip)||[]).filter(t=>now-t<60000);a.push(now);this.hits.set(ip,a);return a.length>max}
   start(ip,stage,b){if(this.limit('s'+ip,150))return{error:'busy'};if(stage==='katsura')return katsura.start(this.sql,b);const now=Date.now(),id=crypto.randomUUID();
     this.sql.exec('DELETE FROM runs WHERE at<?',now-36e5*2);this.sql.exec('INSERT INTO runs VALUES(?,?)',id,now);return{run:id}}
@@ -75,7 +77,7 @@ export default{async fetch(q,env,ctx){
       if(path==='/count'){const r=/bot|crawl|spider|lighthouse/i.test(q.headers.get('User-Agent')||'')?{ok:true}:await stats().count(from,b);return cors(json(r,r.error==='busy'?429:r.error?400:200))}
       if(await sha(String(b.key))!==VIEW)return cors(json({error:'key'},403));
       const old=await Promise.all(Object.keys(BOARDS).filter(k=>!k.startsWith('test-')).map(async k=>(await env.BOARD.get(env.BOARD.idFromName(k)).pids(BOARDS[k])).map(x=>[k.split('-')[0],x.pid,x.at])));
-      return cors(json(await stats().view(old.flat())))}
+      return cors(json(await stats().view(old.flat(),await env.BOARD.get(env.BOARD.idFromName('katsura')).gone())))}
     catch(e){return cors(json({error:'bad'},400))}}
   const m=path.match(/^\/([a-z-]+)\/(start|submit|list)$/),stage=m&&Object.hasOwn(BOARDS,m[1])?BOARDS[m[1]]:null;
   if(!stage||q.method!=='POST')return cors(json({error:'not found'},404));
