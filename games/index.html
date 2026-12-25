@@ -41,7 +41,7 @@ footer{padding-block:30px 44px;font-size:15px}
 <header><h1>akkeyの<br>バカゲー置き場</h1><p>インストールもログインもなし。押したらすぐ始まります。</p></header>
 <main><div id="list"></div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
 <footer>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。</footer>
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 {const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img'),b=el('div','b');a.href=g.id+'/';i.src=g.img;i.alt=g.title+'の画面';i.width=1200;i.height=630;p.append(i);b.append(el('h2','',g.title),el('p','l',g.lead),el('p','',g.text),el('p','m',g.meta),el('span','play','遊ぶ'));a.append(p,b);document.getElementById('list').append(a)}}
