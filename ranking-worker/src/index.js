@@ -10,6 +10,8 @@ const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
 const HIDE=[];
+// 1件だけ消したいときは、名前と点数をここに書く（同じ人が別のブラウザから二重に登録したときなど）。記録そのものは残るので、行を消せば元に戻る
+const HIDE_ONE=[['こんぴゅーた',8248]]; // 早弁の時間の教室
 const CLEAR=1.5; // クリアした記録の倍率。ゲームは倍率をかける前の点を送り、ここでかける（ゲーム側の CLEAR_BONUS とそろえる）
 const VIEW='f0c40ff49407a6ebf87900d40bfd905c03dd12c28b6c9686b9fe39795a37d911'; // 数字のページ（games/stats/）を開く合言葉の SHA-256。合言葉そのものは書かない
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -65,7 +67,7 @@ export class Board extends DurableObject{
     return{ok:true,...this.list(b.pid)}}
   pids(stage){return(stage==='katsura'?this.sql.exec('SELECT pid,MAX(at) at FROM kday GROUP BY pid'):this.sql.exec('SELECT pid,MAX(at) at FROM (SELECT pid,at FROM total UNION ALL SELECT pid,at FROM daily) GROUP BY pid')).toArray()}
   list(pid,stage){if(stage==='katsura')return katsura.list(this.sql,pid,HIDE);
-    const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
+    const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)&&!HIDE_ONE.some(([n,v])=>n===x.n&&v===x.s)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
     return{total:f(this.sql.exec('SELECT * FROM total ORDER BY s DESC,at')),daily:f(this.sql.exec('SELECT * FROM daily WHERE day=? ORDER BY s DESC,at',day(Date.now())))}}
 }
 export default{async fetch(q,env,ctx){
