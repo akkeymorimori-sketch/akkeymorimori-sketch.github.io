@@ -3,6 +3,7 @@ import {rescore,check} from './rescore.js';
 import {judge} from './gomiri.js';
 import * as katsura from './katsura.js';
 import {replay as ojigi} from '../../games/ojigi/logic.js';
+export {Stats} from './stats.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
 const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','katsura':'katsura','ojigi':'ojigi','test-cls':'cls','test-gomiri':'gomiri','test-katsura':'katsura','test-ojigi':'ojigi'}; // test- で始まる表は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
@@ -10,6 +11,8 @@ const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
 const HIDE=[];
 const CLEAR=1.5; // クリアした記録の倍率。ゲームは倍率をかける前の点を送り、ここでかける（ゲーム側の CLEAR_BONUS とそろえる）
+const VIEW='f0c40ff49407a6ebf87900d40bfd905c03dd12c28b6c9686b9fe39795a37d911'; // 数字のページ（games/stats/）を開く合言葉の SHA-256。合言葉そのものは書かない
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const TOP=20,json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const day=t=>new Date(t+9*36e5).toISOString().slice(0,10); // 日本時間の日付
 
@@ -58,18 +61,28 @@ export class Board extends DurableObject{
     this.sql.exec(`DELETE FROM daily WHERE day=? AND pid NOT IN (SELECT pid FROM daily WHERE day=? ORDER BY s DESC,at LIMIT ${TOP})`,d,d);
     this.sql.exec('DELETE FROM daily WHERE day<?',day(now-864e5*7));
     return{ok:true,...this.list(b.pid)}}
+  pids(stage){return(stage==='katsura'?this.sql.exec('SELECT pid,MAX(at) at FROM kday GROUP BY pid'):this.sql.exec('SELECT pid,MAX(at) at FROM (SELECT pid,at FROM total UNION ALL SELECT pid,at FROM daily) GROUP BY pid')).toArray()}
   list(pid,stage){if(stage==='katsura')return katsura.list(this.sql,pid,HIDE);
     const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
     return{total:f(this.sql.exec('SELECT * FROM total ORDER BY s DESC,at')),daily:f(this.sql.exec('SELECT * FROM daily WHERE day=? ORDER BY s DESC,at',day(Date.now())))}}
 }
-export default{async fetch(q,env){
+export default{async fetch(q,env,ctx){
   const o=q.headers.get('Origin'),ok=o===ORIGIN||(env.DEV_ORIGIN&&o===env.DEV_ORIGIN),cors=r=>{if(ok){r.headers.set('Access-Control-Allow-Origin',o);r.headers.set('Vary','Origin')}return r};
   if(q.method==='OPTIONS'){const r=cors(new Response(null,{status:204}));r.headers.set('Access-Control-Allow-Methods','POST');r.headers.set('Access-Control-Allow-Headers','Content-Type');r.headers.set('Access-Control-Max-Age','86400');return r}
-  const m=new URL(q.url).pathname.match(/^\/([a-z-]+)\/(start|submit|list)$/),stage=m&&Object.hasOwn(BOARDS,m[1])?BOARDS[m[1]]:null;
+  const path=new URL(q.url).pathname,stats=()=>env.STATS.get(env.STATS.idFromName('stats')),from=q.headers.get('CF-Connecting-IP')||'x';
+  if(q.method==='POST'&&(path==='/count'||path==='/stats')){if(!ok)return json({error:'origin'},403);
+    try{const raw=await q.text();if(raw.length>500)throw 0;const b=JSON.parse(raw);
+      if(path==='/count'){const r=/bot|crawl|spider|lighthouse/i.test(q.headers.get('User-Agent')||'')?{ok:true}:await stats().count(from,b);return cors(json(r,r.error==='busy'?429:r.error?400:200))}
+      if(await sha(String(b.key))!==VIEW)return cors(json({error:'key'},403));
+      const old=await Promise.all(Object.keys(BOARDS).filter(k=>!k.startsWith('test-')).map(async k=>(await env.BOARD.get(env.BOARD.idFromName(k)).pids(BOARDS[k])).map(x=>[k.split('-')[0],x.pid,x.at])));
+      return cors(json(await stats().view(old.flat())))}
+    catch(e){return cors(json({error:'bad'},400))}}
+  const m=path.match(/^\/([a-z-]+)\/(start|submit|list)$/),stage=m&&Object.hasOwn(BOARDS,m[1])?BOARDS[m[1]]:null;
   if(!stage||q.method!=='POST')return cors(json({error:'not found'},404));
   if(!ok)return json({error:'origin'},403);
   try{const raw=await q.text();if(raw.length>150000)return cors(json({error:'size'},413));const b=raw?JSON.parse(raw):{};if(!b||typeof b!=='object')throw 0;
-    const s=env.BOARD.get(env.BOARD.idFromName(m[1])),ip=q.headers.get('CF-Connecting-IP')||'x';
+    const s=env.BOARD.get(env.BOARD.idFromName(m[1])),ip=from;
     const r=m[2]==='start'?await s.start(ip,stage,b):m[2]==='list'?await s.list(String(b.pid||''),stage):await s.submit(ip,stage,b);
+    if(m[2]==='submit'&&r.ok&&!m[1].startsWith('test-'))ctx.waitUntil(stats().player(m[1].split('-')[0],String(b.pid),Date.now()).catch(()=>{})); // 登録した人の数
     return cors(json(r,r.error==='busy'?429:r.error?400:200))}
   catch(e){return cors(json({error:'bad'},400))}}};

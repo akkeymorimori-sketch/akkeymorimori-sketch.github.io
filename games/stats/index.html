@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>遊ばれた数｜バカゲー置き場</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f8c800'/><path d='M8 24V15M16 24V8M24 24V12' stroke='%231b1c1e' stroke-width='5'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b1c1e;--sub:#5d6166;--line:#dcdee1;--tape:#f8c800}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:auto;padding:24px 20px 48px}
+h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3,b{font-weight:900;line-height:1.3}
+h1{font-size:25px}h2{font-size:18px;margin-top:36px}h3{font-size:17px}
+p,dt,summary,label{color:var(--sub);text-wrap:pretty}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#re{background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;flex:none}
+.tabs{display:flex;margin:18px 0 20px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;background:none;border:0;border-bottom:5px solid transparent;color:var(--sub)}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:900;border-color:var(--tape)}
+dl{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px}dl>div{display:flex;flex-direction:column-reverse}
+dt{font-size:13px;line-height:1.4}dd{font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+#sum{gap:18px 16px}#sum dd{font-size:36px}
+#chart{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:12px;border-bottom:1px solid var(--line)}
+#chart button{flex:1;height:100%;padding:0;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#chart i{display:block;width:100%;max-width:24px;background:var(--sub);border-radius:4px 4px 0 0}
+#chart button[aria-pressed=true] i,#chart button:hover i{background:var(--ink)}
+#chart button[aria-pressed=true]{box-shadow:0 5px 0 var(--tape)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:8px}
+.g{display:grid;grid-template-columns:112px 1fr;gap:4px 14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.g img{width:112px;aspect-ratio:1200/630;object-fit:cover;display:block}
+.g dl{margin-top:6px}.g dd{font-size:20px}
+@media(min-width:620px){#sum,.g dl{grid-template-columns:repeat(4,1fr)}.g,.g img{width:auto}.g{grid-template-columns:150px 1fr}.g img{width:150px}}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--sub);font-weight:500}
+.note{margin-top:28px;font-size:14px}.note p+p{margin-top:8px}
+label.me{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);margin-top:20px}label.me input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+form{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}form input{flex:1 1 200px;min-height:48px;padding:0 12px;border:1px solid var(--sub)}form button{min-height:48px;padding:0 24px;border:0;background:var(--tape);font-weight:900}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>遊ばれた数</h1><button id="re" hidden>更新</button></div>
+<p id="msg" role="status">読み込み中</p>
+<form id="f" hidden><input id="k" type="password" autocomplete="current-password" aria-label="合言葉" placeholder="合言葉"><button>開く</button></form>
+<div id="body" hidden>
+<div class="tabs" role="group" aria-label="期間"><button data-p="today">今日</button><button data-p="week">7日間</button><button data-p="all">全部</button></div>
+<dl id="sum"></dl>
+<h2>この2週間に遊ばれた回数</h2><p id="pick" role="status"></p>
+<div id="chart" role="group" aria-label="日ごとの遊ばれた回数"></div><div class="ax"><span id="a0"></span><span>今日</span></div>
+<details><summary>日ごとの数を表で見る</summary><table><thead><tr><th>日付</th><th>遊んだ回数</th><th>開いた回数</th></tr></thead><tbody id="tb"></tbody></table></details>
+<h2>ゲームごと</h2><div id="games"></div>
+<label class="me"><input type="checkbox" id="me">この端末で自分が遊んだ分は数えない</label>
+<div class="note"><p id="since"></p>
+<p>来た人は、同じ端末の同じブラウザを1人と数えたおおよその数です。</p>
+<p>登録した人は、ランキングに名前を載せた人です。数え始める前の分は、順位表に残っていた人だけ入っています。</p>
+<p>サンダル飛ばしは別のサイトにあるので、紹介ページを開いた回数と「遊ぶ」を押した回数だけを数えています。</p></div>
+</div>
+</main>
+<script src="../games.js?v=7"></script>
+<script>
+const $=i=>document.getElementById(i),U=location.hostname==='akkeymorimori-sketch.github.io'?'https://bakage-ranking.akkeymorimori.workers.dev':window.BAKAGE_COUNT||'';
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const el=(t,s,...c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;e.append(...c);return e},num=n=>n.toLocaleString('ja-JP');
+const md=d=>`${+d.slice(5,7)}月${+d.slice(8)}日`,NAMES=[['p','遊んだ回数'],['v','来た人'],['o','開いた回数'],['r','登録した人']];
+const Z={o:0,p:0,v:0,r:0};let key=get('bk-key'),data=null,per='week',at=13;
+// #k=合言葉 のリンクで開いたら覚えて、アドレスからは消す
+{const h=location.hash.match(/^#k=([a-z0-9]+)$/);if(h){key=h[1];history.replaceState(null,'',location.pathname)}}
+const dl=(x,no=[])=>NAMES.map(([k,n])=>el('div',null,el('dt',n),el('dd',no.includes(k)?'―':num(x[k]))));
+function draw(){
+  const G=GAMES.map(g=>({...g,x:data.games[g.id]})),v=g=>g.x?.[per]||Z,sum=k=>G.reduce((a,g)=>a+v(g)[k],0),top=data.games.top;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));
+  $('sum').replaceChildren(...dl({p:sum('p'),r:sum('r'),o:sum('o')+(top?.[per].o||0),v:data.games.all?.[per].v||0}));
+  const ds=data.days,max=Math.max(1,...ds.map(d=>d.p));at=Math.min(at,ds.length-1);
+  $('chart').replaceChildren(...ds.map((d,i)=>{const b=el('button',null,el('i'));b.firstChild.style.height=d.p?Math.max(3,d.p/max*100)+'%':'0';b.setAttribute('aria-label',`${md(d.d)} ${d.p}回`);b.setAttribute('aria-pressed',i===at);const s=()=>{if(at!==i){at=i;[...$('chart').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));pick()}};b.onclick=b.onpointerenter=b.onfocus=s;return b}));
+  const pick=()=>{const d=ds[at];$('pick').textContent=`${md(d.d)}は${num(d.p)}回`};pick();$('a0').textContent=md(ds[0].d);
+  $('tb').replaceChildren(...[...ds].reverse().map(d=>el('tr',null,el('td',md(d.d)),el('td',num(d.p)),el('td',num(d.o)))));
+  G.sort((a,b)=>v(b).p-v(a).p||v(b).o-v(a).o);
+  $('games').replaceChildren(...G.map(g=>{const i=el('img');i.src='../'+g.img;i.alt='';i.width=1200;i.height=630;i.style.height='auto';const r=el('div',null,i,el('div',null,el('h3',g.title),el('dl',null,...dl(v(g),g.id==='sandal'?['r']:[]))));r.className='g';return r}));
+  $('since').textContent=data.since?`${md(data.since)}から数えています。`:'まだ1回も数えていません。誰かが開くと、ここに出ます。';
+}
+async function load(){
+  $('re').disabled=true;const ask=t=>{$('msg').textContent=t;$('f').hidden=false;$('body').hidden=$('re').hidden=true};
+  try{if(!key)return ask('合言葉を入れると見られます。');
+    const r=await fetch(U+'/stats',{method:'POST',body:JSON.stringify({key})}),j=await r.json();
+    if(j.error==='key'){key='';put('bk-key',null);return ask('合言葉が違います。')}if(!r.ok)throw 0;
+    put('bk-key',key);if(!get('bk-me'))put('bk-me','1');$('me').checked=get('bk-me')==='1';
+    const ds=Object.values(j.games)[0]?.days.map(d=>({d:d.d,o:0,p:0}))||[...Array(14)].map((_,i)=>({d:new Date(j.now+9*36e5-(13-i)*864e5).toISOString().slice(0,10),o:0,p:0}));
+    for(const[g,x]of Object.entries(j.games))if(g==='top'||GAMES.some(q=>q.id===g))x.days.forEach((d,i)=>{ds[i].o+=d.o;ds[i].p+=d.p});
+    data={...j,days:ds};$('f').hidden=true;$('body').hidden=$('re').hidden=false;$('msg').textContent=new Date(j.now).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Tokyo'})+' 時点';draw()}
+  catch(e){$('msg').textContent='読み込めませんでした。少し待って「更新」を押してください。';$('re').hidden=false}
+  finally{$('re').disabled=false}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{per=b.dataset.p;draw()});
+$('re').onclick=load;$('me').onchange=e=>put('bk-me',e.target.checked?'1':'0');
+$('f').onsubmit=e=>{e.preventDefault();key=$('k').value.trim();$('k').value='';load()};
+load();
+</script>
+</body>
+</html>

@@ -171,7 +171,7 @@ const multText=m=>'×'+(m%1?m.toFixed(1):m);
 function hud(){$('hScore').textContent=run.score.toLocaleString();$('hMult').textContent=multText(run.mult);$('hCards').textContent=run.cards+'枚';$('hFace').textContent='●'.repeat(run.face)+'○'.repeat(FACE-run.face)}
 async function begin(){
   audio();if(busy)return;busy=true;
-  const id=await rkTake();busy=false;
+  window.bkPlay?.();const id=await rkTake();busy=false;
   run={...newRun(),id,seed:id||String(Math.random()),log:[],redos:0};n=0;redo=0;
   $('title').hidden=$('over').hidden=true;$('hud').hidden=false;hud();enter();
 }
@@ -436,4 +436,5 @@ $('tRank').hidden=$('oRank').hidden=!RANK;$('tRank').onclick=$('oRank').onclick=
 rkNext();
 tick();
 </script>
+<script src="../count.js" data-g="ojigi" defer></script>
 </body></html>

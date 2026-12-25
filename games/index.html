@@ -47,11 +47,12 @@ footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width
 <a class="g" href="sandal/"><div class="p"><img src="sandal/thumb.png" alt="サンダル飛ばし" width="1200" height="630"></div><h2>サンダル飛ばし</h2><p>10mぴったりを狙うか、月まで飛ばすか。</p></a>
 <a class="g" href="hayaben/"><div class="p"><img src="hayaben/thumb.jpg" alt="早弁の時間" width="1200" height="630"></div><h2>早弁の時間</h2><p>先生が黒板を向いているあいだだけ、弁当を食え。</p></a>
 </div><noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript></main>
-<footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。</p></footer>
+<footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。どれだけ遊ばれたかを知るため、開いた回数と遊んだ回数を数えています。</p></footer>
 <script src="games.js?v=7"></script>
 <script>
 {document.getElementById('list').textContent='';const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt=g.title;i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
 </script>
+<script src="count.js" data-g="top" defer></script>
 </body>
 </html>

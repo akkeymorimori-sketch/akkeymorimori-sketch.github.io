@@ -489,7 +489,7 @@ $('rkt').hidden=!rkOn;$('rkt').onclick=()=>showRank();$('rx').onclick=hideRank;$
 async function share(text){if(matchMedia('(pointer:coarse)').matches&&navigator.share){try{await navigator.share({text,url:PUB});return;}catch(e){if(e.name==='AbortError')return;}}
   const t=$('to'),u=encodeURIComponent;t.innerHTML=`<a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${u(text)}&url=${u(PUB)}">Xに投稿</a><a target="_blank" rel="noopener" href="https://line.me/R/share?text=${u(text+'\n'+PUB)}">LINEで送る</a><button id="cp">文をコピー</button>`;t.hidden=false;
   $('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(text+'\n'+PUB);ok=true;}catch(e){}$('cp').textContent=ok?'コピーしました':'コピーできませんでした';};}
-function begin(){hideRank();clean();audio();snd.ck();S.i=0;S.sus=0;S.pts=0;S.res=[];S.log=[];S.run=null;S.go=(S.go||0)+1;rkStart();show('title',false);show('end',false);show('card',false);brief();}
+function begin(){window.bkPlay?.();hideRank();clean();audio();snd.ck();S.i=0;S.sus=0;S.pts=0;S.res=[];S.log=[];S.run=null;S.go=(S.go||0)+1;rkStart();show('title',false);show('end',false);show('card',false);brief();}
 function practice(){clean();audio();S.res=[];S.pts=0;S.sus=0;S.L={...PR,h:[(Math.random()-.5)*80,(Math.random()-.5)*50]};build(S.L,8);S.limp=0;S.ph=0;S.tm=0;show('title',false);aim();}
 function title(){clean();S.m='title';S.t=0;S.L=LV[0];S.limp=0;build(S.L,0);show('end',false);show('hud',false);show('title',true);$('mask').className='';try{const b=+localStorage.getItem('gomiri.best');$('best').textContent=b?`自己ベスト ${b.toLocaleString()}点`:'';}catch(e){}}
 
@@ -590,5 +590,6 @@ const go=()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 let gone=false;const once=()=>{if(!gone){gone=true;go();}};(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('20px "Dela Gothic One"','B5ミリ上'),document.fonts.load('700 20px "Zen Kaku Gothic New"','廃棄')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve()).then(once,once);
 }
 </script>
+<script src="../count.js" data-g="gomiri" defer></script>
 </body>
 </html>

@@ -647,7 +647,7 @@ function reset(mode='play'){
   boardClear();B.pg=0;for(let i=0;i<6;i++)boardChar();
   document.body.className=mode==='menu'?'menu':'play';$('eye').style.opacity=0;$('danger').style.opacity=0;$('toast').style.opacity=0;$('warn').style.opacity=0;camSnap=true}
 const rec=(...a)=>{if(S.log.length<4000)S.log.push([+S.t.toFixed(3),...a])};
-function start(){paused=false;audio();reset('play');rkStart();chime();document.activeElement?.blur?.()}
+function start(){window.bkPlay?.();paused=false;audio();reset('play');rkStart();chime();document.activeElement?.blur?.()}
 function toast(s,t=1.3){$('toast').textContent=s;S.toastT=t}
 function warn(s,t=2.4){$('warn').textContent=s;S.warnT=t}
 const combo=()=>KEYS.filter(k=>S.last[k]!==undefined&&S.t-S.last[k]<14).length;
@@ -967,5 +967,6 @@ Promise.race([document.fonts.load('600 82px "Klee One"','二次方程式の解�
 <script>
 addEventListener('error',e=>{const b=document.getElementById('start');if(b&&b.disabled)b.textContent='3D表示を開始できませんでした。再読み込みしてください'},true);
 </script>
+<script src="../count.js" data-g="hayaben" defer></script>
 </body>
 </html>
