@@ -1,8 +1,9 @@
 import {DurableObject} from 'cloudflare:workers';
 import {rescore,check} from './rescore.js';
 import {judge} from './gomiri.js';
+import * as katsura from './katsura.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
-const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','test-cls':'cls','test-gomiri':'gomiri'}; // test- で始まる表は動作確認用。ゲームには出ない
+const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','katsura':'katsura','test-cls':'cls','test-gomiri':'gomiri','test-katsura':'katsura'}; // test- で始まる表は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
@@ -16,20 +17,22 @@ export class Board extends DurableObject{
     this.sql.exec(`CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,at INTEGER);
       CREATE TABLE IF NOT EXISTS total(pid TEXT PRIMARY KEY,n TEXT,s INTEGER,c INTEGER,at INTEGER);
       CREATE TABLE IF NOT EXISTS daily(day TEXT,pid TEXT,n TEXT,s INTEGER,c INTEGER,at INTEGER,PRIMARY KEY(day,pid));`);
+    katsura.table(this.sql);
     // t は生き残った秒数。あとから足した列なので、前からの記録では空になる
     for(const k of['total','daily'])if(!this.sql.exec(`PRAGMA table_info(${k})`).toArray().some(c=>c.name==='t'))this.sql.exec(`ALTER TABLE ${k} ADD COLUMN t REAL`);
     // クリアの倍率を入れる前の記録を、一度だけ直す
     this.sql.exec('CREATE TABLE IF NOT EXISTS done(k TEXT PRIMARY KEY)');
     if(!this.sql.exec("SELECT k FROM done WHERE k='clear15'").toArray().length)ctx.storage.transactionSync(()=>{for(const k of['total','daily'])this.sql.exec(`UPDATE ${k} SET s=CAST(ROUND(s*1.5) AS INTEGER) WHERE c=1`);this.sql.exec("INSERT INTO done VALUES('clear15')")})}
   limit(ip,max){const now=Date.now();if(this.hits.size>5000)this.hits.clear();const a=(this.hits.get(ip)||[]).filter(t=>now-t<60000);a.push(now);this.hits.set(ip,a);return a.length>max}
-  start(ip){if(this.limit('s'+ip,150))return{error:'busy'};const now=Date.now(),id=crypto.randomUUID();
+  start(ip,stage,b){if(this.limit('s'+ip,150))return{error:'busy'};if(stage==='katsura')return katsura.start(this.sql,b);const now=Date.now(),id=crypto.randomUUID();
     this.sql.exec('DELETE FROM runs WHERE at<?',now-36e5*2);this.sql.exec('INSERT INTO runs VALUES(?,?)',id,now);return{run:id}}
   submit(ip,stage,b){if(this.limit('p'+ip,40))return{error:'busy'};
-    const now=Date.now(),r=this.sql.exec('SELECT at FROM runs WHERE id=?',String(b.run)).toArray()[0];
+    const kat=stage==='katsura',now=Date.now(),r=kat||this.sql.exec('SELECT at FROM runs WHERE id=?',String(b.run)).toArray()[0];
     if(!r)return{error:'run'};
     const n=String(b.name??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,10);
     if(!n||NG.test(n))return{error:'name'};
     if(!/^[a-z0-9]{16}$/.test(b.pid))return{error:'pid'};
+    if(kat)return katsura.submit(this.sql,b,n,HIDE);
     if(stage==='gomiri'){const j=judge(b.log); // 5ミリ上：t には逃がした数、c には全員逃がしたかを入れる
       if(j.bad)return{error:'check',why:j.bad};
       if(now-r.at<(j.sec+b.log.length*2)*1000-1500)return{error:'check',why:'fast'};
@@ -49,7 +52,8 @@ export class Board extends DurableObject{
     this.sql.exec(`DELETE FROM daily WHERE day=? AND pid NOT IN (SELECT pid FROM daily WHERE day=? ORDER BY s DESC,at LIMIT ${TOP})`,d,d);
     this.sql.exec('DELETE FROM daily WHERE day<?',day(now-864e5*7));
     return{ok:true,...this.list(b.pid)}}
-  list(pid){const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
+  list(pid,stage){if(stage==='katsura')return katsura.list(this.sql,pid,HIDE);
+    const f=q=>q.toArray().filter(x=>!HIDE.includes(x.n)).map(x=>({n:x.n,s:x.s,c:!!x.c,t:x.c?90:x.t??null,me:x.pid===pid}));
     return{total:f(this.sql.exec('SELECT * FROM total ORDER BY s DESC,at')),daily:f(this.sql.exec('SELECT * FROM daily WHERE day=? ORDER BY s DESC,at',day(Date.now())))}}
 }
 export default{async fetch(q,env){
@@ -60,6 +64,6 @@ export default{async fetch(q,env){
   if(!ok)return json({error:'origin'},403);
   try{const raw=await q.text();if(raw.length>150000)return cors(json({error:'size'},413));const b=raw?JSON.parse(raw):{};if(!b||typeof b!=='object')throw 0;
     const s=env.BOARD.get(env.BOARD.idFromName(m[1])),ip=q.headers.get('CF-Connecting-IP')||'x';
-    const r=m[2]==='start'?await s.start(ip):m[2]==='list'?await s.list(String(b.pid||'')):await s.submit(ip,stage,b);
+    const r=m[2]==='start'?await s.start(ip,stage,b):m[2]==='list'?await s.list(String(b.pid||''),stage):await s.submit(ip,stage,b);
     return cors(json(r,r.error==='busy'?429:r.error?400:200))}
   catch(e){return cors(json({error:'bad'},400))}}};
