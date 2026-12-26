@@ -74,7 +74,7 @@ button:active{transform:translateY(2px)}
   <h1>校長のカツラ、<br>何m浮かせられる？</h1>
   <p>押すと上がる。離すと下がる。<br>気づかれる前に、頭へ戻せ。</p>
   <div class="pick"><button id="go" class="go">今日の校長を釣る</button><button id="free" class="plain">練習する</button><button class="plain rkb" hidden>順位表</button></div>
-  <p class="note">高さ1cmで1点。真ん中に戻すほど、最大300点。<br>何回でも挑戦可。全員同じ条件で、0時に交代。</p>
+  <p class="note">高さ1cmで1点。真ん中に戻すほど、最大300点。<br>校長の勘の鋭さは日替わり。条件は全員同じ。</p>
   <div id="rec"><span id="rkl"></span><span id="td"></span><span id="tb"></span><span id="tf"></span></div>
   <a class="bk" href="../" hidden>ほかのバカゲーを見る</a>
 </section>
@@ -84,13 +84,13 @@ button:active{transform:translateY(2px)}
 </section>
 <section id="rank" class="scr" role="dialog" aria-labelledby="rtt" hidden><div>
   <h2 id="rtt">順位表</h2>
-  <div id="rday"><button data-d="today">今日</button><button data-d="prev">昨日</button><button data-d="all">通算</button></div>
+  <div id="rday"><button data-d="today">今日</button><button data-d="prev">昨日</button></div>
   <form id="rp" hidden><label id="rpl" for="nm"></label><div><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="send" placeholder="名前"><button id="pb" class="go">載せる</button></div><small>10文字まで。全員に見えるので、本名は避けてください</small></form>
   <p id="rpm" role="status"></p><p id="rmine"></p><p id="rmsg" role="status"></p><ol id="rl"></ol><button id="rx">閉じる</button>
 </div></section>
 <button id="mute" class="plain">音を消す</button>
 <section id="load" class="scr"><p id="lt">全校生徒が整列しています</p><div><i id="lb"></i></div></section>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 <script src="../count.js" data-g="katsura" defer></script>
 </body>
 </html>

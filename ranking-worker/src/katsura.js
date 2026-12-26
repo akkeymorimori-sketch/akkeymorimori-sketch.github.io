@@ -1,4 +1,4 @@
-// 「校長のカツラ釣り」の今日・昨日・通算の順位表。遊びの決まりはゲーム本体のファイルをそのまま使うので、直すのは1か所でよい。
+// 「校長のカツラ釣り」の今日・昨日の順位表。遊びの決まりはゲーム本体のファイルをそのまま使うので、直すのは1か所でよい。
 // ゲームは「何回目か」と「押す・離すが切り替わった時点」だけを送り、点数（高さ＋戻し）はここで遊び直して出す。
 import {replay,daySeed,dayOf,cm,points,DT} from '../../games/katsura/js/logic.js';
 const HOUR=36e5,SHOW=20,KEEP=5000;
@@ -9,7 +9,7 @@ export function table(sql){sql.exec(`CREATE TABLE IF NOT EXISTS krun(id TEXT PRI
   const has=(t,c)=>sql.exec(`PRAGMA table_info(${t})`).toArray().some(x=>x.name===c);
   if(!has('krun','w'))sql.exec('ALTER TABLE krun ADD COLUMN w INTEGER DEFAULT 0');
   if(!has('kday','h')){sql.exec('ALTER TABLE kday ADD COLUMN h INTEGER');sql.exec('UPDATE kday SET h=s');}
-  // 通算：1人1つ、いちばんよかった1回。kday は7日で消えるので別に残す。初めて作るときは、残っている日の記録から始める
+  // 1人1つ、いちばんよかった1回。日ごとに条件が違って比べられないので画面には出さず、ためておくだけ。kday は7日で消えるので別に残す。初めて作るときは、残っている日の記録から始める
   if(!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='kbest'").toArray().length){
     sql.exec('CREATE TABLE kbest(pid TEXT PRIMARY KEY,day TEXT,n TEXT,s INTEGER,h INTEGER,at INTEGER)');
     sql.exec('INSERT OR IGNORE INTO kbest(pid,day,n,s,h,at) SELECT pid,day,n,s,h,at FROM kday ORDER BY s DESC,at');}}
@@ -47,9 +47,7 @@ export function dedupe(sql){sql.exec('CREATE TABLE IF NOT EXISTS kgone(day TEXT,
   sql.exec('DELETE FROM kday WHERE day=? AND pid=?',day,a[1].pid)}
 export const gone=sql=>sql.exec('SELECT pid FROM kgone').toArray().map(x=>x.pid);
 // 同じ点は同じ順位。20位までと、自分の順位、人数を返す
-function one(rows,day,pid,hide){const a=rows.toArray().filter(x=>!hide.includes(x.n));
+function one(sql,day,pid,hide){const a=sql.exec('SELECT pid,n,s,h FROM kday WHERE day=? ORDER BY s DESC,at',day).toArray().filter(x=>!hide.includes(x.n));
   let r=0;a.forEach((x,i)=>{if(!i||x.s!==a[i-1].s)r=i+1;x.r=r});const m=a.find(x=>x.pid===pid);
-  return{day,count:a.length,me:m?{r:m.r,s:m.s}:null,top:a.slice(0,SHOW).map(x=>({r:x.r,n:x.n,s:x.s,h:x.h??x.s,...(x.day?{d:x.day}:{}),me:x.pid===pid}))}}
-export function list(sql,pid,hide,now=Date.now()){
-  const on=d=>one(sql.exec('SELECT pid,n,s,h FROM kday WHERE day=? ORDER BY s DESC,at',d),d,pid,hide);
-  return{now,today:on(dayOf(now)),prev:on(dayOf(now-864e5)),all:one(sql.exec('SELECT pid,day,n,s,h FROM kbest ORDER BY s DESC,at'),null,pid,hide)}}
+  return{day,count:a.length,me:m?{r:m.r,s:m.s}:null,top:a.slice(0,SHOW).map(x=>({r:x.r,n:x.n,s:x.s,h:x.h??x.s,me:x.pid===pid}))}}
+export function list(sql,pid,hide,now=Date.now()){return{now,today:one(sql,dayOf(now),pid,hide),prev:one(sql,dayOf(now-864e5),pid,hide)}}

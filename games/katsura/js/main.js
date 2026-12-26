@@ -1,6 +1,6 @@
 import * as T from '../lib/three.module.min.js';
 import{world}from'./world.js';import{crowd,place,crowdU}from'./crowd.js';import{principal}from'./principal.js';import{loadWig,hairU}from'./wig.js';
-import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,clean,points,gap}from'./logic.js?v=2';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js?v=3';
+import{LIST,make}from'./items.js';import{create,step,fmt,DT,R,dayOf,dayName,daySeed,cm,clean,points,gap}from'./logic.js?v=2';import*as snd from'./audio.js';import{outside}from'./outside.js';import*as rank from'./rank.js?v=4';
 const $=i=>document.getElementById(i),V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.random()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(pointer:coarse)').matches;
 const store={get(k,d){try{const v=localStorage.getItem('katsura.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('katsura.'+k,JSON.stringify(v));}catch(e){}}};
@@ -10,7 +10,7 @@ let best=+store.get('pt',0)||cm(+store.get('best',0)||0),found=new Set([].concat
 let day=store.get('day2',null);const today=()=>dayOf(rank.now()),dayRec=d=>day&&day.d==d&&isFinite(day.best)&&isFinite(day.n)?day:(day={d,best:0,n:0});
 
 // ───── せりふ。どれも、うっかり今の状況を言い当てている
-const TALK=[['えー、みなさん、おはようございます。','えー、今日は、大切なお話が、三つあります。','頭の片すみに、置いておいてください。','えー、人は、見た目では、ありません。','隠しごとは、いつか必ず、明らかになります。','目標は、高ければ高いほど、よろしい。','えー、先生にも、若い頃が、ありました。','上には、上が、あります。','身だしなみの乱れは、心の乱れです。','えー、大事なのは、中身です。','失って、初めて気づくものが、あります。','常に、上を、目指しましょう。'],
+const TALK=[['えー、みなさん、おはようございます。','えー、今日は、大切なお話が、三つあります。','頭の片すみに、置いておいてください。','えー、人は、見た目では、ありません。','隠しごとは、いつか必ず、明らかになります。','目標は、高ければ高いほど、よろしい。','えー、先生にも、若い頃が、ありました。','上には、上が、あります。','身だしなみの乱れは、心の乱れです。','えー、大事なのは、中身です。','えー、今日の私は、昨日の私とは、違います。','失って、初めて気づくものが、あります。','常に、上を、目指しましょう。'],
  ['…えー、みなさん、よく顔が上がっていますね。','たいへん、よい姿勢です。','…みなさん、今日は、目が輝いています。','えー、先生の話が、心に響いていますか。'],
  ['…今日は、なんだか、涼しいですね。','…えー、どこか、風が入っていますか。','…頭が、さえてきました。','…なにか、軽くなった気がします。'],
  ['……みなさん、どこを、見ていますか。','……上に、なにか、ありますか。','……えー、……？'],['…………ん？','…………おや？']];
