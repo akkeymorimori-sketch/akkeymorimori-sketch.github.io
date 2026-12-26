@@ -22,7 +22,7 @@ body{margin:0;background:var(--paint);color:var(--bone);font:500 16px/1.6 "Zen K
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov{pointer-events:none}
 button{font:700 16px/1.2 inherit;font-family:inherit;color:var(--bone);background:var(--deep);border:0;border-radius:6px;min-height:48px;padding:12px 22px;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+button:focus-visible,#nx a:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 button.go{background:var(--heart);color:#2a0803;font-weight:900;font-size:18px}
 button:active{transform:translateY(2px)}
 [hidden]{display:none!important}
@@ -153,6 +153,9 @@ a.bk{color:var(--bone);font-weight:700;display:inline-block;padding:10px 0}
 #post{margin-top:18px;padding:16px;background:#134344;border-radius:6px}
 #post label{display:block;font-size:14px;margin-bottom:8px}#post div{display:flex;flex-wrap:wrap;gap:10px}#post input{flex:1 1 170px}#pm2{margin:8px 0 0;font-weight:700}#pm2:empty{display:none}
 #to{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}#to a,#to button{background:#2a6f6c;color:var(--bone);font-weight:700;text-decoration:none;border-radius:6px;min-height:48px;padding:12px 22px;line-height:1.5}
+#nx:empty{display:none}#nx{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}#nx h3{grid-column:1/-1;font:400 24px/1.2 var(--big);margin:0}
+#nx a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;background:#134344;color:var(--bone);text-decoration:none;border-radius:6px;overflow:hidden}#nx a:hover{background:#2a6f6c}
+#nx img{display:block;width:128px;height:84px;object-fit:cover}#nx span{padding:8px 12px 8px 0}#nx b{display:block;font-weight:900;line-height:1.4}#nx small{display:block;color:var(--dim);font-size:14px;line-height:1.5;word-break:auto-phrase;text-wrap:balance}
 #rank{background:#0a2526;padding:clamp(18px,5vh,56px) 18px;align-items:flex-start}
 #rank>div{width:100%;max-width:560px;margin:auto}#rank h2{font:400 clamp(28px,6vw,42px)/1.1 var(--big);margin:0}
 #rday{display:flex;gap:10px;margin:16px 0}#rday button[aria-pressed=true]{background:var(--bone);color:#142b2b}#rday button{background:#134344}
@@ -457,11 +460,15 @@ function end(over){
   const rk=over?'配置換え':n==7&&av<1?'5ミリの神様':n==7?'全員、裏口から':n>=5?'腕のいい処分係':n>=3?'見習い処分係':'ただの処分係';
   let b=0;try{b=+localStorage.getItem('gomiri.best')||0;if(S.pts>b)localStorage.setItem('gomiri.best',S.pts);}catch(e){}
   const nw=S.pts>b&&S.pts>0;
-  $('eb').innerHTML=`<h2>${rk}</h2><p style="margin:0">${over?'三度も疑われて、きみは倉庫番に回された。':n==7?'今夜、工場の裏口は少しだけにぎやかだ。':'逃がせた分だけ、町に優しいやつが増えた。'}</p><div class="sum"><span><b>${S.pts.toLocaleString()}</b>点${nw?'（自己ベスト更新）':b?`（自己ベスト ${b.toLocaleString()}）`:''}</span><span><b>${n} / ${LV.length}</b>逃がした数</span><span><b>${av==null?'なし':av.toFixed(2)+'mm'}</b>5mm上との平均のズレ</span></div><div id="ps"></div>`+S.res.map(r=>`<div class="r"><b>${LV[r.i].c}</b><span>${r.ok?LV[r.i].a:{broken:'本当に壊れてしまった',far:'別のラインへ',miss:'外して、別のラインへ',late:'時間切れで、別のラインへ'}[r.k]}</span><span class="${r.ok?'':'no'}">${r.p.toLocaleString()}点</span></div>`).join('')+`<div class="row"><button class="go" id="again">もう一度</button><button id="sh">結果をシェア</button>${rkOn?'<button id="rko">ランキング</button>':''}<button id="tt">タイトルへ</button></div><div id="to" hidden></div>`;
+  $('eb').innerHTML=`<h2>${rk}</h2><p style="margin:0">${over?'三度も疑われて、きみは倉庫番に回された。':n==7?'今夜、工場の裏口は少しだけにぎやかだ。':'逃がせた分だけ、町に優しいやつが増えた。'}</p><div class="sum"><span><b>${S.pts.toLocaleString()}</b>点${nw?'（自己ベスト更新）':b?`（自己ベスト ${b.toLocaleString()}）`:''}</span><span><b>${n} / ${LV.length}</b>逃がした数</span><span><b>${av==null?'なし':av.toFixed(2)+'mm'}</b>5mm上との平均のズレ</span></div><div id="ps"></div>`+S.res.map(r=>`<div class="r"><b>${LV[r.i].c}</b><span>${r.ok?LV[r.i].a:{broken:'本当に壊れてしまった',far:'別のラインへ',miss:'外して、別のラインへ',late:'時間切れで、別のラインへ'}[r.k]}</span><span class="${r.ok?'':'no'}">${r.p.toLocaleString()}点</span></div>`).join('')+`<div class="row"><button class="go" id="again">もう一度</button><button id="sh">結果をシェア</button>${rkOn?'<button id="rko">ランキング</button>':''}<button id="tt">タイトルへ</button></div><div id="to" hidden></div><div id="nx"></div>`;nextGames();
   show('end',true);$('end').scrollTop=0;$('again').onclick=begin;$('tt').onclick=title;
   if($('rko'))$('rko').onclick=()=>showRank();offer();
   $('sh').onclick=()=>share(`5ミリ上で${LV.length}体中${n}体を逃がした。${S.pts.toLocaleString()}点、称号は「${rk}」`);
 }
+// 結果の下に、ほかのゲームを2つ出す。まだ開いていないものが先。題名と画像は ../games.js から取る
+function nextGames(){const seen=g=>{try{return localStorage.getItem('bk-seen-'+g)?1:0;}catch(e){return 0;}},O=['ojigi','hayaben','katsura','sandal'];
+  const a=O.map(id=>(window.GAMES||[]).find(g=>g.id===id)).filter(Boolean).sort((x,y)=>seen(x.id)-seen(y.id)).slice(0,2),el=(t,s)=>{const e=document.createElement(t);if(s)e.textContent=s;return e;};
+  if(a.length)$('nx').replaceChildren(el('h3','次はこれ'),...a.map(g=>{const l=el('a'),i=el('img'),d=el('span');l.href=`../${g.id}/`;i.src='../'+g.img;i.alt='';d.append(el('b',g.title),el('small',g.lead));l.append(i,d);return l;}));}
 /* ===== ランキングとシェア ===== */
 const PUB='https://akkeymorimori-sketch.github.io/games/gomiri/',RANK=location.hostname==='akkeymorimori-sketch.github.io'?'https://bakage-ranking.akkeymorimori.workers.dev/gomiri/':window.BAKAGE_RANK||'',rkOn=!!RANK;
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i,today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
@@ -590,6 +597,7 @@ const go=()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 let gone=false;const once=()=>{if(!gone){gone=true;go();}};(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('20px "Dela Gothic One"','B5ミリ上'),document.fonts.load('700 20px "Zen Kaku Gothic New"','廃棄')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve()).then(once,once);
 }
 </script>
+<script src="../games.js?v=7" defer></script>
 <script src="../count.js" data-g="gomiri" defer></script>
 </body>
 </html>
