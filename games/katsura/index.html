@@ -58,7 +58,7 @@ button:active{transform:translateY(2px)}
 #rl{list-style:none;margin:8px 0 16px;padding:0}#rl li{display:grid;grid-template-columns:2.7em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font:800 21px/1.2 var(--min);font-variant-numeric:tabular-nums}#rl b{text-align:right}#rl small{display:block;font:700 12.5px/1.4 var(--sans);color:#5d4c33}#rl .me{background:#f3d9b4}
 #rx{display:block;margin:0 auto;background:var(--ink);color:#fff}
 #end p{margin:0;font-size:16px}#eb{color:#f0dcae}
-#bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
+#bknext{max-width:820px}#bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
 @media(max-aspect-ratio:1/1){#title{justify-content:flex-end;align-items:center;text-align:center;padding-bottom:calc(5vh + var(--b));background:linear-gradient(0deg,rgba(18,7,7,.88),rgba(18,7,7,.45) 42%,transparent 62%)}#title h1{font-size:clamp(28px,9.7vw,72px)}#rec,.pick{justify-content:center}#title .go{flex-basis:100%}#m{top:calc(60px + var(--t))}#pip{top:calc(96px + 17vmin + var(--t));width:30vmin}#hint{top:calc(74px + 12.4vmin + var(--t))}}
 @media(max-width:360px){#title{padding-left:12px;padding-right:12px;gap:8px}#title h1{font-size:29px}#title .go{padding:12px 16px;font-size:18px}#title .note{font-size:12.5px}}
 @media(max-height:480px){#img{width:min(60vw,88vh)}#end{gap:8px}#title h1{font-size:40px}#title{gap:6px}#title .note{font-size:12px}#title .go{min-height:50px;padding:10px 26px}#m{font-size:46px}#hint{top:64px}}
@@ -81,6 +81,7 @@ button:active{transform:translateY(2px)}
 <section id="end" class="scr" hidden>
   <h2 id="eh"></h2><img id="img" alt=""><p id="es"></p><p id="ep"></p><p id="eb"></p><p id="er"></p>
   <div id="bt"><button id="again" class="go">もう一回</button><button id="rk2" class="rkb plain" hidden>順位表</button><button id="copy">結果をコピー</button><button id="swap" class="plain">練習する</button></div>
+  <div id="bknext"></div>
 </section>
 <section id="rank" class="scr" role="dialog" aria-labelledby="rtt" hidden><div>
   <h2 id="rtt">順位表</h2>
@@ -91,6 +92,8 @@ button:active{transform:translateY(2px)}
 <button id="mute" class="plain">音を消す</button>
 <section id="load" class="scr"><p id="lt">全校生徒が整列しています</p><div><i id="lb"></i></div></section>
 <script type="module" src="js/main.js?v=5"></script>
+<script src="../games.js?v=7" defer></script>
 <script src="../count.js" data-g="katsura" defer></script>
+<script src="../next.js" data-g="katsura" defer></script>
 </body>
 </html>

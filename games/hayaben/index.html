@@ -77,14 +77,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0 0 22px;font
 dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
 .go{background:var(--red);color:#fff;font-weight:900;font-size:20px;padding:13px 30px;border-radius:8px}
 .go[disabled]{background:#50645b;cursor:default}
-#over{align-items:flex-end;background:linear-gradient(#0000 35%,#0a1a14ee 85%);padding-bottom:6vh}
+#over{align-items:flex-end;background:linear-gradient(#0a1a1400 6%,#0a1a14b8 34%,#0a1a14ee 80%);padding-bottom:6vh}
 #over h2{font-size:clamp(32px,6vw,56px);font-weight:900;margin:0;line-height:1.1}
 #over>div{max-width:860px;margin:auto auto 0}
 #res{display:flex;flex-wrap:wrap;gap:6px 32px;margin:12px 0 18px}
 #res div{font-size:14px;color:#d4dfd7}#res strong{display:block;font-size:30px;line-height:1.15;color:var(--chalk);font-weight:900;font-variant-numeric:tabular-nums}
 @media(max-width:640px){
  #dock{flex-wrap:wrap}.act{flex:1 1 30%;min-height:56px}#mv{flex:1 1 100%;order:9}#mv button{min-height:44px}#mv span{grid-column:auto;grid-column-end:span 4}
- .act small.k{display:none}#tr{flex-wrap:wrap;justify-content:flex-end;max-width:200px}#warn{top:112px}#mute,#retry{display:none}#time{left:20px;top:76px;transform:none}#title,#prize{background:linear-gradient(#0d211ae0 0,#0d211a66 24%,#0d211a26 42%,#0d211ae0 68%,#0d211af2)}#prize{background:linear-gradient(#0d211a00 0,#0d211a26 26%,#0d211af2 46%)}#prize>div{margin-block:auto 0}.panel{padding:20px}#start{width:100%}#links{justify-content:space-between;gap:0 14px}#links>*{font-size:15px}#stages{justify-content:space-between;gap:10px}#over{background:linear-gradient(#0a1a1400 8%,#0a1a14d9 30%,#0a1a14f2)}#over h2{font-size:28px}dl{font-size:14px}
+ .act small.k{display:none}#tr{flex-wrap:wrap;justify-content:flex-end;max-width:200px}#warn{top:112px}#mute,#retry{display:none}#time{left:20px;top:76px;transform:none}#title,#prize{background:linear-gradient(#0d211ae0 0,#0d211a66 24%,#0d211a26 42%,#0d211ae0 68%,#0d211af2)}#prize{background:linear-gradient(#0d211a00 0,#0d211a26 26%,#0d211af2 46%)}#prize>div{margin-block:auto 0}.panel{padding:20px}#start{width:100%}#links{justify-content:space-between;gap:0 14px}#links>*{font-size:15px}#stages{justify-content:space-between;gap:10px}#over{background:linear-gradient(#0a1a14b3 0,#0a1a14d9 30%,#0a1a14f2)}#over h2{font-size:28px}dl{font-size:14px}
 }
 @media(max-height:520px){.act{min-height:48px;padding:4px 4px 8px}#title>div{gap:8px;padding-block:0}#title #best{margin:2px 0 8px}#links{margin-top:4px}#start{font-size:20px;padding:11px 36px}h1{font-size:38px;margin:0 0 4px}dl{font-size:13px;gap:0 12px;margin-bottom:8px}#bottom{gap:6px;padding-bottom:6px}#warn{top:50px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -133,6 +133,7 @@ dt{font-weight:900;white-space:nowrap}dd{margin:0;color:#d4dfd7}
   <form id="post" hidden><label for="nm">ランキングに載せる名前（10文字まで。全員に見えるので本名は避けてください）</label><div><input id="nm" maxlength="10" autocomplete="off" placeholder="名前"><button class="sub" id="pb">ランキングに載せる</button></div><p id="pm2" role="status"></p></form>
   <button class="go" id="again">もう一度（R）</button> <button class="sub" id="share">結果をシェア</button> <button class="sub" id="rko" hidden>ランキング</button> <button class="sub" id="ttl">タイトルへ</button>
   <div id="to" hidden><a class="sub" id="shx" target="_blank" rel="noopener">Xに投稿</a><a class="sub" id="shl" target="_blank" rel="noopener">LINEで送る</a><button class="sub" id="shc">文をコピー</button></div>
+  <div id="bknext"></div>
 </div></section>
 
 <section id="rank" class="panel"><div><h2>みんなのランキング</h2><div id="rtab"><button data-k="cls">教室</button><button data-k="lab">理科室</button><button data-k="gym">体育館</button></div><div id="rday"><button data-d="1">今日</button><button data-d="0">通算</button></div><p id="rmsg" role="status"></p><ol id="rl"></ol><button class="sub" id="rx">閉じる</button></div></section>
@@ -967,6 +968,8 @@ Promise.race([document.fonts.load('600 82px "Klee One"','二次方程式の解�
 <script>
 addEventListener('error',e=>{const b=document.getElementById('start');if(b&&b.disabled)b.textContent='3D表示を開始できませんでした。再読み込みしてください'},true);
 </script>
+<script src="../games.js?v=7" defer></script>
 <script src="../count.js" data-g="hayaben" defer></script>
+<script src="../next.js" data-g="hayaben" defer></script>
 </body>
 </html>

@@ -99,6 +99,7 @@ h1{margin:0;font:400 clamp(44px,13vmin,104px)/1.05 var(--disp);color:#fff;text-a
     <p id="pmsg" role="status"></p>
     <button class="go" id="again">もう一度</button>
     <div class="two"><button class="sub" id="oRank" hidden>ランキング</button><button class="sub" id="copy">結果をコピー</button></div>
+    <div id="bknext" style="--bk:#10262d12"></div>
     <a class="more" href="../">ほかのバカゲーを見る</a>
   </div>
 </section>
@@ -436,5 +437,7 @@ $('tRank').hidden=$('oRank').hidden=!RANK;$('tRank').onclick=$('oRank').onclick=
 rkNext();
 tick();
 </script>
+<script src="../games.js?v=7" defer></script>
 <script src="../count.js" data-g="ojigi" defer></script>
+<script src="../next.js" data-g="ojigi" defer></script>
 </body></html>
