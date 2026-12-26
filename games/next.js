@@ -2,7 +2,7 @@
 // <script src="../next.js" data-g="フォルダ名" defer></script> と読み込む。結果画面を作り直すゲームは、そのたびに window.bkNext?.() を呼ぶ。
 // ほかのゲーム2つと、置き場へ戻る「ほかのバカゲーを見る」を出す。まだ開いていないものが先（開いたかどうかは count.js がこの端末に残した印で見る）。題名と画像は games.js から取る。
 // カードの色は、置き場所の #bknext に --bk（地の色）を付けて変える
-{const me=document.currentScript.dataset.g,ORDER=['gomiri','ojigi','hayaben','katsura','sandal']; // 先に出したい順。ここにないゲームは、そのあとに続く
+{const me=document.currentScript.dataset.g,ORDER=['gomiri','makyu','ojigi','hayaben','katsura','sandal']; // 先に出したい順。ここにないゲームは、そのあとに続く
 const st=document.createElement('style');st.textContent=`#bknext:empty{display:none}#bknext{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;text-align:left;width:100%;pointer-events:auto}
 #bknext .t{grid-column:1/-1;font-size:20px;font-weight:900;line-height:1.3;margin:0;color:inherit}
 #bknext a{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:center;background:var(--bk,#ffffff24);color:inherit;text-decoration:none;border-radius:6px;overflow:hidden;min-height:84px;text-shadow:none}

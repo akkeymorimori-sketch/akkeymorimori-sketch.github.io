@@ -591,7 +591,7 @@ const go=()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 let gone=false;const once=()=>{if(!gone){gone=true;go();}};(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('20px "Dela Gothic One"','B5ミリ上'),document.fonts.load('700 20px "Zen Kaku Gothic New"','廃棄')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve()).then(once,once);
 }
 </script>
-<script src="../games.js?v=7" defer></script>
+<script src="../games.js?v=8" defer></script>
 <script src="../count.js" data-g="gomiri" defer></script>
 <script src="../next.js" data-g="gomiri" defer></script>
 </body>

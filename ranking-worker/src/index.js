@@ -3,9 +3,10 @@ import {rescore,check} from './rescore.js';
 import {judge} from './gomiri.js';
 import * as katsura from './katsura.js';
 import {replay as ojigi} from '../../games/ojigi/logic.js';
+import {replay as makyu} from '../../games/makyu/js/logic.js';
 export {Stats} from './stats.js';
 // バカゲー置き場の共通ランキング。新しいゲームはここに足す
-const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','katsura':'katsura','ojigi':'ojigi','test-cls':'cls','test-gomiri':'gomiri','test-katsura':'katsura','test-ojigi':'ojigi'}; // test- で始まる表は動作確認用。ゲームには出ない
+const BOARDS={'hayaben-cls':'cls','hayaben-lab':'lab','hayaben-gym':'gym','gomiri':'gomiri','katsura':'katsura','ojigi':'ojigi','makyu':'makyu','test-cls':'cls','test-gomiri':'gomiri','test-katsura':'katsura','test-ojigi':'ojigi','test-makyu':'makyu'}; // test- で始まる表は動作確認用。ゲームには出ない
 const ORIGIN='https://akkeymorimori-sketch.github.io';
 const NG=/死ね|しね|殺|ころす|レイプ|セックス|ちんこ|まんこ|ちんぽ|fuck|nigg|shit/i;
 // 消したい名前はここに書いてプッシュすると、表示されなくなる
@@ -51,6 +52,11 @@ export class Board extends DurableObject{
       if(now-r.at<j.sec*1000-1500)return{error:'check',why:'fast'};
       if(!(j.score>=1)||j.score!==b.score)return{error:'check',why:'score'};
       return this.save(b,n,j.score,0,j.cards,now)}
+    if(stage==='makyu'){const j=makyu(String(b.run),b.log); // 魔球ピン：点は、クリアなら 1000＋残り（0.1％きざみ）、まだなら投数。t には投数を入れる
+      if(j.bad)return{error:'check',why:j.bad};
+      if(now-r.at<j.sec*1000-1500)return{error:'check',why:'fast'};
+      if(!(j.score>=1)||j.score!==b.score)return{error:'check',why:'score'};
+      return this.save(b,n,j.score,j.clear?1:0,j.n,now)}
     const end=b.end,bad=check(b.log,end,stage);if(bad)return{error:'check',why:bad};
     if(now-r.at<end*1000-1500)return{error:'check',why:'fast'};
     const real=rescore(b.log,end,stage),raw=Math.round(+b.score);

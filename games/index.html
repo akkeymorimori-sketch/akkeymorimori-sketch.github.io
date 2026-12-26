@@ -47,6 +47,7 @@ footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width
 <header><h1>akkeyのバカゲー置き場</h1><p>ログインなしで、すぐ遊べます。</p></header>
 <main><!-- 検索エンジン向けに同じ一覧を書いておく。表示は games.js の内容に置き換わる。ゲームを足したらここにも1件足す -->
 <div id="list">
+<a class="g" href="makyu/"><div class="p"><img src="makyu/thumb.jpg" alt="魔球ピン" width="1200" height="630"></div><h2>魔球ピン</h2><p>光った所から逃げろ。百八投で夜が明ける。</p></a>
 <a class="g" href="katsura/"><div class="p"><img src="katsura/thumb.jpg" alt="校長のカツラ釣り" width="1200" height="630"></div><h2>校長のカツラ釣り</h2><p>朝礼中に、何m浮かせられる？</p></a>
 <a class="g" href="gomiri/"><div class="p"><img src="gomiri/thumb.jpg" alt="5ミリ上" width="1200" height="630"></div><h2>5ミリ上</h2><p>壊したふりで、逃がせ。</p></a>
 <a class="g" href="ojigi/"><div class="p"><img src="ojigi/thumb.jpg" alt="おじぎバトル" width="1200" height="630"></div><h2>おじぎバトル</h2><p>相手より深く。でも、深すぎない。</p></a>
@@ -57,7 +58,7 @@ footer{padding-block:clamp(44px,7vw,80px) 32px;font-size:14px}footer p{max-width
 <textarea id="vm" maxlength="300" required aria-labelledby="vh" aria-describedby="vn"></textarea>
 <div><button id="vb">送る</button><p id="vs" role="status"></p></div></form></main>
 <footer><p>ランキングに登録すると、ニックネームと記録が公開されます。登場する学校や人物は架空のものです。どれだけ遊ばれたかを知るため、開いた回数と遊んだ回数を数えています。</p></footer>
-<script src="games.js?v=7"></script>
+<script src="games.js?v=8"></script>
 <script>
 {document.getElementById('list').textContent='';const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 for(const g of GAMES){const a=el('a','g'),p=el('div','p'),i=el('img');a.href=g.id+'/';i.src=g.img;i.alt=g.title;i.width=1200;i.height=630;p.append(i);a.append(p,el('h2','',g.title),el('p','',g.lead));document.getElementById('list').append(a)}}
