@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>点睛（試作）</title>
+<meta name="claude:search" content="水墨画の竜の白い目に、好きな目を自由に描き込むゲームの試作。落款を押すと竜がまばたきして壁を破り、描いた目に合わせた動きで飛んでいく。墨一色の和紙の絵柄。お絵かきゲーム、画竜点睛。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ebeae6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Old+Mincho:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#15151a;--paper:#f1f0ec;--red:#c0272d;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#ebeae6;color:var(--ink);font:500 16px/1.6 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+section{position:fixed;display:none}
+body[data-m=title] #title,body[data-m=end] #end{display:flex}body[data-m=draw] #tools{display:grid}body[data-m=draw] #c{cursor:crosshair}
+button{font:700 16px/1.2 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;min-height:46px;padding:10px 18px;border:0;border-radius:2px;background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disabled{opacity:.35;cursor:default}button:active:not(:disabled){transform:translateY(1px)}
+.go{background:var(--ink);color:var(--paper);font-size:19px;min-height:58px;padding:14px 34px}
+#title{inset:auto 0 0;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:70px 20px calc(4.5vh + var(--b));background:linear-gradient(transparent,#ebeae6e6 34%,#ebeae6)}
+h1{font:400 clamp(68px,21vw,104px)/1 "Yuji Boku","Zen Old Mincho",serif;margin:0}
+#title p{word-break:auto-phrase;margin:0 0 14px;font-size:17px;font-weight:700}
+#mute{position:fixed;right:calc(8px + var(--r));top:calc(6px + var(--t));font-size:14px;min-height:44px;padding:8px 12px;z-index:3;background:#ebeae6d9}
+#say{position:fixed;left:16px;right:16px;top:calc(56px + var(--t));margin:0;text-align:center;font-weight:700;pointer-events:none;text-shadow:0 0 6px var(--paper),0 0 6px var(--paper),0 0 6px var(--paper)}
+#tools{inset:auto 0 0;padding:10px calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end;background:#dddcd7;border-top:3px solid var(--ink)}
+.row{display:flex;gap:6px}#eyes{grid-column:1/-1;justify-content:space-between}
+#eyes button{min-height:44px;padding:8px 13px;font-size:15px}#eyes [aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+#pens button{flex:1;display:grid;justify-items:center;align-content:space-between;gap:4px;height:82px;padding:8px 4px 7px;font-size:14px;background:#ebeae6}
+#pens i{display:block;border-radius:50%;background:var(--ink);margin:auto}#pens [data-t="0"] i{width:32px;height:32px}#pens [data-t="1"] i{width:10px;height:10px}#pens [data-t="2"] i{width:20px;height:20px;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+#pens [aria-pressed=true]{background:var(--ink);color:var(--paper)}#pens [aria-pressed=true] i{background:var(--paper);box-shadow:none}#pens [data-t="2"][aria-pressed=true] i{background:#fff}
+#stamp{width:82px;height:82px;padding:0;background:var(--red);color:var(--paper);border-radius:7px;font:400 52px/1 "Yuji Boku","Zen Old Mincho",serif;transform:rotate(-2deg);display:grid;place-content:center;justify-items:center}#stamp small{font:700 13px/1.2 "Zen Old Mincho",serif;margin-top:2px}#stamp.dry{opacity:.45}#stamp:active{transform:rotate(-2deg) scale(.94)!important}
+#end{inset:auto 0 0;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 20px calc(18px + var(--b));background:var(--paper);border-top:3px solid var(--ink)}
+#end h2{font:400 clamp(25px,7.4vw,40px)/1.3 "Yuji Boku","Zen Old Mincho",serif;margin:0;text-wrap:balance;word-break:auto-phrase}
+#tale{margin:0 0 8px;font-size:16px;line-height:1.75}#tale span{display:block;text-wrap:balance;word-break:auto-phrase}
+#end div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#end .go{font-size:17px;min-height:52px;padding:12px 24px}#fix{text-decoration:underline;text-underline-offset:4px}
+@media(min-aspect-ratio:21/20){
+  #title{inset:0 auto 0 0;width:44%;justify-content:center;align-items:flex-start;text-align:left;padding:24px 24px 24px calc(6vw + var(--l));background:linear-gradient(90deg,#ebeae6 30%,transparent)}h1{font-size:clamp(76px,12vw,190px)}#title p{font-size:19px}
+  #tools{left:50%;right:auto;transform:translateX(-50%);width:min(780px,100%);grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:3px solid var(--ink);border-bottom:0}#eyes{grid-column:auto;flex-wrap:wrap;width:226px;justify-content:flex-start}
+  #end{inset:0 0 0 auto;width:min(40%,520px);justify-content:center;align-items:flex-start;text-align:left;padding:24px 36px;border-top:0;border-left:3px solid var(--ink)}#end h2{font-size:clamp(28px,3vw,42px)}#end div{justify-content:flex-start}}
+@media(max-height:480px){#pens button,#stamp{height:62px}#stamp{width:62px;font-size:36px}#stamp small{display:none}#pens button{padding:4px}#pens [data-t="0"] i{width:22px;height:22px}h1{font-size:72px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="壁に描かれた水墨画の竜。目だけが白い"></canvas>
+<section id="title"><h1>点睛</h1><p>竜に、好きな目を描いてください。</p><button id="go" class="go">筆をとる</button></section>
+<section id="tools">
+  <div id="eyes" class="row"><span class="row"><button data-v="-1">左</button><button data-v="both">両目</button><button data-v="1">右</button></span><span class="row"><button id="undo">戻す</button><button id="clear">消す</button></span></div>
+  <div id="pens" class="row"><button data-t="0"><i></i>太い墨</button><button data-t="1"><i></i>細い墨</button><button data-t="2"><i></i>白</button></div>
+  <button id="stamp" aria-label="落款を押して、竜を目覚めさせる">睛<small>完成</small></button>
+</section>
+<section id="end"><h2 id="name"></h2><p id="tale"></p><div><button id="new" class="go">別の目を描く</button><button id="fix">この目に描き足す</button></div></section>
+<p id="say" role="status"></p>
+<button id="mute">音を消す</button>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
