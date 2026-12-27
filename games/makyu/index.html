@@ -31,7 +31,7 @@ body{margin:0;background:var(--ink);color:#fff;font:500 16px/1.6 var(--min);over
 #msg{position:fixed;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(23,16,13,.88),rgba(23,16,13,.6) 24%,transparent 44%)}
 #msg h1{position:absolute;z-index:1;right:max(5vw,calc(50vw - 560px));top:7vh;margin:0;writing-mode:vertical-rl;font:400 min(21vw,17vh,150px)/1 var(--min);letter-spacing:.04em}
 #foot{position:absolute;left:0;right:0;bottom:0;padding:60px 16px calc(3vh + var(--b));text-align:center;background:linear-gradient(transparent,rgba(23,16,13,.88) 50%)}#msg p{margin:0;white-space:pre-line;line-height:1.75;font-size:17px}
-#nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;margin-top:12px}#nav>*{pointer-events:auto}#nav .plain{min-height:44px;padding:8px 20px;font-size:16px}.bk{color:var(--gold);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+#nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;margin-top:12px}#nav>*{pointer-events:auto}#nav .go{width:280px;margin:0 calc(50% - 140px) 8px}#nav .plain{min-height:44px;padding:8px 20px;font-size:16px}.bk{color:var(--gold);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 #act{position:fixed;left:max(6vw,calc(50vw - 560px));top:20vh;writing-mode:vertical-rl;font:400 min(17vw,13vh,110px)/1 var(--min);letter-spacing:.06em;pointer-events:none;opacity:0;text-shadow:0 0 18px rgba(14,11,10,.95),0 0 5px rgba(14,11,10,.8)}#act.on{animation:act 2.8s ease both}@keyframes act{0%,100%{opacity:0}22%,72%{opacity:1}}
 button{font:500 17px/1.2 var(--min);min-height:50px;padding:12px 22px;border:0;border-radius:4px;color:var(--ink);background:var(--paper);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:active{transform:translateY(2px)}
@@ -48,15 +48,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:act
 #rl{list-style:none;margin:10px 0 18px;padding:0}#rl li{display:grid;grid-template-columns:3em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}#rl .me{background:#f3d9b4}#rx{display:block;margin:0 auto;background:var(--ink);color:#fff}
 #bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
 @media(min-aspect-ratio:1/1){#n{left:30px;translate:none}}
-@media(max-aspect-ratio:1/1){#bt .go{flex-basis:100%}}
+@media(max-aspect-ratio:1/1){#bt .go{flex-basis:100%}#nav{gap:4px 12px}#nav .plain{padding:8px 12px}}
 @media(max-width:350px){#msg p{font-size:15px}#end #er{font-size:17px}}
-@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}#pause{gap:7px}#pause h2{font-size:26px;margin:0}#pause .go{margin:0}}
+@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}#nav .go{width:auto;margin:0;padding:8px 40px}#nav{margin-top:6px}#pause{gap:7px}#pause h2{font-size:26px;margin:0}#pause .go{margin:0}}
 @media(prefers-reduced-motion:reduce){#end,#n.hit b{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-label="夜の道場のボウリング場。レーンの奥に達人、手前にピンが立っている"></canvas><div id="fl"></div><div id="n"></div>
-<div id="msg"><h1 id="h">魔球ピン</h1><div id="foot"><p id="p">ピンを並べています…</p><div id="nav" hidden><button class="plain rkb" hidden>順位表</button><button class="plain mute">音を消す</button><a class="bk" href="../" hidden>ほかのバカゲーを見る</a></div></div></div>
+<div id="msg"><h1 id="h">魔球ピン</h1><div id="foot"><p id="p">ピンを並べています…</p><div id="nav" hidden><button id="st" class="go">スタート</button><button class="plain rkb" hidden>順位表</button><button class="plain mute">音を消す</button><a class="bk" href="../" hidden>ほかのバカゲーを見る</a></div></div></div>
 <div id="act" aria-hidden="true"></div>
 <button id="pz" class="plain" aria-label="一時停止" hidden><i></i><i></i></button><div id="cd" aria-hidden="true" hidden></div>
 <section id="pause" role="dialog" aria-labelledby="pt" hidden><h2 id="pt">一時停止</h2><button id="go" class="go">続ける</button><button id="re">リトライ</button><button id="pttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></section>

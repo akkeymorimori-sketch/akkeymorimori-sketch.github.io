@@ -137,9 +137,16 @@ async function share(){
   let k=false;try{await navigator.clipboard.writeText(t);k=true;}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{k=document.execCommand('copy');}catch(_){}a.remove();}
   $('copy').textContent=k?'コピーしました':'コピーできませんでした';setTimeout(copyL,1800);
 }
+// 題名の間だけ、ピンが下の文字に隠れないよう景色ごと上へずらす。始まったらなめらかに戻す
+let up=0,lift=1;
+function fit(){
+  if(mode!='wait')return;cam.clearViewOffset();cam.position.set(0,HY*.5+1.45,CZ);cam.lookAt(0,HY*.5+(W<H?.25:.12),0);cam.updateMatrixWorld();
+  up=cl((1-V(0,0,0).project(cam).y)/2*H+10-$('p').getBoundingClientRect().top,0,H*(W<H?.22:.045));
+}
+addEventListener('resize',fit);
 const sweep=()=>{for(const f of frag)f.l=Math.min(f.l,.001);};
-const title=()=>{n=0;stop=0;sweep();mode='wait';$('n').textContent='';clean();size();end.clear=0;nod=0;pin.reset();enter(0,1);$('end').hidden=true;msg('魔球ピン','光った所から逃げろ。百八投で夜が明ける\n触って始める'+(bestC?`\n自己ベスト　残り${pct(bestC)}％`:best?`\n自己ベスト　${best}投`:''));},tap=f=>()=>{if(performance.now()-end.at>450)f();};
-$('again').onclick=tap(()=>begin());$('ttl').onclick=tap(()=>{snd.ui();title();});$('copy').onclick=tap(()=>{snd.ui();share();});
+const title=()=>{n=0;stop=0;sweep();mode='wait';$('n').textContent='';clean();size();end.clear=0;nod=0;pin.reset();enter(0,1);$('end').hidden=true;msg('魔球ピン','光った所から逃げろ。百八投で夜が明ける'+(bestC?`\n自己ベスト　残り${pct(bestC)}％`:best?`\n自己ベスト　${best}投`:''));fit();},tap=f=>()=>{if(performance.now()-end.at>450)f();};
+$('st').onclick=()=>{if(mode=='wait')begin();};$('again').onclick=tap(()=>begin());$('ttl').onclick=tap(()=>{snd.ui();title();});$('copy').onclick=tap(()=>{snd.ui();share();});
 const mutes=document.querySelectorAll('.mute'),mute=()=>mutes.forEach(b=>b.textContent=snd.muted()?'音を出す':'音を消す');mutes.forEach(b=>b.onclick=()=>{snd.mute(!snd.muted());mute();});mute();
 // 一時停止：続ける時は三つ数えてから動かす。その間に指を置き直せる
 const show=(m,c)=>{$('pause').hidden=!m;$('cd').hidden=!c;document.body.classList.toggle('ps',paused);};
@@ -222,6 +229,7 @@ function tick(raw){
   if(bossT.k>-5&&bossT.mode!='gun')bossT.k+=dt*(bossT.sp||1);if(bossT.mode=='gun')bossT.k+=dt;if(!globalThis.__skip)bossPose(raw);
   mood(raw);place();const g=pin.m,q=mode=='play'?acc/DT:0;g.position.x=px+(q&&sim.dx*q);g.position.y=py+(q&&sim.dy*q)+(mode=='wait'&&!n?Math.sin(clock*2.4)*.03:0);if(mode!='end')g.position.z=0;g.rotation.z=tilt;g.rotation.y=0;g.rotation.x=nod;
   sh.position.set(px,.012,0);const sc=mix(.5,.95,cl(py/HY));sh.scale.set(sc,sc*.55,1);sh.material.opacity=mix(.6,.18,cl(py/HY))*(mode=='end'?0:1);
+  lift=mode=='wait'?1:lift*Math.exp(-raw*5);if(up*lift>.5)cam.setViewOffset(W,H,0,up*lift,W,H);else if(cam.view?.enabled)cam.clearViewOffset();
   const j=shake*shake*.09;cam.position.set(px*.10+j*Math.sin(clock*91),HY*.5+1.45+j*Math.sin(clock*77),CZ);cam.lookAt(px*.06,HY*.5+(W<H?.25:.12),0);const sn=end.snap&&(mode=='end'&&t>.02||mode=='clear'&&t>4.5||mode=='result');if(!globalThis.__skip||sn)r.render(s,cam);if(sn){end.snap=0;snap();}
 }
 let sh;
