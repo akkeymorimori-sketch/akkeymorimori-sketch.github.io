@@ -23,6 +23,10 @@ body{margin:0;background:var(--ink);color:#fff;font:500 16px/1.6 var(--min);over
 #n{position:fixed;top:calc(14px + var(--t));left:50%;translate:-50% 0;display:flex;align-items:baseline;gap:6px;padding:2px 20px 8px;text-shadow:0 0 10px rgba(14,11,10,.9),0 1px 3px rgba(14,11,10,.8);pointer-events:none;font:500 17px/1 var(--min);white-space:nowrap}#n:empty{display:none}
 #n b{display:inline-block;min-width:1.55em;text-align:center;font:400 52px/1.1 var(--min);font-variant-numeric:tabular-nums}#n i{font-style:normal;font-size:22px}
 #n.low b{color:#ff8a70}#n.hit b{animation:hit .22s}@keyframes hit{0%{transform:scale(1.2)}100%{transform:none}}
+/* 一時停止 */
+#pz{position:fixed;z-index:3;top:calc(10px + var(--t));right:calc(10px + env(safe-area-inset-right,0px));width:50px;height:50px;padding:0;display:flex;gap:6px;align-items:center;justify-content:center}#pz i{width:4px;height:18px;background:#fff}
+#pause{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:calc(18px + var(--t)) 16px calc(18px + var(--b));background:rgba(23,16,13,.86);overflow:auto;touch-action:pan-y}#pause h2{margin:0 0 10px;font:400 clamp(34px,6vmin,52px)/1.2 var(--min);letter-spacing:.08em}#pause button{width:min(100%,280px)}#pause .go{margin-bottom:10px}
+#cd{position:fixed;z-index:2;left:0;right:0;top:34vh;text-align:center;font:400 min(30vw,26vh,170px)/1 var(--min);pointer-events:none;text-shadow:0 0 24px rgba(14,11,10,.95),0 0 6px rgba(14,11,10,.8)}.ps #act{animation-play-state:paused}
 /* 題字は縦書き */
 #msg{position:fixed;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(23,16,13,.88),rgba(23,16,13,.6) 24%,transparent 44%)}
 #msg h1{position:absolute;z-index:1;right:max(5vw,calc(50vw - 560px));top:7vh;margin:0;writing-mode:vertical-rl;font:400 min(21vw,17vh,150px)/1 var(--min);letter-spacing:.04em}
@@ -46,7 +50,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:act
 @media(min-aspect-ratio:1/1){#n{left:30px;translate:none}}
 @media(max-aspect-ratio:1/1){#bt .go{flex-basis:100%}}
 @media(max-width:350px){#msg p{font-size:15px}#end #er{font-size:17px}}
-@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}}
+@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}#pause{gap:7px}#pause h2{font-size:26px;margin:0}#pause .go{margin:0}}
 @media(prefers-reduced-motion:reduce){#end,#n.hit b{animation:none}}
 </style>
 </head>
@@ -54,11 +58,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:act
 <canvas id="gl" aria-label="夜の道場のボウリング場。レーンの奥に達人、手前にピンが立っている"></canvas><div id="fl"></div><div id="n"></div>
 <div id="msg"><h1 id="h">魔球ピン</h1><div id="foot"><p id="p">ピンを並べています…</p><div id="nav" hidden><button class="plain rkb" hidden>順位表</button><button class="plain mute">音を消す</button><a class="bk" href="../" hidden>ほかのバカゲーを見る</a></div></div></div>
 <div id="act" aria-hidden="true"></div>
+<button id="pz" class="plain" aria-label="一時停止" hidden><i></i><i></i></button><div id="cd" aria-hidden="true" hidden></div>
+<section id="pause" role="dialog" aria-labelledby="pt" hidden><h2 id="pt">一時停止</h2><button id="go" class="go">続ける</button><button id="re">リトライ</button><button id="pttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></section>
 <section id="end" hidden><p id="er"></p><h2 id="eh"></h2><img id="img" alt=""><p id="es"></p><p id="eb"></p>
 <form id="post" hidden><label for="nm">順位表に載せる名前（10文字まで。全員に見えるので本名は避けてください）</label><div><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="send" placeholder="名前"><button id="pb">載せる</button></div></form><p id="pmsg" role="status"></p>
 <div id="bt"><button id="again" class="go">もう一回</button><button class="plain rkb" hidden>順位表</button><button id="copy">結果をコピー</button><button id="ttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></div><div id="bknext"></div></section>
 <section id="rank" role="dialog" aria-labelledby="rtt" hidden><div><h2 id="rtt">順位表</h2><div id="rday"><button data-d="1">今日</button><button data-d="0">通算</button></div><p id="rmsg" role="status"></p><ol id="rl"></ol><button id="rx">閉じる</button></div></section>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 <script src="../games.js?v=8" defer></script>
 <script src="../count.js" data-g="makyu" defer></script>
 <script src="../next.js" data-g="makyu" defer></script>

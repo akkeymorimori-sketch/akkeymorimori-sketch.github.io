@@ -56,4 +56,5 @@ export const dawn=()=>play('dawn',.8);
 export const slide=()=>play('slide',.8);
 export const clap=()=>play('start',.55);
 export const ui=()=>play('ui',.8);
+export const quiet=()=>{if(A)for(const o of live)o.e.gain.setTargetAtTime(0,A.currentTime,.05);};
 export const hush=()=>{if(A)for(const o of live)if('drag lower fatal big'.includes(o.n))o.e.gain.setTargetAtTime(0,A.currentTime,.12);};

@@ -1,5 +1,5 @@
 import * as T from '../lib/three.module.min.js';
-import{Pin,mat,skin}from'./pin.js?v=1';import{principal}from'./principal.js';import*as snd from'./audio.js?v=1';import*as rank from'./rank.js?v=1';
+import{Pin,mat,skin}from'./pin.js?v=1';import{principal}from'./principal.js';import*as snd from'./audio.js?v=2';import*as rank from'./rank.js?v=2';
 import{Sim,ACTS,GOAL,DEAD,DT,PH,FZ,WZ,tenth,start,size as room}from'./logic.js?v=1';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const phone=matchMedia('(pointer:coarse)').matches,r=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
@@ -80,13 +80,13 @@ let t=0,px=0,py=.6,tx=0,ty=.6,vx=0,n=0,acc=0,stop=0,shake=0,clock=0,best=0,frag=
 let bestC=0;try{best=+localStorage.getItem('makyu.best')||0;bestC=+localStorage.getItem('makyu.clear')||0;}catch(e){}
 const msg=(h,p)=>{$('h').textContent=h;$('p').textContent=p;$('msg').hidden=!h;$('nav').hidden=mode!='wait';$('msg').style.display=h?'':'none';};
 function clean(){if(sim){for(const o of sim.shots)if(o.g)s.remove(o.g);sim.shots=[];}bossT.mode='';bossT.k=-9;}
-let runId=null,wait=false;
+let runId=null,wait=false,paused=false,cd=0;
 function begin(){
   if(wait)return;snd.start();snd.night(.1);window.bkPlay?.();const id=rank.take(); // 回の番号は先にもらってあるので、ふつうは待たない
   if(id){wait=true;id.then(play);}else play(null);
 }
 function play(id){
-  wait=false;runId=id;
+  wait=false;runId=id;unpause();sweep();
   clean();end.clear=0;nod=0;bossT.bow=0;n=0;acc=0;stop=0;enter(0,1);
   sim=new Sim(runId||String(Math.random()),{w:W<H?0:1,...start(px,py)},on);pin.use(sim.body);mode='play';size();px=sim.px;py=sim.py;tx=sim.tx;ty=sim.ty;tilt=vx=0;t=0;
   msg('');$('end').hidden=true;count();
@@ -137,9 +137,23 @@ async function share(){
   let k=false;try{await navigator.clipboard.writeText(t);k=true;}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{k=document.execCommand('copy');}catch(_){}a.remove();}
   $('copy').textContent=k?'コピーしました':'コピーできませんでした';setTimeout(copyL,1800);
 }
-const title=()=>{n=0;mode='wait';clean();size();end.clear=0;nod=0;pin.reset();enter(0,1);$('end').hidden=true;msg('魔球ピン','光った所から逃げろ。百八投で夜が明ける\n触って始める'+(bestC?`\n自己ベスト　残り${pct(bestC)}％`:best?`\n自己ベスト　${best}投`:''));},tap=f=>()=>{if(performance.now()-end.at>450)f();};
+const sweep=()=>{for(const f of frag)f.l=Math.min(f.l,.001);};
+const title=()=>{n=0;stop=0;sweep();mode='wait';$('n').textContent='';clean();size();end.clear=0;nod=0;pin.reset();enter(0,1);$('end').hidden=true;msg('魔球ピン','光った所から逃げろ。百八投で夜が明ける\n触って始める'+(bestC?`\n自己ベスト　残り${pct(bestC)}％`:best?`\n自己ベスト　${best}投`:''));},tap=f=>()=>{if(performance.now()-end.at>450)f();};
 $('again').onclick=tap(()=>begin());$('ttl').onclick=tap(()=>{snd.ui();title();});$('copy').onclick=tap(()=>{snd.ui();share();});
 const mutes=document.querySelectorAll('.mute'),mute=()=>mutes.forEach(b=>b.textContent=snd.muted()?'音を出す':'音を消す');mutes.forEach(b=>b.onclick=()=>{snd.mute(!snd.muted());mute();});mute();
+// 一時停止：続ける時は三つ数えてから動かす。その間に指を置き直せる
+const show=(m,c)=>{$('pause').hidden=!m;$('cd').hidden=!c;document.body.classList.toggle('ps',paused);};
+function unpause(){paused=false;cd=0;show(false,false);}
+function pause(){
+  if(mode!='play'||paused&&!cd)return;paused=true;cd=0;pid=null;snd.quiet();rank.ready();show(true,false); // リトライで待たせないよう、次の回の番号をもらっておく
+  pause.at=performance.now();if(!phone)$('go').focus({preventScroll:true});
+}
+function resume(){if(!paused||cd||wait)return;cd=1.8;show(false,true);tick(0);document.activeElement?.blur?.();}
+const ptap=f=>()=>{if(!wait&&performance.now()-pause.at>250)f();}; // 続けて触ってしまった時に押されないように
+$('pz').onclick=()=>{snd.ui();pause();};$('go').onclick=ptap(()=>{snd.ui();resume();});$('re').onclick=ptap(()=>begin());$('pttl').onclick=ptap(()=>{snd.ui();unpause();title();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(paused)tick(0);});addEventListener('pagehide',pause);
+addEventListener('keydown',e=>{if(e.key!='Escape'&&e.key!='p'&&e.key!='P'||e.repeat||rank.isOpen())return;if(paused&&!cd)resume();else pause();});
+addEventListener('resize',()=>{if(paused)tick(0);});
 rank.setup(()=>mode=='wait'||mode=='result');
 function hit(o,res){
   px=sim.px;py=sim.py;tilt=sim.tilt;const X=o.x,Y=o.y;pin.draw();count(true);
@@ -197,7 +211,10 @@ function place(){let a=0,b=0;const O=warn.geometry.attributes.aO;
 // 遅い端末でだけ、少しずつ画素を減らす
 let res=1,slow=0,fr=0;
 function pace(ms){if(ms>100)return;slow+=ms;if(++fr<50)return;const a=slow/fr;slow=fr=0;if(a>21&&res>.62){res*=.85;size();}}
-function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-(frame.l||now))/1000);pace(now-(frame.l||now));frame.l=now;tick(raw);}
+function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-(frame.l||now))/1000);if(!paused)pace(now-(frame.l||now));frame.l=now;
+  if($('pz').hidden!=(mode!='play'))$('pz').hidden=mode!='play';
+  if(paused){if(!cd)return;cd-=raw;const c='一二三'[Math.max(0,Math.ceil(cd/.6)-1)];if($('cd').textContent!=c)$('cd').textContent=c;if(cd<=0)unpause();return;}
+  tick(raw);}
 function tick(raw){
   let dt=raw;if(stop>0){stop-=raw;dt=raw*.06;}shake=Math.max(0,shake-raw*3.2);
   if(mode=='play'){acc+=dt;while(acc>=DT&&mode=='play'){acc-=DT;sim.step(tx,ty);({px,py,tilt,n}=sim);step(DT);if(sim.over==2)dawn();}}
@@ -225,10 +242,10 @@ async function load(){
 let pid=null,lx=0,ly=0;const cv=$('gl');
 const toWorld=e=>{const v=V((e.clientX/W)*2-1,1-(e.clientY/H)*2,.5).unproject(cam).sub(cam.position);const k=-cam.position.z/v.z;return[cam.position.x+v.x*k,cam.position.y+v.y*k];};
 cv.addEventListener('pointerdown',e=>{if(mode!='wait')hurry();pid=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(pid);}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(mode=='play')[tx,ty]=toWorld(e);return;}if(e.pointerId!=pid||mode!='play')return;const k=2*HX/W*1.55;tx=cl(tx+(e.clientX-lx)*k,-HX,HX);ty=cl(ty-(e.clientY-ly)*k,PH/2,HY);lx=e.clientX;ly=e.clientY;});
+cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(mode=='play'&&!paused)[tx,ty]=toWorld(e);return;}if(e.pointerId!=pid||mode!='play')return;if(paused){lx=e.clientX;ly=e.clientY;return;}const k=2*HX/W*1.55;tx=cl(tx+(e.clientX-lx)*k,-HX,HX);ty=cl(ty-(e.clientY-ly)*k,PH/2,HY);lx=e.clientX;ly=e.clientY;});
 cv.addEventListener('pointerup',e=>{if(mode=='wait'&&e.pointerId==pid)begin();});
 for(const x of['pointerup','pointercancel'])cv.addEventListener(x,e=>{if(e.pointerId==pid)pid=null;});
-const key={};addEventListener('keydown',e=>{if(rank.isOpen()||e.target.closest?.('input,button,a'))return;if(e.key.startsWith('Arrow')){key[e.key]=1;e.preventDefault();}else if((e.key==' '||e.key=='Enter')){if(mode=='wait')begin();else if(!e.repeat)hurry();}});addEventListener('keyup',e=>key[e.key]=0);setInterval(()=>{const a=(key.ArrowRight?1:0)-(key.ArrowLeft?1:0),b=(key.ArrowUp?1:0)-(key.ArrowDown?1:0);if(a||b){tx=cl(px+a*.22,-HX,HX);ty=cl(py+b*.22,PH/2,HY);}},16);
+const key={};addEventListener('keydown',e=>{if(rank.isOpen()||e.target.closest?.('input,button,a'))return;if(e.key.startsWith('Arrow')){key[e.key]=1;e.preventDefault();}else if((e.key==' '||e.key=='Enter')){if(mode=='wait')begin();else if(!e.repeat)hurry();}});addEventListener('keyup',e=>key[e.key]=0);setInterval(()=>{const a=(key.ArrowRight?1:0)-(key.ArrowLeft?1:0),b=(key.ArrowUp?1:0)-(key.ArrowDown?1:0);if(!paused&&(a||b)){tx=cl(px+a*.22,-HX,HX);ty=cl(py+b*.22,PH/2,HY);}},16);
 addEventListener('contextmenu',e=>{if(e.target.id!='img'&&!e.target.closest?.('input'))e.preventDefault();});
 globalThis.__g={tick,begin,info:r.info,get st(){return{mode,t,n,left:pin?.left,px,py};},get shots(){return sim?sim.shots:[];},get sim(){return sim;},get b(){return{HX,HY};},set(x,y){tx=x;ty=y;},jump(k){n=sim.n=k;let i=0;while(ACTS[i+1]&&k+1>=ACTS[i+1].at)i++;sim.stage=i;enter(i,1);},stop(){requestAnimationFrame=()=>0;},pin:()=>pin,mood,scene:s,cam};
 load().catch(e=>{console.error(e);$('p').textContent='読み込めませんでした。もう一度開いてください';});

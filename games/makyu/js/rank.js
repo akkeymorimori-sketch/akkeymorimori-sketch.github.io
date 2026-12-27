@@ -10,6 +10,7 @@ const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 async function call(op,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const x=await fetch(URL_+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c.signal}),j=await x.json();if(!x.ok)throw Object.assign(Error('rank'),{code:j.error});return j;}finally{clearTimeout(t);}}
 // 回の番号は先にもらっておく。球の来かたもこの番号で決まる
 const reserve=()=>{if(URL_)next={at:Date.now(),id:call('start').then(r=>r.run,()=>null)};};
+export const ready=()=>{if(URL_&&!next)reserve();};
 export function take(){if(!URL_)return null;if(!next||Date.now()-next.at>45*6e4)reserve();const q=next;next=null;return Promise.race([q.id,new Promise(r=>setTimeout(r,1500,null))]);}
 export function offer(r){
   run=r;$('post').hidden=true;$('pmsg').textContent='';if(!URL_)return;reserve();
