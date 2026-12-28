@@ -67,24 +67,35 @@ export function drawHead(scale){
   });
   B([[-26,-96],[0,-60],[26,-96]],[4,12,4],{dry:.2});B([[-20,-46],[0,-22],[20,-46]],[3,9,3],{dry:.2});
   return k}
-// 胴。横に長い帯で作り、動かすときに曲げる。上が背びれ、下が腹
-export const BODY={w:3200,h:330,y:190};
-export function drawBody(scale){const k=canvas(BODY.w*scale,BODY.h*scale),c=k.getContext('2d'),r=rng(7);c.scale(scale,scale);const top=84,bot=300,W=BODY.w,B=(p,w,o={})=>brush(c,p,w,{r,...o});
-  for(let x=-30;x<W;x+=46){const h=54+r()*28;B([[x+58,top+18],[x+36,top-20],[x+4+r()*10,top-h]],[34,26,1],{dry:.12+r()*.2})}
-  c.fillStyle=PAPER;c.fillRect(0,top,W,bot-top);
-  c.save();c.beginPath();c.rect(0,top,W,bot-top);c.clip();
-  wash(c,[[0,top+18],[W,top+18]],64,.12,r);wash(c,[[0,bot-60],[W,bot-60]],36,.07,r);
-  for(let j=0;j<5;j++)for(let x=(j%2)*21-20;x<W;x+=42){const y=top+6+j*30,a=.95-j*.09;B([[x+38,y],[x+14,y+6],[x+4,y+19],[x+14,y+32],[x+38,y+38]],[2,6,9-j*.6,6,2],{dry:.12,a,step:7})}
-  c.fillStyle=PAPER;c.fillRect(0,bot-54,W,54);for(let x=0;x<W;x+=30)B([[x,bot-54],[x+13,bot-28],[x+4,bot]],[3,8,4],{dry:.2,a:.8,step:7});
-  c.restore();
-  const line=(y,w)=>{const p=[];for(let x=0;x<=W;x+=80)p.push([x,y+(r()-.5)*7]);const ws=p.map(()=>w*(.7+r()*.6));B(p,ws,{dry:.12})};line(top+2,18);line(bot-54,7);line(bot-4,17);
+// 胴。横に長い帯で作り、動かすときに曲げる。左が頭側、右が尾側。上が背びれ、下が腹
+export const BODY={w:3200,pad:80,h:900,y:480,half:260};
+export function drawBody(scale){const W=BODY.w,F=W+BODY.pad,k=canvas(F*scale,BODY.h*scale),c=k.getContext('2d'),r=rng(7);c.scale(scale,scale);const top=BODY.y-BODY.half,bot=BODY.y+BODY.half,B=(p,w,o={})=>brush(c,p,w,{r,step:7,...o});
+  // 背びれ：尾のほうへなびく炎のような毛
+  for(let x=-160;x<F;x+=62){const h=78+r()*96;for(let q=0;q<3;q++){const a=x+q*17+r()*10,H=h*(1-q*.2);B([[a,top+26],[a+34,top-H*.45],[a+78+r()*20,top-H*.8],[a+150+r()*54,top-H]],[44,42,22,1],{dry:.1+r()*.3,a:.94})}}
+  c.fillStyle=PAPER;c.fillRect(0,top,F,bot-top);c.save();c.beginPath();c.rect(0,top,F,bot-top);c.clip();
+  const belly=bot-128;
+  // うろこ：丸い縁が尾のほうを向いて重なる。背に近いほど大きく濃い
+  let y=top-6;for(let j=0;j<8;j++){const h=64-j*4.2,a=.95-j*.075;for(let x=-80+(j%2)*32;x<F;x+=64){const m=y+h/2;B([[x,y],[x+34,y+3],[x+54,m],[x+34,y+h-3],[x,y+h]],[2,8,12-j*.8,8,2],{dry:.12,a});if(j<5)B([[x+4,m],[x+26,m]],[5,1],{dry:.4,a:a*.6});if(j<3)wash(c,[[x+14,m],[x+30,m]],22,.05,r)}y+=h*.80}
+  // 腹の板
+  c.fillStyle=PAPER;c.fillRect(0,belly,F,bot-belly);for(let x=-60;x<F;x+=50){B([[x,belly],[x+30,belly+50],[x+26,belly+92],[x+2,bot]],[4,11,9,5],{dry:.2,a:.85});wash(c,[[x+18,belly+30],[x+18,belly+96]],20,.05,r)}
+  // 丸み：背と腹の縁を暗く、中ほどを明るく
+  const g=c.createLinearGradient(0,top,0,bot);[[0,.62],[.16,.34],[.4,.05],[.56,0],[.74,.10],[.76,.26],[.86,.08],[1,.42]].forEach(([t,a])=>g.addColorStop(t,`rgba(24,24,32,${a})`));c.fillStyle=g;c.fillRect(0,top,F,bot-top);c.restore();
+  const line=(y,w)=>{const p=[];for(let x=0;x<=F;x+=80)p.push([x,y+(r()-.5)*8]);B(p,p.map(()=>w*(.75+r()*.5)),{dry:.1})};line(top+4,24);line(belly,10);line(bot-6,24);
   return k}
+// 首に生える長い毛の束。付け根が (0,0) で、右へなびく
+export const MANE={x0:-40,y0:-210,w:820,h:420};
+export function drawMane(scale){const k=canvas(MANE.w*scale,MANE.h*scale),c=k.getContext('2d'),r=rng(31);c.scale(scale,scale);c.translate(-MANE.x0,-MANE.y0);
+  for(let i=0;i<17;i++){const a=(i/16-.5),l=330+r()*400,p=[[0,a*120],[l*.3,a*190+(r()-.5)*40],[l*.68,a*260+(r()-.5)*80-30],[l,a*300+(r()-.5)*130-70]];if(i%2)brush(c,p,[30,40,22,1],{r,dry:.05,a:1,col:PAPER});brush(c,p,[12+r()*14,20+r()*8,12,1],{r,dry:.3+r()*.4,a:.55+r()*.4})}return k}
 // 前あし。付け根が (0,0)
-export const LEG={x0:-60,y0:-190,w:520,h:470};
+export const LEG={x0:-90,y0:-250,w:760,h:640};
 export function drawLeg(scale){const k=canvas(LEG.w*scale,LEG.h*scale),c=k.getContext('2d'),r=rng(3);c.scale(scale,scale);c.translate(-LEG.x0,-LEG.y0);const B=(p,w,o={})=>brush(c,p,w,{r,...o});
-  for(let i=0;i<6;i++)B([[130+i*9,-60-i*4],[90+i*8,-120],[40+i*16,-168+i*6]],[22,16,1],{dry:.3});
-  const limb=[[-20,-62],[90,-92],[180,-70],[236,16],[268,92],[214,120],[168,52],[110,18],[-10,62]];c.fillStyle=PAPER;path(c,limb);c.fill();wash(c,[[0,-30],[120,-50],[210,40]],44,.13,r);
-  B([[-20,-62],[90,-94],[182,-72],[240,16],[270,92]],[14,20,20,16,8]);B([[-10,62],[110,20],[168,54],[214,120]],[12,15,14,8],{dry:.25});
-  for(let i=0;i<9;i++){const x=10+i*22,y=-52+(i>5?(i-5)*30:0);B([[x,y],[x-10,y+18],[x+2,y+36]],[2,8,2],{a:.8})}
-  for(const[a,l]of[[-.5,120],[.12,150],[.72,150],[1.9,96]]){const x=238,y=104,q=(d,b)=>[x+Math.cos(a+b)*d,y+Math.sin(a+b)*d];c.fillStyle=PAPER;path(c,[q(4,-.9),q(l*.55,-.24),q(l*.72,0),q(l*.5,.34),q(6,1.2)]);c.fill();B([q(8,-.8),q(l*.5,-.26),q(l*.72,-.04)],[9,14,8]);B([q(8,.9),q(l*.45,.32),q(l*.68,.1)],[8,10,6],{dry:.3});B([q(l*.62,0),q(l*.95,-.1),q(l*1.2,.16)],[26,18,1],{dry:.02,a:1})}
+  // ひじの毛
+  for(let i=0;i<9;i++)B([[150+i*10,-40-i*4],[120+i*6,-120-i*3],[40+i*14+r()*20,-200-r()*34]],[34,28,1],{dry:.2+r()*.3});
+  const limb=[[-60,-130],[70,-150],[190,-108],[268,-10],[318,92],[300,150],[236,166],[176,112],[96,86],[-60,130]];c.fillStyle=PAPER;path(c,limb);c.fill();c.save();path(c,limb);c.clip();
+  for(let j=0;j<7;j++)for(let i=0;i<9;i++){const x=-60+i*46+(j%2)*23,y=-150+j*38+(i>4?(i-4)*26:0);B([[x,y],[x+22,y+3],[x+32,y+20],[x+20,y+36],[x,y+40]],[1,6,8,6,1],{dry:.15,a:.8})}
+  wash(c,[[-40,-120],[120,-130],[250,-20]],70,.17,r);wash(c,[[-40,120],[110,86],[230,150]],40,.13,r);c.restore();
+  B([[-60,-130],[70,-152],[192,-110],[272,-10],[322,96]],[18,28,28,22,12]);B([[-60,130],[96,88],[178,116],[238,168]],[14,22,20,10],{dry:.2});
+  // 指と爪
+  for(const[a,l]of[[2.35,150],[-.62,176],[-.02,214],[.62,206]]){const x=286,y=128,q=(d,b)=>[x+Math.cos(a+b)*d,y+Math.sin(a+b)*d],toe=[q(8,-1.2),q(l*.34,-.42),q(l*.62,-.2),q(l*.72,.02),q(l*.56,.26),q(l*.3,.56),q(8,1.3)];c.fillStyle=PAPER;path(c,toe);c.fill();wash(c,[q(l*.2,0),q(l*.55,0)],26,.15,r);B(toe.slice(0,4),[12,19,17,8]);B(toe.slice(3),[8,13,13,8],{dry:.25});for(const t of[.3,.45])B([q(l*t,-.32),q(l*(t+.05),0),q(l*t,.32)],[2,7,2],{a:.75});
+    B([q(l*.6,-.02),q(l*.88,-.16),q(l*1.12,-.06),q(l*1.3,.17)],[34,32,19,1],{dry:.02,a:1})}
   return k}
