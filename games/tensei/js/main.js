@@ -1,5 +1,5 @@
 import{PAPER,INK,RED,rng,clamp,lerp,canvas,paper,curve}from'./ink.js';
-import{EYE,HEAD,BODY,LEG,MANE,socket,drawHead,drawBody,drawLeg,drawMane}from'./dragon.js';
+import{EYE,HEAD,BODY,LEG,MANE,socket,X0,X1,LID,drawHead,drawBody,drawLeg,drawMane}from'./dragon.js';
 import{MAXP,LO,HI,measure,dragonOf,tell}from'./logic.js';
 import{build,back,front,put,SPOT,WATER}from'./world.js';
 import*as snd from'./sound.js';
@@ -9,9 +9,10 @@ let W=0,H=0,D=1,tall=true;
 const HS=1.5,head=drawHead(HS),headS=canvas(HEAD.w*.5,HEAD.h*.5),BS=.55,body=drawBody(BS),leg=drawLeg(.7),mane=drawMane(.6),wall=paper(1100,1100,4,'#ebeae6');
 headS.getContext('2d').drawImage(head,0,0,headS.width,headS.height);
 // ---- 描いた目
-// 1つの目に3枚：まばたきする絵、羽ばたくまつ毛、動かないもの（眼帯・ひも・眉）
+// 描いた絵は、描いたまま目にくっついている。太さも形も変えず、ふちも足さない。分けるのは次の3つだけ
+// iris：白目の中だけにある線（黒目。目を動かすと一緒に動く）　acc：メガネ（ずれたり落ちたりする）　art：それ以外
 const Q=2,K=EYE.s/1000,EB=EYE.s*(HI-LO)/1000,EC=EB*Q,KEY='tensei.draft';
-const eyes={};for(const m of[-1,1])eyes[m]={m,st:[],art:canvas(EC,EC),lash:canvas(EC,EC),still:canvas(EC,EC),acc:canvas(EC,EC),as:[],ls:[],ss:[],patch:false};
+const eyes={};for(const m of[-1,1])eyes[m]={m,st:[],art:canvas(EC,EC),iris:canvas(EC,EC),lid:canvas(EC,EC),lidK:-1,acc:canvas(EC,EC),accH:canvas(EC,EC),as:[],ls:[],fs:[],patch:false};
 const ctxOf=k=>{const g=k.getContext('2d');g.setTransform(K*Q,0,0,K*Q,-LO*K*Q,-LO*K*Q);return g};
 let order=[];                                              // 一筆戻すための、描いた順
 const COL=['#121217','#121217','#fdfcf9',RED];
@@ -22,10 +23,41 @@ function seg(g,s,i){const p=s.p,a=Math.max(0,i-3);g.strokeStyle=g.fillStyle=COL[
   // 紅：ごく薄い丸を細かく重ねてにじませる。墨の上では透け、白の上では染まる
   g.save();g.globalCompositeOperation='multiply';const len=Math.hypot(x1-x0,y1-y0),N=i?Math.max(1,Math.ceil(len/Math.max(1.5,r1*.15))):1,thin=i?Math.min(1,len/N/Math.max(1.5,r1*.15)):1;
   for(const[k,a]of[[1.3,.018],[1,.036],[.62,.05]]){g.globalAlpha=i?a*thin:a*6;for(let q=1;q<=N;q++){const u=q/N;g.beginPath();g.arc(lerp(x0,x1,u),lerp(y0,y1,u),Math.max(1,lerp(r0,r1,u)*k),0,7);g.fill()}}g.restore()}
-// 黒いまゆの上でも見えるように、紙色で縁取る
-function halo(g,s){const h={t:2,p:s.p.map((v,i)=>i%3===2?v+11:v)};for(let i=0;i<h.p.length;i+=3)seg(g,h,i)}
-function redraw(e,split=false){const a=ctxOf(e.art),l=ctxOf(e.lash),z=ctxOf(e.still),w=ctxOf(e.acc);for(const g of[a,l,z,w])g.clearRect(LO,LO,HI-LO,HI-LO);hiKey='';const bold=(s,j)=>split&&e.as.includes(j)&&!e.patch&&s.t!==2?{t:s.t,p:s.p.map((v,i)=>i%3===2?Math.max(v,17):v)}:s; // 枠は、離れても見えるように太らせる
-  if(split)e.st.forEach((q,j)=>{const s=bold(q,j),g=e.as.includes(j)?s.t!==2?w:null:e.ls.includes(j)?l:e.patch&&s.t<2?z:null;if(g)halo(g,s)});e.st.forEach((q,j)=>{const s=bold(q,j),g=!split?a:e.as.includes(j)?w:e.ls.includes(j)?l:e.ss.includes(j)?z:a;for(let i=0;i<s.p.length;i+=3)seg(g,s,i)})}
+// 絵の点 → 顔の座標
+const faceX=(m,x)=>m*EYE.x+(x-500)*K,faceY=y=>EYE.y+(y-500)*K;
+// 目の中心からの離れ方。白目のふちが1
+const away=(m,x,y)=>Math.hypot((x-500-18*m)/371,(y-516)/242);
+function inner(m,s){for(let i=0;i<s.p.length;i+=3)if(away(m,s.p[i],s.p[i+1])+s.p[i+2]/300>.97)return false;return true}
+function redraw(e,split=false){const a=ctxOf(e.art),b=ctxOf(e.iris),w=ctxOf(e.acc),h=ctxOf(e.accH);for(const g of[a,b,w,h])g.clearRect(LO,LO,HI-LO,HI-LO);hiKey='';e.lidK=-1;
+  e.st.forEach((s,j)=>{const worn=split&&e.as.includes(j),g=!split?a:worn?w:e.ls.includes(j)||e.fs.some(q=>q[0]===j)?null:!e.patch&&inner(e.m,s)?b:a;if(!g)return;
+    if(worn&&s.t!==2){const q={t:2,p:s.p.map((v,i)=>i%3===2?v+10:v)};for(let i=0;i<q.p.length;i+=3)seg(h,q,i)}
+    for(let i=0;i<s.p.length;i+=3)seg(g,s,i)})}
+// まぶた。o=1で開き、0で閉じる。目じりと目がしらは動かない
+const lidAt=(k,x)=>{const v=clamp(Math.abs(x)-X0,0,X1-X0-.001),i=v|0;return lerp(LID[k][i],LID[k][i+1],v-i)};
+const fall=(x,o)=>{x=Math.abs(x);return (lidAt(1,x)-lidAt(0,x))*(1-o)*soft((x-X0)/46)*soft((X1-x)/40)},RIM=14,FOLD=46;
+function opening(g,m,o){g.beginPath();for(let x=X0;x<=X1;x+=6)g.lineTo(m*x,lerp(lidAt(1,x),lidAt(0,x),o));for(let x=X1;x>=X0;x-=6)g.lineTo(m*x,lidAt(1,x));g.closePath()}
+// 目のまわりの絵。ふちに引いた線は太さを変えずに降り、そのすぐ上はまぶたの皮のように伸びる。二重の線より上は動かない。
+// 同じ開き具合なら作り直さない
+function lidArt(g,e,o){const m=e.m,X=m*EYE.x-EB/2,Y=EYE.y-EB/2;o=Math.round(o*50)/50;if(o>.98)return g.drawImage(e.art,X,Y,EB,EB);
+  if(e.lidK!==o){e.lidK=o;const c=e.lid.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,e.lid.width,e.lid.height);c.setTransform(Q,0,0,Q,-X*Q,-Y*Q);
+    const far=m*2000,line=(f,a,b)=>{for(let x=a;a<b?x<=b:x>=b;x+=a<b?4:-4)c.lineTo(m*x,f(x));c.lineTo(m*b,f(b))},top=x=>lidAt(0,x)-FOLD,low=x=>lidAt(0,x)+fall(x,o);
+    c.save();c.beginPath();c.moveTo(-far,-2000);c.lineTo(-far,top(X0));line(top,X0,X1);c.lineTo(far,top(X1));c.lineTo(far,-2000);c.closePath();
+    c.moveTo(-far,top(X0));c.lineTo(m*X0,top(X0));line(low,X0,X1);c.lineTo(m*X1,top(X1));c.lineTo(far,top(X1));c.lineTo(far,2000);c.lineTo(-far,2000);c.closePath();c.clip();c.drawImage(e.art,X,Y,EB,EB);c.restore();
+    for(let x=X0;x<X1;x++){const u=lidAt(0,x+.5),v=u+fall(x+.5,o),l=m>0?x:-x-1,put=(a,b,t,w)=>c.drawImage(e.art,(l-X)*Q,(a-Y)*Q,Q,(b-a)*Q,l,t,1.15,w-t);put(u-FOLD,u-RIM,u-FOLD,v-RIM+.4);put(u-RIM,u,v-RIM,v)}}
+  g.drawImage(e.lid,X,Y,EB,EB)}
+// 二重やアイラインのように、目の上に沿って引いた1本の線。太さを変えずに、目に近いほど大きく下がる
+function along(m,s){if(s.t===2||s.p.length<18)return false;const p=s.p;let n=0,a=0,go=0,x0=9e3,x1=-9e3;for(let i=0;i<p.length;i+=3){const x=faceX(m,p[i]);if(p[i+1]>560||p[i+2]>(s.t===3?16:36))return false;if(i)go+=Math.abs(p[i]-p[i-3]);x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);if(x*m<X0+20||x*m>X1-20)continue;n++;a+=lidAt(0,x)-faceY(p[i+1])}
+  if(n<4||x1-x0<230||go>(x1-x0)*1.35)return false;a/=n;return a>-14&&a<90&&clamp(1.05-Math.max(0,a-6)/52,.12,1)}
+// 目のふちから上へ短く引いた線は、影の上に描いてあっても、まつ毛として動かす
+function root(m,s){if(s.t>1||s.p.length<6)return false;const p=s.p;let a=9e3,b=-9e3,lo=9,hi=0,k=0;for(let i=0;i<p.length;i+=3){if(p[i+2]>18)return false;a=Math.min(a,p[i]);b=Math.max(b,p[i]);const d=away(m,p[i],p[i+1]);if(d<lo){lo=d;k=p[i+1]}hi=Math.max(hi,d)}return b-a<190&&lo>.82&&lo<1.16&&hi-lo>.12&&k<516}
+function creases(g,e,o){const m=e.m;g.lineCap='round';for(const[j,f]of e.fs){const s=e.st[j],p=s.p;g.strokeStyle=COL[s.t];g.globalAlpha=s.t===3?.75:1;let a=0,b=0;for(let i=0;i<p.length;i+=3){const x=faceX(m,p[i]),y=faceY(p[i+1])+lerp((1-o)*f*70*Math.sin(Math.PI*clamp((Math.abs(x)-X0)/(X1-X0))),fall(x,o),clamp((f-.7)*4));if(i){g.lineWidth=Math.max(1,p[i-1]+p[i+2])*K;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}a=x;b=y}g.globalAlpha=1}}
+// まつ毛。長さも太さも変えない。根もとは目についたまま、まぶたと一緒に降りて、先だけがしなる
+function lashes(g,e,o){const m=e.m,A=Math.sin(dr.flap)*(dr.beat||0);g.lineCap='round';for(const j of e.ls){const s=e.st[j],p=s.p;let a=0,b=0,near=9,rx=0,ry=0,x0=9e3,x1=-9e3;
+    for(let i=0;i<p.length;i+=3){const d=away(m,p[i],p[i+1]);if(d<near){near=d;rx=p[i];ry=p[i+1]}x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i])}
+    const one=x1-x0<190,R=faceY(ry),D=fall(faceX(m,rx),o),turn=lerp(-.45,1,clamp(o*1.6));g.strokeStyle=COL[s.t];
+    for(let i=0;i<p.length;i+=3){const d=clamp(away(m,p[i],p[i+1])-1.03,0,.8),up=p[i+1]<516,x=faceX(m,p[i]);let y=faceY(p[i+1]+(up?-1:.55)*A*95*d);
+      if(o<.99&&up){const r=one?R:lidAt(0,x);y=r+(one?D:fall(x,o))+(y<r?(y-r)*turn:y-r)}
+      if(i||p.length===3){g.lineWidth=Math.max(1,p[Math.max(0,i-3)+2]+p[i+2])*K;g.beginPath();g.moveTo(i?a:x-.1,i?b:y);g.lineTo(x,y);g.stroke()}a=x;b=y}}}
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify([eyes[-1].st,eyes[1].st]))}catch(e){}};
 let hiKey='';
 function load(L,R){eyes[-1].st=L;eyes[1].st=R;order=[...L.map(()=>-1),...R.map(()=>1)];redraw(eyes[-1]);redraw(eyes[1]);ui()}
@@ -34,8 +66,8 @@ const SEG=20,LEN=7400,NB=LEN/SEG;
 // 絵の姿勢。頭の後ろから出て、画面いっぱいにうねる
 const pose=()=>curve(tall?[[0,0],[250,-240],[500,-560],[420,-980],[20,-1190],[-420,-1040],[-590,-600],[-470,-130],[-560,360],[-400,800],[60,960],[470,800],[610,400],[700,60],[930,-160],[1200,-200]]
   :[[0,0],[330,-330],[800,-610],[1290,-480],[1440,-20],[1130,350],[560,560],[-60,640],[-660,560],[-1010,150],[-900,-330],[-520,-640],[-60,-760],[300,-900],[620,-1060]],8).map(([x,y])=>[x,y,1]);
-const dr={x:0,y:0,s:1,rot:0,sx:1,open:1,ex:0,ey:0,grow:1,flap:0,wave:0,squint:0,hx:0,gx:0,gy:0,ga:0,gone:false,run:0,flip:-1,trail:[]};
-function resetDragon(){Object.assign(dr,{x:0,y:0,s:1,rot:0,sx:1,open:1,ex:0,ey:0,grow:1,flap:0,wave:0,hx:0,gx:0,gy:0,ga:0,gone:false,run:0,flip:-1,trail:[]});
+const dr={x:0,y:0,s:1,rot:0,sx:1,open:1,ex:0,ey:0,beat:0,flap:0,wave:0,squint:0,hx:0,hy:0,gx:0,gy:0,ga:0,gone:false,run:0,flip:-1,trail:[]};
+function resetDragon(){Object.assign(dr,{x:0,y:0,s:1,rot:0,sx:1,open:1,ex:0,ey:0,beat:0,flap:0,wave:0,hx:0,hy:0,gx:0,gy:0,ga:0,gone:false,run:0,flip:-1,trail:[]});
   // 絵の姿勢を、等間隔の通り道に直す
   const p=pose();let acc=0;dr.trail.push([0,0,1]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let d=SEG-acc;while(d<=l){const u=d/l;dr.trail.push([lerp(a[0],b[0],u),lerp(a[1],b[1],u),1]);d+=SEG}acc=(acc+l)%SEG}
   while(dr.trail.length<=NB+2){const a=dr.trail.at(-1),b=dr.trail.at(-2);dr.trail.push([a[0]*2-b[0],a[1]*2-b[1],1])}}
@@ -49,10 +81,11 @@ const girth=u=>u<.16?lerp(.7,1,Math.sin(u/.16*1.5708)):u<.36?1:lerp(1,.1,((u-.36
 function round(P,r,times){const n=P.length-1;for(let z=0;z<times;z++){const X=[0],Y=[0];for(let i=0;i<=n;i++){X.push(X[i]+P[i][0]);Y.push(Y[i]+P[i][1])}for(let i=1;i<n;i++){const m=Math.min(i,n-i,r),c=m*2+1;P[i]=[(X[i+m+1]-X[i-m])/c,(Y[i+m+1]-Y[i-m])/c,P[i][2]]}}return P}
 // 等しい間隔に置き直す。詰まったり開いたりすると、うろこがめくれて見える
 function even(P,max){const o=[P[0]];let need=SEG*P[0][2];for(let i=1;i<P.length&&o.length<=max;i++){let a=P[i-1];const b=P[i];let l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(l>=need&&o.length<=max){const u=need/l;a=[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)];o.push(a);l-=need;need=SEG*a[2]}need-=l}return o}
+const soft=v=>{v=clamp(v);return v*v*(3-2*v)};
 function drawBodyAll(g,time,view){const F=dr.flip,base=even(round([[dr.x,dr.y,dr.s],...dr.trail],18,2),NB),m=base.length-1;
   const pts=even(round(base.map((q,i)=>{const e=base[Math.min(m,i+8)],b=base[Math.max(0,i-8)],dx=e[0]-b[0],dy=e[1]-b[1],l=Math.hypot(dx,dy)||1,far=clamp((i-6)/70),
     w=(Math.sin(i*.034-time*2.3)*230+Math.sin(i*.019-time*1.3)*110)*dr.wave*q[2]*far; // 大きくうねる
-    return[q[0]-dy/l*w+dr.hx*dr.s*clamp(1-i/24),q[1]+dx/l*w,q[2]*(1+Math.sin(i*.034-time*2.3+1.6)*.17*dr.wave*far)*(1-i/NB*.12)]}),10,2),NB),n=pts.length-1; // 手前へ来ると太く、奥へ行くと細い
+    return[q[0]-dy/l*w+dr.hx*dr.s*soft(1-i/46),q[1]+dx/l*w+dr.hy*dr.s*soft(1-i/46),q[2]*(1+Math.sin(i*.034-time*2.3+1.6)*.17*dr.wave*far)*(1-i/NB*.12)]}),10,2),NB),n=pts.length-1; // 手前へ来ると太く、奥へ行くと細い
   const ang=i=>{const p=pts[i],q=pts[Math.min(n,i+3)];return Math.atan2(q[1]-p[1],q[0]-p[0])},near=[n*.17|0,n*.50|0],back=near.map(i=>i+11);
   // 足は腹側から生え、奥の足は胴の後ろに隠れる
   const limb=(i,far)=>{const p=pts[i],k=p[2]*(i>n*.4?1.15:1.38)*(far?.92:1);g.save();g.translate(p[0],p[1]);g.rotate(ang(i));g.scale(k,k*F);g.translate(-20,far?150:120);g.rotate((far?1.25:.66)+Math.sin(time*2.3+i*.4+(far?1.4:0))*.2*dr.wave);g.drawImage(leg,LEG.x0,LEG.y0,LEG.w,LEG.h);g.restore()};
@@ -67,14 +100,14 @@ function drawBodyAll(g,time,view){const F=dr.flip,base=even(round([[dr.x,dr.y,dr
     if(i>4&&i<44&&i%12===0)for(const m of[-1,0,1]){g.save();g.translate(p[0],p[1]);g.rotate(ang(i));g.scale(p[2]*(1.05-i*.007),p[2]*(1.05-i*.007)*F);g.translate(0,m*165);g.rotate(m*.2+Math.sin(time*2.7-i*.2+m)*.09*dr.wave);g.drawImage(mane,MANE.x0,MANE.y0,MANE.w,MANE.h);g.restore()}
     if(near.includes(i))limb(i,false)}}
 function whisk(g,time){for(const m of[-1,1]){const n=26,w=(k)=>Math.sin(time*2.1-k*.24+m)*(8+k*3.4)*(.35+dr.wave*.65),P=[];for(let i=0;i<=n;i++){const u=i/n;P.push([m*(186+u*560+Math.sin(u*3)*70),352+Math.sin(u*3.3)*190-u*u*120+w(i)])}g.fillStyle=INK;g.beginPath();P.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y-(15*(1-i/n)+1)));for(let i=n;i>=0;i--)g.lineTo(P[i][0],P[i][1]+15*(1-i/n)+1);g.fill()}}
-function drawHeadAll(g,time,big){g.save();g.translate(dr.x+dr.hx*dr.s,dr.y);g.rotate(dr.rot);g.scale(dr.s*dr.sx,dr.s/Math.sqrt(dr.sx));
+function drawHeadAll(g,time,big){g.save();g.translate(dr.x+dr.hx*dr.s,dr.y+dr.hy*dr.s);g.rotate(dr.rot);g.scale(dr.s*dr.sx,dr.s/Math.sqrt(dr.sx));
   g.drawImage(big?head:headS,HEAD.x0,HEAD.y0,HEAD.w,HEAD.h);whisk(g,time);
   for(const m of[-1,1]){const e=eyes[m],o=e.patch?1:clamp(dr.open);
-    if(o<.99){g.fillStyle='#d5d4d0';socket(g,m);g.fill();if(o>.06){g.save();g.translate(0,58*(1-o));g.scale(1,o);g.fillStyle='#fbfaf7';socket(g,m);g.fill();g.restore()}
-      g.strokeStyle=INK;g.lineCap='round';g.lineWidth=15;g.beginPath();const y=58*(1-o);g.moveTo(m*62,44*o+y);g.quadraticCurveTo(m*196,(-128*o)+y+34*(1-o),m*344,-44*o+y);g.stroke()}
-    g.save();g.translate(m*EYE.x+dr.ex*22,EYE.y+dr.ey*18+64*(1-o));g.scale(1,Math.max(.06,o));if(!hiOn&&!e.patch)g.drawImage(e.art,-EB/2,-EB/2,EB,EB);g.restore();
-    if(e.ls.length){g.save();g.translate(m*EYE.x,EYE.y+64*(1-o));g.scale(dr.grow,dr.grow*Math.max(.25,o)*(1+Math.sin(dr.flap)*.55));g.drawImage(e.lash,-EB/2,-EB/2,EB,EB);g.restore()}
-    if(dr.run>0)run(g,m);if(e.tie)tie(g,m);if(e.ss.length)g.drawImage(e.still,m*EYE.x-EB/2,EYE.y-EB/2,EB,EB)}
+    if(o<.99){g.fillStyle='#d5d4d0';socket(g,m);g.fill();opening(g,m,o);g.fillStyle='#fbfaf7';g.fill()}
+    if(!hiOn){g.save();if(!e.patch){opening(g,m,o);g.clip()}g.drawImage(e.iris,m*EYE.x-EB/2+(e.patch?0:dr.ex*22),EYE.y-EB/2+dr.ey*18,EB,EB);g.restore();lidArt(g,e,o)}
+    if(o<.99){g.strokeStyle=INK;g.lineCap='round';g.lineWidth=15;g.beginPath();for(let x=X0;x<=X1;x+=6)g.lineTo(m*x,lerp(lidAt(1,x),lidAt(0,x),o));g.stroke()}
+    if(!hiOn||o<.99)creases(g,e,o);if(e.ls.length)lashes(g,e,o);
+    if(dr.run>0)run(g,m);if(e.tie)tie(g,m)}
   wear(g);
   g.restore()}
 // ---- 進行
@@ -88,26 +121,27 @@ function resize(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);t
 function set(m){mode=m;say('');t0=T;document.body.dataset.m=m;ui()}
 function ui(){for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',+b.dataset.t===tool);for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===String(view));$('undo').disabled=$('clear').disabled=!order.length;$('stamp').classList.toggle('dry',!order.length)}
 function say(s){$('say').textContent=s;clearTimeout(say.t);if(s)say.t=setTimeout(()=>$('say').textContent='',2600)}
-function begin(){snd.wake();ev={};parts=[];shards=null;fly=null;o=null;for(const m of[-1,1]){Object.assign(eyes[m],{ls:[],ss:[],as:[],patch:false,tie:false});redraw(eyes[m])}resetDragon();ucam=null;set('draw');if(!hinted){hinted=true;say(matchMedia('(pointer:coarse)').matches?'2本の指で、拡大・縮小と移動ができます':'ホイールで拡大・縮小、右ドラッグで移動できます')};build()}
+function begin(){snd.wake();ev={};parts=[];shards=null;fly=null;o=null;for(const m of[-1,1]){Object.assign(eyes[m],{ls:[],as:[],fs:[],patch:false,tie:false});redraw(eyes[m])}resetDragon();ucam=null;set('draw');if(!hinted){hinted=true;say(matchMedia('(pointer:coarse)').matches?'2本の指で、拡大・縮小と移動ができます':'ホイールで拡大・縮小、右ドラッグで移動できます')};build()}
 let hinted=false;
 // ひもを描き忘れた眼帯には、ひもを足す
 function tie(g,m){g.lineCap='round';for(const[w,col]of[[22,PAPER],[13,INK]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(m*90,-60);g.quadraticCurveTo(-m*40,-190,-m*215,-262);g.moveTo(m*300,-60);g.quadraticCurveTo(m*370,-96,m*408,-150);g.stroke()}}
 // メガネ・サングラス・片メガネ。頭とは別に、ずれたり落ちたりする
-let linked=false,rims={};
+let linked=false,rims={},thick=8;
 function rim(e){let a=9e3,b=-9e3,y=-60,q=9e3;for(const j of e.as){const p=e.st[j].p;for(let i=0;i<p.length;i+=3)if(p[i]>10&&p[i]<990){a=Math.min(a,p[i]);b=Math.max(b,p[i]);q=Math.min(q,p[i+1])}}const f=v=>e.m*EYE.x+(v-500)*K;return b<a?null:e.m<0?{o:f(a),i:f(b),y}:{o:f(b),i:f(a),y}}
 function wear(g){const L=rims[-1],R=rims[1];if(!eyes[-1].as.length&&!eyes[1].as.length||dr.gone)return;g.save();g.translate(dr.gx,dr.gy);g.translate(0,-20);g.rotate(dr.ga);g.translate(0,20);
+  const off=Math.abs(dr.gx)+Math.abs(dr.gy)>3; // 顔から離れている間だけ、見えるように紙色のふちを付ける
   // つなぎ・つる・鎖を描き忘れていたら足す
-  const line=f=>{g.lineCap='round';for(const[w,col]of[[25,PAPER],[15,INK]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();f();g.stroke()}};
+  const line=f=>{g.lineCap='round';for(const[w,col]of[...(off?[[thick+8,PAPER]]:[]),[thick,INK]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();f();g.stroke()}};
   if(L&&R){if(!linked)line(()=>{g.moveTo(L.i-6,-34);g.quadraticCurveTo((L.i+R.i)/2,-72,R.i+6,-34);g.moveTo(L.o+6,-52);g.lineTo(L.o-64,-84);g.moveTo(R.o-6,-52);g.lineTo(R.o+64,-84)})}
   else{const q=L||R,m=L?-1:1;line(()=>{g.moveTo(q.o,20);g.bezierCurveTo(q.o+m*70,190,q.o+m*20,330,q.o+m*120+Math.sin(T*2)*18,430)})}
-  for(const m of[-1,1])if(eyes[m].as.length)g.drawImage(eyes[m].acc,m*EYE.x-EB/2,EYE.y-EB/2,EB,EB);g.restore()}
+  for(const m of[-1,1])if(eyes[m].as.length)for(const k of off?['accH','acc']:['acc'])g.drawImage(eyes[m][k],m*EYE.x-EB/2,EYE.y-EB/2,EB,EB);g.restore()}
 // 化粧が水で流れる
 function run(g,m){const r=rng(m+9);for(let i=0;i<7;i++){const x=m*(74+i*40)+(r()-.5)*16,y0=66+r()*26,l=(150+r()*250)*clamp(dr.run*1.3-r()*.3),w=5+r()*10;if(l<4)continue;g.fillStyle=o.beni&&i%2?RED:'#1b1b21';g.globalAlpha=.72;g.beginPath();g.moveTo(x-w,y0);g.quadraticCurveTo(x-w*.4+Math.sin(i)*14,y0+l*.6,x-w*.6,y0+l);g.arc(x,y0+l,w*.8,3.14,0,true);g.quadraticCurveTo(x+w*.6+Math.sin(i)*14,y0+l*.5,x+w,y0);g.fill()}g.globalAlpha=1}
 // 落款を押す
 function stamp(){snd.wake();if(mode!=='draw')return;if(!order.length)return say('まだ真っ白です。目を描いてください');
   const L=measure(eyes[-1].st,-1),R=measure(eyes[1].st,1);if(!L.any&&!R.any&&!L.patch&&!R.patch)return say('白目の中にも墨を入れてください');
-  for(const[e,q]of[[eyes[-1],L],[eyes[1],R]]){e.ls=q.lashSt;e.ss=q.still;e.as=q.acc;e.patch=q.patch;e.tie=q.patch&&!q.strap}o=dragonOf(L,R);if(o.made)for(const m of[-1,1]){const e=eyes[m],wide=j=>{const x=e.st[j].p.filter((_,i)=>i%3===0);return Math.max(...x)-Math.min(...x)>220};e.ls=e.ls.filter(j=>!wide(j));e.ss=e.ss.filter(j=>!wide(j))} // 塗った影や涙袋は、まつ毛と一緒に動かさない
-  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ss=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};redraw(eyes[-1],true);redraw(eyes[1],true);try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
+  for(const[e,q]of[[eyes[-1],L],[eyes[1],R]]){e.ls=q.lashSt;e.as=q.acc;e.patch=q.patch;e.tie=q.patch&&!q.strap}o=dragonOf(L,R);if(o.made)for(const m of[-1,1]){const e=eyes[m];e.ls=e.ls.filter(j=>{const x=e.st[j].p.filter((_,i)=>i%3===0);return e.st[j].t!==3&&Math.max(...x)-Math.min(...x)<200})} // 塗った影や涙袋は、まつ毛と一緒に動かさない
+  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ls=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};for(const m of[-1,1]){const e=eyes[m];if(!e.patch&&!o.shade)e.ls=e.st.map((_,j)=>j).filter(j=>e.ls.includes(j)||!e.as.includes(j)&&root(m,e.st[j]));e.fs=e.patch||o.shade?[]:e.st.map((q,j)=>[j,e.as.includes(j)||e.ls.includes(j)?false:along(m,q)]).filter(q=>q[1])}{let a=0,n=0;for(const m of[-1,1])for(const j of eyes[m].as){const p=eyes[m].st[j].p;for(let i=2;i<p.length;i+=3){a+=p[i];n++}}thick=n&&!o.shade?clamp(a/n*2*K,5,22):10}redraw(eyes[-1],true);redraw(eyes[1],true);try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
 const spark=(x,y,vx,vy,s,l,k='star')=>{if(parts.length<420)parts.push({x,y,vx,vy,s,l,L:l,k,r:Math.random()*6})};
 const once=(k,t,f)=>{if(T-t0>=t&&!(said&k)){said|=k;f()}};
 function burst(){fly={t:0,vx:0,vy:0,cx:0,cy:0,ang:-1.57,dir:Math.random()<.5?-1:1,end:0,sp:0};dr.flip=o.mode==='cross'?-fly.dir:o.dest!=='moon'&&o.gx<-.2?1:-1;shake=calm?0:1;snd.play('burst');snd.play('roar');
@@ -122,7 +156,7 @@ function flight(dt){const f=fly,S=SPOT[o.dest]||[0,-900],big=.62;f.t+=dt;const t
   const p0=poseAt(),pose=o.made&&!f.end&&o.mode!=='cross'&&t>p0&&t<p0+2.2?t<p0+1.1?1:-1:0;if(pose)f.sp=lerp(f.sp,.06,dt*9);
   if(o.made&&!f.end)for(const[k,a]of[[1,p0+.65],[2,p0+1.75]])if(t>a&&!(f.snap&k)){f.snap|=k;snap()}
   if(o.made&&f.end&&f.k==='moon'&&t-f.end>2.6&&!(f.snap&4)){f.snap|=4;snap()}
-  dr.wave=lerp(dr.wave,1,dt*2);dr.grow=lerp(dr.grow,o.made?1.18:o.flap?1.75:1.15,dt*2);let tx=dr.x,ty=dr.y,s=lerp(dr.s,big,dt*.8),rot=0;
+  dr.wave=lerp(dr.wave,1,dt*2);dr.beat=lerp(dr.beat,!o.flap?0:f.end?.35:1,dt*2);let tx=dr.x,ty=dr.y,s=lerp(dr.s,big,dt*.8),rot=0;
   dr.squint=o.dazzle?1:0;
   if(o.flap){dr.flap+=dt*(o.heavy?7:15);if(!f.end&&Math.sin(dr.flap)>.9&&!f.fl){snd.play('flap');f.fl=1}else if(Math.sin(dr.flap)<0)f.fl=0}
   if(!f.end){
@@ -148,10 +182,10 @@ function flight(dt){const f=fly,S=SPOT[o.dest]||[0,-900],big=.62;f.t+=dt;const t
     if(o.heavy)rot+=Math.sin(t*2.2)*.06;if(pose)rot=pose*.34;else if(o.glass===1||o.shade)rot=rot*.5+.15*(o.gside||1)}
   else if(f.still){const e=t-f.end,k=f.k;tap(e,k);tx=lerp(dr.x,f.px+(k==='bell'?70:k==='pine'?-70:0),dt*5);ty=lerp(dr.y,k==='pond'?WATER-560:k==='bell'?600:40,dt*2.4);rot=k==='pond'?Math.sin(e*1.3)*.05+(e>1?.16:0):Math.sin(e*2)*.04;dr.wave=lerp(dr.wave,.5,dt);if(e>4&&mode==='fly')result()}
   else{const e=t-f.end,k=f.k;
-    if(k==='bell'){tx=lerp(dr.x,S[0]-760,dt*3);ty=lerp(dr.y,560+Math.sin(e*1.3)*40,dt*2.6);rot=Math.sin(e*9)*.3*Math.exp(-e*.5)+Math.sin(e*2)*.05}
-    if(k==='pine'){tx=lerp(dr.x,S[0]+90,dt*4);ty=lerp(dr.y,40+Math.sin(e*1.2)*10,dt*3);rot=lerp(dr.rot,-.2,dt*4)+Math.sin(e*14)*.02*Math.exp(-e)}
-    if(k==='pond'){tx=lerp(dr.x,f.px,dt*2);const dive=e<1.3?WATER+900:WATER-(o.made?330:o.blind?96:104)+Math.sin(e*1.5)*22;ty=lerp(dr.y,dive,dt*(e<1.3?3.2:1.9));rot=lerp(dr.rot,0,dt*3)}
-    if(k==='moon'){const a=f.a0+e*.95,R=lerp(520,430,clamp(e/3));if(e<5.2){tx=lerp(dr.x,S[0]+Math.cos(a)*R*1.25,dt*3.4);ty=lerp(dr.y,S[1]+Math.sin(a)*R,dt*3.4)}else{tx=lerp(dr.x,S[0],dt*1.2);ty=lerp(dr.y,S[1]+60+Math.sin(e)*24,dt*1.2)}s=lerp(dr.s,.6,dt);rot=Math.sin(e*1.2)*.06}
+    if(k==='bell'){tx=lerp(dr.x,S[0]-760,dt*3);ty=lerp(dr.y,560,dt*2.6);dr.hy=Math.sin(e*1.3)*56*clamp(e-.6);rot=Math.sin(e*9)*.3*Math.exp(-e*.5)+Math.sin(e*2)*.05}
+    if(k==='pine'){tx=lerp(dr.x,S[0]+90,dt*4);ty=lerp(dr.y,40,dt*3);dr.hy=Math.sin(e*1.2)*14*clamp(e-.6);rot=lerp(dr.rot,-.2,dt*4)+Math.sin(e*14)*.02*Math.exp(-e)}
+    if(k==='pond'){tx=lerp(dr.x,f.px,dt*2);const dive=e<1.3?WATER+900:WATER-(o.made?330:o.blind?96:104);dr.hy=Math.sin(e*1.5)*30*clamp((e-2.4)*.6);ty=lerp(dr.y,dive,dt*(e<1.3?3.2:1.9));rot=lerp(dr.rot,0,dt*3)}
+    if(k==='moon'){const a=f.a0+e*.95,R=lerp(520,430,clamp(e/3));if(e<5.2){tx=lerp(dr.x,S[0]+Math.cos(a)*R*1.25,dt*3.4);ty=lerp(dr.y,S[1]+Math.sin(a)*R,dt*3.4)}else{tx=lerp(dr.x,S[0],dt*1.2);ty=lerp(dr.y,S[1]+60,dt*1.2)}dr.hy=Math.sin(e)*36*clamp((e-5.2)*.5);s=lerp(dr.s,.6,dt);rot=Math.sin(e*1.2)*.06}
     if(k==='none'){dr.hx=Math.sin(e*2.1)*120*clamp(e);dr.sx=1.12+Math.abs(Math.sin(e*2.1))*.24;rot=Math.sin(e*2.1)*.12}
     if(o.made&&k==='pond'&&e>1.5)dr.run=Math.min(1,dr.run+dt*.45);
     // ぶつかった拍子に、サングラスはずれて直り、片メガネは外れて鎖でぶら下がる

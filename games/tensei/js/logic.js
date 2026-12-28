@@ -36,8 +36,10 @@ function eyeOf(st,m){const S=sock(m),k=N/1000,g=raster(st),ink=i=>g[i]===1,cx=S.
     o.ring=ring;o.wide=e/c;o.bag=bag;o.make=Math.max(0,ring+rr-.12)*1.7+rr*.9+o.wide*1.5+(bag?.3:0)}
   const lim0=ring>.33?.93:9; // 化粧が濃いときは、目の中だけで黒目をさがす
   // 縁からの深さ。いちばん深い所のまわりが黒目
+  // 黒目に入れた白い光は、黒目の一部として読む（光の反対側へ視線がずれない）
+  const shine=new Uint8Array(N*N);for(const p of parts(i=>g[i]===2)){let a=0,b=0;const own=new Set(p.cells);for(const i of p.cells)for(const e of[1,-1,N,-N])if(!own.has(i+e)){b++;if(ink(i+e))a++}if(p.n<420&&a>b*.4)for(const i of p.cells)shine[i]=1}
   const d=new Int16Array(N*N);let deep=0,tot=0;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;d[i]=ink(i)&&(lim0>2||el(x+.5,y+.5)<lim0)?Math.min(y?d[i-N]:0,x?d[i-1]:0,y&&x?d[i-N-1]:0,y&&x<N-1?d[i-N+1]:0)+1:0}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;d[i]=(ink(i)||shine[i])&&(lim0>2||el(x+.5,y+.5)<lim0)?Math.min(y?d[i-N]:0,x?d[i-1]:0,y&&x?d[i-N-1]:0,y&&x<N-1?d[i-N+1]:0)+1:0}
   for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;if(d[i])d[i]=Math.min(d[i],(y<N-1?d[i+N]:0)+1,(x<N-1?d[i+1]:0)+1,(y<N-1&&x<N-1?d[i+N+1]:0)+1,(y<N-1&&x?d[i+N-1]:0)+1);if(d[i]&&el(x+.5,y+.5)<1.12){tot++;if(d[i]>deep)deep=d[i]}}
   o.any=tot>0;if(o.any){let n=0,x0=0,y0=0;const lim=deep>=3?Math.max(2,Math.ceil(deep*.5)):1;
     for(let i=0;i<N*N;i++)if(d[i]>=lim){const x=i%N+.5,y=(i-i%N)/N+.5;if(el(x,y)<1.12){n++;x0+=x;y0+=y}}
@@ -52,8 +54,15 @@ function eyeOf(st,m){const S=sock(m),k=N/1000,g=raster(st),ink=i=>g[i]===1,cx=S.
     for(const p of holes)if(!p.edge&&near(p)&&small(p)&&!p.cells.some(i=>used.has(i)))o.light++}
   // まつ毛：目の縁から外へ飛び出す線の先を数える。ぎざぎざに続けて描いても1本ずつ数える
   st.forEach((s,j)=>{if(s.t>1)return;const e=[];for(let i=0;i<s.p.length;i+=3)e.push(el(s.p[i]*k,s.p[i+1]*k));let lo=e[0],hi=e[0],at=0,up=true,n=0,lo0=9;
+    const P=i=>[s.p[i*3],s.p[i*3+1]],last=e.length-1;
+    // 線の先か、するどい折り返しだけを先とみなす。目に沿って引いた線（二重・涙袋）の山は数えない
+    const spike=(i,l)=>{const[x,y]=P(i);let b=i;for(let j=i;j>=0&&e[j]>Math.max(l,.95)+.03;j--)b=j;if(b>0&&b<i||i&&b===0)b=Math.max(0,b-1);if(i===0){b=0;while(b<last&&e[b]>Math.max(l,.95)+.03)b++}
+      const[u,v]=P(b),nx=(x-S.x)/(S.rx*S.rx),ny=(y-S.y)/(S.ry*S.ry),q=Math.sqrt(nx*nx+ny*ny)*Math.sqrt((x-u)*(x-u)+(y-v)*(y-v));if(!q||((x-u)*nx+(y-v)*ny)/q<.42)return false;
+      if(i===0||i>=last-1)return true;let a=i,c=i;while(a>0&&(P(a)[0]-x)**2+(P(a)[1]-y)**2<900)a--;while(c<last&&(P(c)[0]-x)**2+(P(c)[1]-y)**2<900)c++;
+      const[ax,ay]=P(a),[cx2,cy2]=P(c),d1=Math.sqrt((x-ax)**2+(y-ay)**2),d2=Math.sqrt((cx2-x)**2+(cy2-y)**2);return !d1||!d2||((x-ax)*(cx2-x)+(y-ay)*(cy2-y))/(d1*d2)<.35};
     const add=(h,l,i)=>{const len=h-Math.max(l,.92);
-      if(h>1.17&&len>.14&&l<1.35&&!solid(s.p[i*3],s.p[i*3+1])){n++;o.lash+=len;o.tips.push([s.p[i*3],s.p[i*3+1]])}};
+      if(h>1.17&&len>.14&&l<1.35&&!solid(s.p[i*3],s.p[i*3+1])&&spike(i,l)){n++;const x=s.p[i*3],y=s.p[i*3+1];
+        if(o.tips.some(t=>(t[0]-x)*(t[0]-x)+(t[1]-y)*(t[1]-y)<500))return;o.lash+=len;o.tips.push([x,y])}}; // 往復して塗った1本は1本と数える
     // 外から内へ描き始めた線も数えるため、最初の点も山として扱う
     for(let i=1;i<e.length;i++){if(up){if(e[i]>hi){hi=e[i];at=i}else if(hi-e[i]>.13){add(hi,at===0?Math.min(...e.slice(0,i+40)):lo,at);up=false;lo=e[i]}}else{if(e[i]<lo)lo=e[i];else if(e[i]-lo>.13){up=true;hi=e[i];at=i}}}
     if(up&&e.length>1)add(hi,at===0?Math.min(...e):lo,at);
@@ -110,7 +119,7 @@ export function tell(o){const a=[];if(o.shade)return{name:'サングラスをか
   if(o.glass===1)t.push('片目だけよく見えるので、気取って飛ぶ。');
   if(o.redeye)t.push('通った跡に、赤い光が残る。');
   if(o.made)t.push('盛れる角度で、2回きめた。');
-  if(o.heavy)t.push(`${o.n}本のまつ毛が重くて、頭が上がらない。`);else if(o.flap&&!o.made)t.push(`${o.n}本のまつ毛をぱたぱたさせる。`);
+  if(o.heavy)t.push('まつ毛が重くて、頭が上がらない。');else if(o.flap&&!o.made)t.push('まつ毛をぱたぱたさせる。');
   const pond=o.made?'池に落ちて、化粧が流れた。':'';
   if(o.stop)t.push({bell:'鐘',pine:'松',pond:'池'}[o.dest]+'の手前で、ぴたっと止まった。');
   t.push(o.stop?{bell:'メガネだけ、鐘にぶつかった。',pine:'メガネだけ、松に刺さった。',pond:'のぞきこんで、メガネを落とした。'}[o.dest]:o.mode==='cross'?'目を回して、'+(pond||'池に落ちた。目だけ出している。'):o.dest==='none'?'どちらにも行けず、その場に残った。':o.dest==='moon'&&o.made?'月をうしろに、もう1枚きめた。':o.dest==='moon'&&o.glass===2?'月まで行って、すみずみまで見ている。':o.mode==='front'&&!o.heavy?'雲を抜け、まっすぐ月まで昇った。':{bell:o.made&&!o.dazzle?'鐘に頭からぶつかった。化粧はくずれていない。':o.dazzle?'何も見えないまま、鐘に頭からぶつかった。':'よく見ていたはずの鐘に、頭からぶつかった。',pine:'松に突っこんで、出られなくなった。',moon:'月まで行って、そのまま離れない。',pond:pond||'池に落ちた。目だけ出している。'}[o.dest]);

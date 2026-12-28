@@ -4,6 +4,9 @@ export const EYE={x:196,y:-6,s:380}; // 目の描ける範囲：中心と一辺
 export const HEAD={x0:-900,y0:-960,w:1800,h:1960};
 // 白目の形（右向きを正にした片方。もう片方は左右を返す）
 const SOCK=[[62,44],[108,-34],[186,-92],[276,-92],[344,-44],[306,40],[226,88],[132,84]];
+// 白目の上のふちと下のふち（右向きの x ごとの y）。まぶたは、上のふちが下のふちまで降りて閉じる
+export const X0=62,X1=344,LID=(()=>{const q=curve(SOCK,3,true),U=[],L=[];for(let x=X0;x<=X1;x++){let a=99,b=-999;for(const[u,v]of q)if(Math.abs(u-x)<4){a=Math.min(a,v);b=Math.max(b,v)}U.push(a);L.push(b)}
+  const sm=a=>a.map((_,i)=>{let t=0,n=0;for(let j=Math.max(0,i-5);j<=Math.min(a.length-1,i+5);j++){t+=a[j];n++}return t/n});const u=sm(U),l=sm(L);u[0]=l[0]=44;u[X1-X0]=l[X1-X0]=-44;return[u,l]})();
 export const socket=(c,m)=>path(c,SOCK.map(([x,y])=>[x*m,y]),5);
 export function drawHead(scale){
   const k=canvas(HEAD.w*scale,HEAD.h*scale),c=k.getContext('2d'),r=rng(20);c.scale(scale,scale);c.translate(-HEAD.x0,-HEAD.y0);
