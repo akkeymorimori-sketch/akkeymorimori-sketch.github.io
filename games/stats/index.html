@@ -34,7 +34,8 @@ dt{font-size:13px;line-height:1.4}dd{font-weight:900;line-height:1.2;font-varian
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:8px}
 .g{display:grid;grid-template-columns:112px 1fr;gap:4px 14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
 .g img{width:112px;aspect-ratio:1200/630;object-fit:cover;display:block}
-.g dl{margin-top:6px}.g dd{font-size:20px}
+.g dl{margin-top:6px}.g dd{font-size:20px}.g .sr{word-break:keep-all;font-size:14px;margin-top:8px;color:var(--ink)}
+#src h3{font-size:15px;margin:18px 0 4px}.sl{display:grid;grid-template-columns:8.5em 1fr 4em;gap:10px;align-items:center;min-height:32px;font-size:15px}.sl i{display:block;height:14px;background:var(--sub);border-radius:0 4px 4px 0}.sl b{text-align:right;font-variant-numeric:tabular-nums}
 @media(min-width:620px){#sum,.g dl{grid-template-columns:repeat(4,1fr)}.g,.g img{width:auto}.g{grid-template-columns:150px 1fr}.g img{width:150px}}
 details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--sub);font-weight:500}
@@ -57,10 +58,12 @@ form{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}form input{flex:1 1 20
 <h2>この2週間に遊ばれた回数</h2><p id="pick" role="status"></p>
 <div id="chart" role="group" aria-label="日ごとの遊ばれた回数"></div><div class="ax"><span id="a0"></span><span>今日</span></div>
 <details><summary>日ごとの数を表で見る</summary><table><thead><tr><th>日付</th><th>遊んだ回数</th><th>開いた回数</th></tr></thead><tbody id="tb"></tbody></table></details>
+<h2>どこから来たか</h2><div id="src"></div>
 <h2>ゲームごと</h2><div id="games"></div>
 <label class="me"><input type="checkbox" id="me">この端末で自分が遊んだ分は数えない</label>
 <div class="note"><p id="since"></p>
 <p>来た人は、同じ端末の同じブラウザを1人と数えたおおよその数です。</p>
+<p id="sn">どこから来たかは、同じ人が同じゲームを同じ日に何度開いても1回と数えます。「わからない」は、アドレスを直接開いた人や、来た場所を伝えないアプリから来た人です。</p>
 <p>登録した人は、ランキングに名前を載せた人です。数え始める前の分は、順位表に残っていた人だけ入っています。</p>
 <p>サンダル飛ばしは別のサイトにあるので、紹介ページを開いた回数と「遊ぶ」を押した回数だけを数えています。</p></div>
 </div>
@@ -71,6 +74,7 @@ const $=i=>document.getElementById(i),U=location.hostname==='akkeymorimori-sketc
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const el=(t,s,...c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;e.append(...c);return e},num=n=>n.toLocaleString('ja-JP');
 const md=d=>`${+d.slice(5,7)}月${+d.slice(8)}日`,NAMES=[['p','遊んだ回数'],['v','来た人'],['o','開いた回数'],['r','登録した人']];
+const OUT=[['x','X'],['ig','インスタ'],['yt','YouTube'],['ln','LINE'],['gg','検索'],['etc','ほかのサイト'],['no','わからない']],IN=[['next','別のゲーム'],['top','置き場の一覧']];
 const Z={o:0,p:0,v:0,r:0};let key=get('bk-key'),data=null,per='week',at=13;
 // #k=合言葉 のリンクで開いたら覚えて、アドレスからは消す
 {const h=location.hash.match(/^#k=([a-z0-9]+)$/);if(h){key=h[1];history.replaceState(null,'',location.pathname)}}
@@ -83,8 +87,13 @@ function draw(){
   $('chart').replaceChildren(...ds.map((d,i)=>{const b=el('button',null,el('i'));b.firstChild.style.height=d.p?Math.max(3,d.p/max*100)+'%':'0';b.setAttribute('aria-label',`${md(d.d)} ${d.p}回`);b.setAttribute('aria-pressed',i===at);const s=()=>{if(at!==i){at=i;[...$('chart').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));pick()}};b.onclick=b.onpointerenter=b.onfocus=s;return b}));
   const pick=()=>{const d=ds[at];$('pick').textContent=`${md(d.d)}は${num(d.p)}回`};pick();$('a0').textContent=md(ds[0].d);
   $('tb').replaceChildren(...[...ds].reverse().map(d=>el('tr',null,el('td',md(d.d)),el('td',num(d.p)),el('td',num(d.o)))));
+  // どこから来たか。外から来た分は置き場の一覧も足し、中の移動はゲームに来た分だけを出す
+  const sv=(g,k)=>data.games[g]?.src?.[per]?.[k]||0,ids=G.map(g=>g.id),out=OUT.map(([k,n])=>[n,[...ids,'top'].reduce((a,g)=>a+sv(g,k),0)]).filter(a=>a[1]).sort((a,b)=>(a[0]==='わからない')-(b[0]==='わからない')||b[1]-a[1]),inn=IN.map(([k,n])=>[n,ids.reduce((a,g)=>a+sv(g,k),0)]).filter(a=>a[1]),mx=Math.max(1,...out.map(a=>a[1]),...inn.map(a=>a[1]));
+  const rows=a=>a.map(([n,c])=>{const r=el('div',null,el('span',n),el('span',null,el('i')),el('b',num(c)));r.className='sl';r.children[1].firstChild.style.width=Math.max(1,c/mx*100)+'%';return r});
+  $('src').replaceChildren(...(out.length||inn.length?[el('p',data.srcSince>data.since?`${md(data.srcSince)}から数えています。`:''),...(out.length?[el('h3','外から'),...rows(out)]:[]),...(inn.length?[el('h3','置き場の中の移動'),...rows(inn)]:[])]:[el('p','まだありません。')]));
+  const line=g=>[...OUT,...IN].map(([k,n])=>[n,sv(g,k)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(a=>`${a[0]}\u00a0${num(a[1])}`).join('、');
   G.sort((a,b)=>v(b).p-v(a).p||v(b).o-v(a).o);
-  $('games').replaceChildren(...G.map(g=>{const i=el('img');i.src='../'+g.img;i.alt='';i.width=1200;i.height=630;i.style.height='auto';const r=el('div',null,i,el('div',null,el('h3',g.title),el('dl',null,...dl(v(g),g.id==='sandal'?['r']:[]))));r.className='g';return r}));
+  $('games').replaceChildren(...G.map(g=>{const i=el('img');i.src='../'+g.img;i.alt='';i.width=1200;i.height=630;i.style.height='auto';const r=el('div',null,i,el('div',null,el('h3',g.title),el('dl',null,...dl(v(g),g.id==='sandal'?['r']:[])),...(line(g.id)?[Object.assign(el('p',line(g.id)),{className:'sr'})]:[])));r.className='g';return r}));
   $('since').textContent=data.since?`${md(data.since)}から数えています。`:'まだ1回も数えていません。誰かが開くと、ここに出ます。';
 }
 // 意見箱。前に開いたときより後に届いたものに「新着」を付ける
