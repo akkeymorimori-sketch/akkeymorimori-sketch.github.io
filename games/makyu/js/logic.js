@@ -44,6 +44,17 @@ export const ACTS=[
  {at:67,name:'雪',lamp:.6,key:2,rim:3,rc:0xc4d6ff,hemi:.7,env:.65,sho:.7,open:1,moon:.8,dawn:.12,snow:1,two:0,P:[.68,.56],G:[.22,.13],mu:[.28,.4],L:['mu','renV','hover','renH','rowH+one','hover','gap','hover+rowV','sweep','hover','moon','ring','hover+rowH']},
  {at:87,name:'夜明け前',lamp:.3,key:2,rim:3,rc:0xe8a7a0,hemi:.75,env:.6,sho:.7,open:1,moon:.35,dawn:.5,snow:.25,two:1,P:[.61,.50],G:[.17,.10],mu:[.45,.65],L:['mu','renX','renH','renV','renX','trio','hover+rowH','fan+one','gap','curve+rowV','ring','trio+rowH','moon','sweep','cross+one','gun','hover']},
  {at:108,name:'百八',lamp:0,key:2.6,rim:4,rc:0xff8a4a,hemi:1.1,env:.9,sho:1.1,open:1,moon:0,dawn:1,snow:0,two:1,P:[.72,.72],G:[1,1],mu:[1,1],L:['trio+sun']}];
+// ───── 短夜：四半分の二十七投、約四十秒。同じ技は続けず、見せ場だけを急ぎ足で。後半は G が負で、前の球が着く前に次が来る。L は場面ごとに切り混ぜて順に使う
+const act=(i,o)=>({...ACTS[i],mu:0,...o});
+export const MINI=[
+ act(0,{at:1,P:[.92,.76],G:[.2,.1],fix:1,L:['one','rowH','three','curve','huge']}),
+ act(1,{at:6,mu:[.3,.3],P:[.64,.55],G:[.05,-.05],fix:1,L:['moon','ring','gun','cross','sweep']}),
+ act(2,{at:11,mu:[.6,.6],P:[.58,.52],G:[0,-.1],L:['ten','rowV','lanes','three']}),
+ act(3,{at:15,mu:[.8,.8],P:[.48,.44],G:[-.12,-.2],L:['trio','fan','mu','hover','gap']}),
+ act(5,{at:20,mu:[.9,.9],P:[.45,.41],G:[-.18,-.28],L:['renX','trio+rowH','moon','fan+one','hover+rowH','renV']}),
+ act(6,{at:27,name:'夜明け',mu:[1,1],P:[.55,.55]})];
+// 二つの長さ。goal：何投か、wait・last：場面の変わり目と最後の一投の前の間、f：球の飛ぶ時間（最初・最後・何投で最後になるか）、mu：この投数から無音の一投が紛れる、dead：残りがこれを切ると倒れる
+export const COURSE=[{acts:ACTS,goal:GOAL,wait:2.7,last:4.6,f:[.4,.24,24],mu:50,dead:DEAD},{acts:MINI,goal:27,wait:1.05,last:2.2,f:[.33,.24,12],mu:5,dead:.5}];
 // ───── 投げ方（g は勝負そのもの、P は光ってから着くまで、F は飛んでいる秒数）
 const HAND=v3(-.42,2.5,FZ+1.1);
 const ACT={
@@ -81,7 +92,7 @@ const ACT={
   // 三人が同時に、扇のように
   fan(g,P,F){const[x,y]=g.aim();for(const q of[-1,0,1])for(let i=0;i<3;i++)g.fire({r:.2,src:q,x:cl(x+q*.72+(i-1)*.12,-g.HX-.1,g.HX+.1),y:cl(y+(i-1)*.62*(q?1:.9)+q*.1,.2,g.HY),at:P*1.05,fl:F});},
   // 止まる魔球：空中で止まり、一つずつ不意に動き出す
-  hover(g,P,F){const k=5,ord=g.mix([0,1,2,3,4]);for(let i=0;i<k;i++){const h=.75+ord[i]*.36,go=P*.72;g.fire({r:.27,x:0,y:9,hv:v3((i-2)*.78,1.5+(i%2?.75:0)+g.rnd(-.1,.1),-5.2),go,at:h+go,fl:F*.9,see:go,ch:.05});}return .75+4*.36;},
+  hover(g,P,F){const k=5,ord=g.mix([0,1,2,3,4]);for(let i=0;i<k;i++){const h=.75+ord[i]*.36,go=g.mini?Math.max(.42,P*.72):P*.72;g.fire({r:.27,x:0,y:9,hv:v3((i-2)*.78,1.5+(i%2?.75:0)+g.rnd(-.1,.1),-5.2),go,at:h+go,fl:F*.9,see:go,ch:.05});}return .75+4*.36;},
 };
 // 向き d：0＝横、1＝縦、2と3＝斜め。先に来る列ほど濃く光る
 function chain(g,P,F,k,gap,dir){
@@ -90,12 +101,13 @@ function chain(g,P,F,k,gap,dir){
   g.later((k-1)*gap+w-F,()=>{g.on.boss?.({mode:'',k:1.2});});return(k-1)*gap+w-P;
 }
 // 光ってから着くまでの時間だけは、ほかの球と変わらないようにする
-const silent=(g,P)=>{const[x,y]=g.aim(),w=Math.max(.52,P);g.fire({r:.27,mat:'dark',src:ACTS[g.stage].two?g.pick([-1,0,1]):0,x,y,at:w,fl:.26,ch:.05});};
+const silent=(g,P)=>{const[x,y]=g.aim(),w=Math.max(.52,P);g.fire({r:.27,mat:'dark',src:g.acts[g.stage].two?g.pick([-1,0,1]):0,x,y,at:w,fl:.26,ch:.05});};
 // ───── 勝負。画面や音のことは on に渡された関数を呼ぶだけ
 const KX=1-0.8051983240180706,KV=1-0.8898817709880238,KT=1-0.8751733190429475;    // 1コマ分の追いつき方（exp(-26/120)、exp(-14/120)、exp(-16/120)）
 export const size=wide=>wide?[1.9,2.35]:[1.12,2.75];
 export class Sim{
-  constructor(seed,{w=0,x=0,y=57}={},on={}){
+  constructor(seed,{w=0,x=0,y=57,s=0}={},on={}){
+    this.mini=s?1:0;this.c=COURSE[this.mini];this.acts=this.c.acts;this.goal=this.c.goal;this.deck=[];
     this.R=dice(seed);this.on=on;this.w=w;[this.HX,this.HY]=size(w);this.body=new Body();
     this.x0=this.ix=x;this.y0=this.iy=y;this.m='';this.k=0;this.aimTo();this.px=this.tx;this.py=this.ty;this.vx=this.tilt=this.dx=this.dy=0;
     this.n=0;this.stage=0;this.next=.35;this.shots=[];this.q=[];this.land=[];this.hurt=new Set();this.over=0;this.by='';this.act='';this.src=0;this.last='';
@@ -109,25 +121,26 @@ export class Sim{
   // at：着弾までの秒数、fl：飛んでいる秒数
   fire(o){
     const q={x:o.x,y:Math.max(o.y,o.r+.01)};   // 球は床より下に沈まない
-    Object.assign(q,{from:o.from||v3(HAND.x+(o.src??this.src)*2.15,HAND.y,HAND.z),mat:o.mat,hv:o.hv,go:o.go||0,age:0,flash:!!ACTS[this.stage].flash,no:this.n,act:this.act,sd:(a,b)=>len(a-q.x,b-q.y)-o.r,t:-o.at,fl:o.fl,see:o.see||o.at,big:o.r,ghost:o.ghost,dim:o.dim,cv:o.cv||0,ch:o.ch??.25,small:o.r<.1});
+    Object.assign(q,{from:o.from||v3(HAND.x+(o.src??this.src)*2.15,HAND.y,HAND.z),mat:o.mat,hv:o.hv,go:o.go||0,age:0,flash:!!this.acts[this.stage].flash,no:this.n,act:this.act,sd:(a,b)=>len(a-q.x,b-q.y)-o.r,t:-o.at,fl:o.fl,see:o.see||o.at,big:o.r,ghost:o.ghost,dim:o.dim,cv:o.cv||0,ch:o.ch??.25,small:o.r<.1});
     this.shots.push(q);this.on.fire?.(q);
   }
   throwOne(){
-    if(this.n>=GOAL){this.next=9;return;}
-    const nx=ACTS[this.stage+1];if(nx&&this.n+1>=nx.at){this.stage++;this.src=0;this.on.act?.(this.stage);this.next=nx.at==108?4.6:2.7;return;}
-    const n=++this.n,A=ACTS[this.stage],i=n-A.at,all=(ACTS[this.stage+1]?.at||GOAL+1)-A.at,q=cl(i/Math.max(1,all-1)),P=mix(...A.P,q),F=mix(.4,.24,cl(n/24));
-    let k=this.stage<2&&i<A.L.length?A.L[i]:this.pick(A.L.length>1?A.L.filter(x=>x!=this.last):A.L);if(n==50)k='mu';if(n==90)k='renX';if(n==GOAL-1)k='renZ';this.last=k;
+    if(this.n>=this.goal){this.next=9;return;}
+    const nx=this.acts[this.stage+1];if(nx&&this.n+1>=nx.at){this.stage++;this.src=0;this.on.act?.(this.stage);this.next=nx.at==this.goal?this.c.last:this.c.wait;return;}
+    const n=++this.n,A=this.acts[this.stage],i=n-A.at,all=(this.acts[this.stage+1]?.at||this.goal+1)-A.at,q=cl(i/Math.max(1,all-1)),P=mix(...A.P,q),F=mix(this.c.f[0],this.c.f[1],cl(n/this.c.f[2]));
+    let k;if(this.mini){if(!i)this.deck=A.fix?A.L.slice():this.mix(A.L.slice());k=n==this.goal-1?'renZ':this.deck[i%this.deck.length];}
+    else{k=this.stage<2&&i<A.L.length?A.L[i]:this.pick(A.L.length>1?A.L.filter(x=>x!=this.last):A.L);if(n==50)k='mu';if(n==90)k='renX';if(n==GOAL-1)k='renZ';}this.last=k;
     this.src=A.two?this.pick([-1,0,1]):0;const[a,b]=k.split('+');this.act=a;if(a!='mu')this.on.boss?.({k:0,sp:.75/Math.max(.2,P-F)});
     let ex=ACT[a](this,P,F)||0;if(b){const d=ex+P*.5;this.later(d,()=>{this.act=b;ACT[b](this,P,F);});ex=d;}
     if(a!='moon'&&a!='hover'&&a!='mu'&&!a.startsWith('ren'))this.later(Math.max(0,P-F),()=>this.on.shot?.(a=='huge'?1:.4));
     if(a!='mu')this.on.aim?.();const L=P*(a=='moon'?1.75:1)+ex;this.next=L+mix(...A.G,q);
     // 普通の球に紛れて、着いた直後のほっとした所へ来る
-    if(a!='mu'&&A.mu&&(k.includes('sun')||n>50&&this.R()<mix(...A.mu,q))){this.act='mu';this.later(k.includes('sun')?ex+P*1.8+.3:Math.max(.1,L+(k.includes('gap')?P*.3:0)-this.rnd(.06,.28)),()=>silent(this,P));this.act=a;}
+    if(a!='mu'&&A.mu&&(k.includes('sun')||n>this.c.mu&&this.R()<mix(...A.mu,q))){this.act='mu';this.later(k.includes('sun')?ex+P*1.8+.3:Math.max(.1,L+(k.includes('gap')?P*.3:0)-this.rnd(.06,.28)),()=>silent(this,P));this.act=a;}
   }
   hit(o){
     const c=cos(-this.tilt),q=sin(-this.tilt),res=this.body.cut((a,b)=>o.sd(this.px+a*c+b*q,this.py-a*q+b*c),!!this.on.hit);
     if(!res){this.on.miss?.(o);return;}
-    this.hurt.add(o.no);if(this.body.left<DEAD&&!this.over){this.over=1;this.by=o.act;}
+    this.hurt.add(o.no);if(this.body.left<this.c.dead&&!this.over){this.over=1;this.by=o.act;}
     this.on.hit?.(o,res);
   }
   // 1コマ（1/120秒）。X・Y は指がねらっている場所。2コマに1回だけ読んで、そのまま記録になる
@@ -141,7 +154,7 @@ export class Sim{
     this.px+=cl((this.tx-this.px)*KX,-v,v);this.py+=cl((this.ty-this.py)*KX,-v,v);this.dx=this.px-ox;this.dy=this.py-oy;
     this.vx+=(this.dx/DT-this.vx)*KV;this.tilt+=(cl(-this.vx*.09,-.5,.5)-this.tilt)*KT;
     this.next-=DT;if(this.next<=0)this.throwOne();
-    if(this.n>=GOAL&&!this.shots.length&&!this.q.length){this.over=2;return;}
+    if(this.n>=this.goal&&!this.shots.length&&!this.q.length){this.over=2;return;}
     for(let i=this.q.length;i--;){this.q[i][0]-=DT;if(this.q[i][0]<=0){const f=this.q[i][1];this.q.splice(i,1);f();}}
     for(const o of this.shots){o.t+=DT;o.age+=DT;if(o.hv&&!o.rel&&o.t>=-o.go){o.rel=1;[o.x,o.y]=this.aim();o.y=Math.max(o.y,o.big+.01);this.on.aim?.();}
       if(o.t>=0&&!o.did){o.did=1;if(this.over)continue;if(!o.small)this.hit(o);else if(Math.abs(o.x-this.px)<.9&&Math.abs(o.y-this.py)<.9)this.land.push(o);}}
@@ -152,7 +165,7 @@ export class Sim{
   sweep(){if(this.shots.some(o=>o.t>.6))this.shots=this.shots.filter(o=>{if(o.t<=.6)return true;this.on.drop?.(o);return false;});}
   // 終わったあと、飛んでいた球だけを通り過ぎさせる
   drift(dt){for(const o of this.shots){o.t+=dt;o.age+=dt;}this.sweep();}
-  log(){return{w:this.w,x:this.x0,y:this.y0,m:this.m};}
+  log(){return{w:this.w,x:this.x0,y:this.y0,m:this.m,...(this.mini?{s:1}:{})};}
   score(){return this.over==2?1000+tenth(this.body.left):this.n;}
 }
 // クリアした人は 1000＋残り（0.1％きざみ）、まだの人は何投目まで行ったか。だから、クリアした人が必ず上に来る
@@ -160,8 +173,8 @@ export const tenth=v=>Math.min(1000,Math.floor(v*1000+1e-6)),start=(px,py)=>({x:
 export const label=s=>s>1000?`残り${((s-1000)/10).toFixed(1)}％`:`${s}投`;
 const BASE=80,code=v=>{const c=BASE+v;return String.fromCharCode(c>=92?c+1:c);},read=c=>(c>92?c-1:c)-BASE;  // 1目盛り＝1文字。送るときにふくらむ文字（円記号の仲間）は飛ばす
 /* 順位表用：指の動きの記録から、最初から遊び直す */
-export function replay(seed,log){
-  if(!log||typeof log!='object'||(log.w!==0&&log.w!==1)||![log.x,log.y].every(Number.isInteger)||typeof log.m!='string'||log.m.length%2||log.m.length>2*60*600)return{bad:'log'};
+export function replay(seed,log,mini=0){   // mini：短夜の表なら1。記録の長さの種類と合わなければ断る
+  if(!log||typeof log!='object'||(log.w!==0&&log.w!==1)||(log.s===1?1:0)!==mini||(log.s!==undefined&&log.s!==1)||![log.x,log.y].every(Number.isInteger)||typeof log.m!='string'||log.m.length%2||log.m.length>2*60*600)return{bad:'log'};
   const[X,Y]=size(log.w);if(Math.abs(log.x*STEP)>X+.01||log.y*STEP<PH/2-.03||log.y*STEP>Y+.01)return{bad:'start'};
   const g=new Sim(seed,log),m=log.m;
   for(let i=0;i<m.length;i+=2){const a=read(m.charCodeAt(i)),b=read(m.charCodeAt(i+1));if(!(Math.abs(a)<=LIM&&Math.abs(b)<=LIM))return{bad:'move'};

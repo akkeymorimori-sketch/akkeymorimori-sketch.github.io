@@ -1,6 +1,6 @@
 // ピンの見た目。体の持ち方と削れ方は logic.js
 import * as T from '../lib/three.module.min.js';
-import{Body,D0,TOT,PH,NX,NY,NZ,U,OX,OY,OZ}from'./logic.js?v=1';
+import{Body,D0,TOT,PH,NX,NY,NZ,U,OX,OY,OZ}from'./logic.js?v=2';
 const id=(i,j,k)=>i+NX*(j+NY*k);const CO=[0,1,NX,NX+1,NX*NY,NX*NY+1,NX*NY+NX,NX*NY+NX+1];
 // 面を張る（surface nets）
 export function skin(f){

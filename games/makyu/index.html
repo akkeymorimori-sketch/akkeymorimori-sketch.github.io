@@ -5,7 +5,7 @@
 <title>魔球ピン｜ボウリングのピンになって魔球をよける無料ブラウザゲーム</title>
 <link rel="canonical" href="https://akkeymorimori-sketch.github.io/games/makyu/">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="description" content="ボウリングのピンになって、達人の魔球をよける3Dバカゲー。当たった所だけ欠けていきます。百八投をよけきれば夜が明ける。ログイン不要、スマホとPCですぐ遊べます。">
+<meta name="description" content="ボウリングのピンになって、達人の魔球をよける3Dバカゲー。当たった所だけ欠けていきます。40秒の短夜と、3分の百八投。よけきれば夜が明ける。ログイン不要、スマホとPCですぐ遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="魔球ピン">
 <meta property="og:description" content="ボウリングのピンになって、達人の魔球をよけろ。百八投で夜が明ける。">
@@ -31,7 +31,7 @@ body{margin:0;background:var(--ink);color:#fff;font:500 16px/1.6 var(--min);over
 #msg{position:fixed;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(23,16,13,.88),rgba(23,16,13,.6) 24%,transparent 44%)}
 #msg h1{position:absolute;z-index:1;right:max(5vw,calc(50vw - 560px));top:7vh;margin:0;writing-mode:vertical-rl;font:400 min(21vw,17vh,150px)/1 var(--min);letter-spacing:.04em}
 #foot{position:absolute;left:0;right:0;bottom:0;padding:60px 16px calc(3vh + var(--b));text-align:center;background:linear-gradient(transparent,rgba(23,16,13,.88) 50%)}#msg p{margin:0;white-space:pre-line;line-height:1.75;font-size:17px}
-#nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;margin-top:12px}#nav>*{pointer-events:auto}#nav .go{width:280px;margin:0 calc(50% - 140px) 8px}#nav .plain{min-height:44px;padding:8px 20px;font-size:16px}.bk{color:var(--gold);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+#nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;margin-top:12px}#nav>*{pointer-events:auto}#st,#st0{width:280px;margin:0 calc(50% - 140px) 6px}#st b,#st0 b{display:block;font-weight:500;font-size:20px;letter-spacing:.06em}#st i{font-style:normal;font-size:14px;margin-left:8px;letter-spacing:0}#st small,#st0 small{display:block;font-size:14px;margin-top:3px}#st{padding:9px 12px}#st0{padding:6px 12px}#st0 b{font-size:18px}#nav .plain{min-height:44px;padding:8px 20px;font-size:16px}.bk{color:var(--gold);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 #act{position:fixed;left:max(6vw,calc(50vw - 560px));top:20vh;writing-mode:vertical-rl;font:400 min(17vw,13vh,110px)/1 var(--min);letter-spacing:.06em;pointer-events:none;opacity:0;text-shadow:0 0 18px rgba(14,11,10,.95),0 0 5px rgba(14,11,10,.8)}#act.on{animation:act 2.8s ease both}@keyframes act{0%,100%{opacity:0}22%,72%{opacity:1}}
 button{font:500 17px/1.2 var(--min);min-height:50px;padding:12px 22px;border:0;border-radius:4px;color:var(--ink);background:var(--paper);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:active{transform:translateY(2px)}
@@ -41,30 +41,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:act
 #img{width:min(100%,820px,96vh);height:auto;display:block;box-shadow:0 14px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 #post{width:min(100%,460px);text-align:left}#post label{display:block;font-size:14px;line-height:1.5;margin-bottom:6px}#post div{display:flex;gap:8px}#nm{flex:1;min-width:0;min-height:50px;padding:0 12px;font:500 17px/1.2 var(--min);color:var(--ink);background:#fff;border:0;border-radius:4px;user-select:text;-webkit-user-select:text}#nm:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#pb:disabled{opacity:.5}#pmsg{font-size:15px}
 #bknext{max-width:820px}#bknext b,#bknext .t,#bknext a.all{font-weight:500}
+/* 短夜：倒れたらすぐ「もう一回」を押せるように、紙は小さく、名前の欄は下に */
+.mini #end{animation-duration:.3s;justify-content:flex-start;padding-top:calc(5vh + var(--t))}.mini #img{width:min(68%,460px,60vh)}.mini #post{order:1}.mini #pmsg{order:1}.mini #bknext{order:2}.mini #act.on{animation-duration:1.7s}
 /* 道場に貼られた紙 */
 #rank{position:fixed;inset:0;z-index:7;overflow:auto;touch-action:pan-y;background:rgba(23,16,13,.8);display:grid;justify-items:center;align-items:start;padding:calc(20px + var(--t)) 14px calc(20px + var(--b))}
 #rank>div{width:min(100%,480px);background:var(--paper);color:var(--ink);padding:24px clamp(16px,4vw,32px) 22px;border:3px solid #b08a34}#rank h2{margin:0 0 10px;text-align:center;font:400 34px/1.2 var(--min)}#rank p{margin:0;text-align:center}#rank p:empty{display:none}
+#rkind{display:flex;justify-content:center;margin:4px 0 10px}#rkind button{flex:1;max-width:160px;min-height:44px;padding:8px;background:none;border:1px solid var(--ink);border-radius:0}#rkind [aria-pressed=true]{background:var(--ink);color:#fff}
 #rday{display:flex;justify-content:center;gap:8px}#rday button{min-height:44px;padding:8px 22px;background:none;border-bottom:3px solid transparent;border-radius:0}#rday [aria-pressed=true]{border-color:var(--red)}
 #rl{list-style:none;margin:10px 0 18px;padding:0}#rl li{display:grid;grid-template-columns:3em 1fr auto;gap:8px;align-items:baseline;padding:9px 6px;border-bottom:1px solid #d9c9a0}#rl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl b{font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}#rl .me{background:#f3d9b4}#rx{display:block;margin:0 auto;background:var(--ink);color:#fff}
 #bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
 @media(min-aspect-ratio:1/1){#n{left:30px;translate:none}}
 @media(max-aspect-ratio:1/1){#bt .go{flex-basis:100%}#nav{gap:4px 12px}#nav .plain{padding:8px 12px}}
 @media(max-width:350px){#msg p{font-size:15px}#end #er{font-size:17px}}
-@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}#nav .go{width:auto;margin:0;padding:8px 40px}#nav{margin-top:6px}#pause{gap:7px}#pause h2{font-size:26px;margin:0}#pause .go{margin:0}}
+@media(max-height:480px){#end{gap:5px;padding-top:8px;padding-bottom:8px}#img{width:min(56vw,78vh)}#end h2{font-size:26px}#er{font-size:15px}#es,#eb{font-size:14px}.go,button{min-height:44px;padding:8px 20px;font-size:16px}#st,#st0{width:auto;margin:0;padding:5px 18px}#st b,#st0 b{font-size:16px}#st small,#st0 small{margin-top:0;font-size:13px}#nav{margin-top:6px}#pause{gap:7px}#pause h2{font-size:26px;margin:0}#pause .go{margin:0}}
 @media(prefers-reduced-motion:reduce){#end,#n.hit b{animation:none}}
 </style>
 </head>
-<body>
+<body class="mini">
 <canvas id="gl" aria-label="夜の道場のボウリング場。レーンの奥に達人、手前にピンが立っている"></canvas><div id="fl"></div><div id="n"></div>
-<div id="msg"><h1 id="h">魔球ピン</h1><div id="foot"><p id="p">ピンを並べています…</p><div id="nav" hidden><button id="st" class="go">スタート</button><button class="plain rkb" hidden>順位表</button><button class="plain mute">音を消す</button><a class="bk" href="../" hidden>ほかのバカゲーを見る</a></div></div></div>
+<div id="msg"><h1 id="h">魔球ピン</h1><div id="foot"><p id="p">ピンを並べています…</p><div id="nav" hidden><button id="st" class="go"><b>短夜<i>みじかよ</i></b><small>約40秒</small></button><button id="st0"><b>百八投</b><small>約3分</small></button><button class="plain rkb" hidden>順位表</button><button class="plain mute">音を消す</button><a class="bk" href="../" hidden>ほかのバカゲーを見る</a></div></div></div>
 <div id="act" aria-hidden="true"></div>
 <button id="pz" class="plain" aria-label="一時停止" hidden><i></i><i></i></button><div id="cd" aria-hidden="true" hidden></div>
 <section id="pause" role="dialog" aria-labelledby="pt" hidden><h2 id="pt">一時停止</h2><button id="go" class="go">続ける</button><button id="re">リトライ</button><button id="pttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></section>
 <section id="end" hidden><p id="er"></p><h2 id="eh"></h2><img id="img" alt=""><p id="es"></p><p id="eb"></p>
 <form id="post" hidden><label for="nm">順位表に載せる名前（10文字まで。全員に見えるので本名は避けてください）</label><div><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="send" placeholder="名前"><button id="pb">載せる</button></div></form><p id="pmsg" role="status"></p>
-<div id="bt"><button id="again" class="go">もう一回</button><button class="plain rkb" hidden>順位表</button><button id="copy">結果をコピー</button><button id="ttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></div><div id="bknext"></div></section>
-<section id="rank" role="dialog" aria-labelledby="rtt" hidden><div><h2 id="rtt">順位表</h2><div id="rday"><button data-d="1">今日</button><button data-d="0">通算</button></div><p id="rmsg" role="status"></p><ol id="rl"></ol><button id="rx">閉じる</button></div></section>
-<script type="module" src="js/main.js?v=2"></script>
+<div id="bt"><button id="again" class="go">もう一回</button><button id="up" hidden>本免許へ　百八投</button><button class="plain rkb" hidden>順位表</button><button id="copy">結果をコピー</button><button id="ttl" class="plain">タイトルへ</button><button class="plain mute">音を消す</button></div><div id="bknext"></div></section>
+<section id="rank" role="dialog" aria-labelledby="rtt" hidden><div><h2 id="rtt">順位表</h2><div id="rkind"><button data-m="1">短夜</button><button data-m="0">百八投</button></div><div id="rday"><button data-d="1">今日</button><button data-d="0">通算</button></div><p id="rmsg" role="status"></p><ol id="rl"></ol><button id="rx">閉じる</button></div></section>
+<script type="module" src="js/main.js?v=3"></script>
 <script src="../games.js?v=8" defer></script>
 <script src="../count.js" data-g="makyu" defer></script>
 <script src="../next.js" data-g="makyu" defer></script>
