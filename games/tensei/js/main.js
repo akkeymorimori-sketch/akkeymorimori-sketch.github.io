@@ -135,7 +135,9 @@ function resize(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);t
 function set(m){mode=m;say('');t0=T;document.body.dataset.m=m;ui()}
 function ui(){for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',+b.dataset.t===tool);for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===String(view));$('undo').disabled=$('clear').disabled=!order.length;$('stamp').classList.toggle('dry',!order.length)}
 function say(s){$('say').textContent=s;clearTimeout(say.t);if(s)say.t=setTimeout(()=>$('say').textContent='',2600)}
-function begin(){snd.wake();ev={};parts=[];pals=[];shards=null;fly=null;o=null;for(const m of[-1,1]){Object.assign(eyes[m],{ls:[],as:[],fs:[],patch:false,tie:false});redraw(eyes[m])}resetDragon();ucam=null;set('draw');if(!hinted){hinted=true;say(matchMedia('(pointer:coarse)').matches?'2本の指で、拡大・縮小と移動ができます':'ホイールで拡大・縮小、右ドラッグで移動できます')};build()}
+// 飛んだあとの片づけ。描いた線は消さない
+function wipe(){ev={};parts=[];pals=[];shards=null;fly=null;o=null;shake=flash=0;for(const m of[-1,1]){Object.assign(eyes[m],{ls:[],as:[],fs:[],patch:false,tie:false});redraw(eyes[m])}resetDragon();ucam=null}
+function begin(){snd.wake();wipe();set('draw');if(!hinted){hinted=true;say(matchMedia('(pointer:coarse)').matches?'2本の指で、拡大・縮小と移動ができます':'ホイールで拡大・縮小、右ドラッグで移動できます')};build()}
 let hinted=false;
 // ひもを描き忘れた眼帯には、ひもを足す
 function tie(g,m){g.lineCap='round';for(const[w,col]of[[22,PAPER],[13,INK]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(m*90,-60);g.quadraticCurveTo(-m*40,-190,-m*215,-262);g.moveTo(m*300,-60);g.quadraticCurveTo(m*370,-96,m*408,-150);g.stroke()}}
@@ -298,11 +300,19 @@ function photo(){const k=canvas(720,1080),was=[c,W,H,D,cam,shake,flash,dr.open,t
   const z=W/(1500*Math.max(1,dr.s*1.12));cam={x:dr.x+(fly.k==='bell'&&!ends[o.fin]?.off?260:fly.k==='pine'?-120:0),y:fly.k==='pond'?WATER-260:dr.y+(fly.k==='you'?120:330),z};
   try{render()}finally{[c,W,H,D,cam,shake,flash,dr.open,tall]=was}return new Promise(f=>k.toBlob(f,'image/jpeg',.82))}
 // 冒険記に書く。絵は、着いてすぐと、少し落ち着いてからの2回写す（すぐ次へ進んでも残るように）
-async function record(r){const e=trip={id:Date.now(),v:1,eyes:mark,name:r.name,own:named,text:r.text,self:o.self,dest:o.dest,fin:o.fin||'',meet:o.meet.map(q=>[q.k,q.how])};again=T+1.8;e.pic=await photo();book.write(e)}
-const reread=()=>{again=0;const e=trip;photo().then(b=>{e.pic=b;if(book.log.includes(e))book.write(e)})};
+function record(r){const e=trip={id:Date.now(),v:1,eyes:mark,name:r.name,own:named,text:r.text,self:o.self,dest:o.dest,fin:o.fin||'',meet:o.meet.map(q=>[q.k,q.how])};again=T+1.8;const p=photo();book.write(e);keep(e,p)}
+// 文は先にしまい、絵はでき次第足す
+const keep=(e,p)=>p.then(b=>{if(b&&book.log.includes(e)){e.pic=b;book.write(e)}});
+const reread=()=>{again=0;keep(trip,photo())};
 const fly1=e=>{const[L,R]=book.unpack(e.eyes);named=e.own;load(L,R)};
 const read=()=>{reading=true;if(mode==='end'&&again)reread();book.show({closed(){reading=false},again(e){fly1(e);begin();stamp()},more(e){fly1(e);begin();save()},fresh(){$('new').onclick()}})};
 let reading=false;
+// 早送り：押すたびに入れたり切ったり。次の竜にも続く
+$('quick').onclick=()=>{quick=!quick;$('quick').setAttribute('aria-pressed',quick)};
+// スキップ：着いて落ち着くところまで、絵も音も出さずに進める
+$('skip').onclick=()=>{if(mode!=='wake'&&mode!=='fly')return;snd.hold(true);try{for(let i=0;i<4000&&mode!=='end';i++)step(1/40)}finally{snd.hold(false)}shake=0;shards=null;flash=.55;$('new').focus({preventScroll:true})};
+// タイトルへ：描きかけや飛んでいる途中の目は、そのまま残す。飛び終わった竜は冒険記にあるので、白い目に戻す
+$('home').onclick=()=>{const done=mode==='end';if(done&&again)reread();if(done){named='';eyes[-1].st=[];eyes[1].st=[];order=[]}wipe();view=tall?-1:'both';fast=false;says=[];again=0;save();set('title');cam=shot();$('old').hidden=!book.log.length;$('go').focus({preventScroll:true})};
 $('log').onclick=$('old').onclick=read;book.ready.then(()=>$('old').hidden=!book.log.length);
 function naming(on){$('rename').hidden=!on;$('name').hidden=$('edit').hidden=on;if(on){$('own').value=$('name').textContent;$('own').focus();$('own').select()}}
 $('edit').onclick=()=>naming(true);
@@ -365,8 +375,8 @@ function gong(t){c.save();const x=5200,y=600;c.strokeStyle=INK;for(let i=0;i<4;i
 function word(s,x,y,z,k){c.save();c.globalAlpha=clamp(k*9)*clamp((1-k)*4);c.translate(x,y-k*60);c.rotate(-.12);c.font=`${z}px "Yuji Boku","Yuji Syuku",serif`;c.textAlign='center';c.lineWidth=z*.13;c.lineJoin='round';c.strokeStyle=PAPER;c.fillStyle=INK;c.strokeText(s,0,0);c.fillText(s,0,0);c.restore()}
 // 落款
 function seal(){const t=T-t0,s=Math.min(W,H)*.17,k=t<.12?lerp(2.1,1,t/.12):1,x=tall?W*.8:W*.76,y=tall?H*.8:H*.78;c.save();c.translate(x,y);c.rotate(-.05);c.scale(k,k);c.globalAlpha=clamp(t*12)*.94;c.fillStyle=RED;c.beginPath();c.roundRect(-s/2,-s/2,s,s,s*.09);c.fill();c.fillStyle=PAPER;c.font=`${s*.76}px "Yuji Boku","Yuji Syuku",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('睛',0,s*.03);c.restore()}
-let last=0,stop=false;
-function loop(now){const dt=Math.min(.04,(now-last)/1000||.016);last=now;if(!stop&&!reading){const n=fast&&(mode==='fly'||mode==='wake')?3:1;for(let i=0;i<n;i++)step(dt);render()}requestAnimationFrame(loop)}
+let last=0,stop=false,quick=false;
+function loop(now){const dt=Math.min(.04,(now-last)/1000||.016);last=now;if(!stop&&!reading){const n=(fast||quick)&&(mode==='fly'||mode==='wake')?3:1;for(let i=0;i<n;i++)step(dt);render()}requestAnimationFrame(loop)}
 // ---- 描く
 let pen=null;
 const toEye=e=>{const x=(e.clientX-W/2)/cam.z+cam.x,y=(e.clientY-H/2)/cam.z+cam.y;return[x,y]};

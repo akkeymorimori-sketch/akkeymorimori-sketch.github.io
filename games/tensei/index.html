@@ -23,7 +23,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disa
 h1{font:400 clamp(68px,21vw,104px)/1 "Yuji Boku","Zen Old Mincho",serif;margin:0}
 #title p{word-break:auto-phrase;margin:0 0 14px;font-size:17px;font-weight:700}
 #mute{position:fixed;right:calc(8px + var(--r));top:calc(6px + var(--t));font-size:14px;min-height:44px;padding:8px 12px;z-index:3;background:#ebeae6d9}
-#zoom{position:fixed;left:calc(8px + var(--l));top:calc(6px + var(--t));display:none;gap:6px;z-index:3}body[data-m=draw] #zoom{display:flex}#zoom button{width:46px;min-height:44px;padding:0;font-size:24px;background:#ebeae6d9}
+#nav{position:fixed;left:calc(8px + var(--l));top:calc(6px + var(--t));display:flex;gap:6px;z-index:3}body[data-m=title] #nav{display:none}#home{font-size:14px;min-height:44px;padding:8px 12px;background:#ebeae6d9}#zoom{display:none;gap:6px}body[data-m=draw] #zoom{display:flex}#zoom button{width:44px;min-height:44px;padding:0;font-size:24px;background:#ebeae6d9}
+#run{position:fixed;left:0;right:0;bottom:calc(14px + var(--b));display:none;justify-content:center;gap:8px;z-index:3;pointer-events:none}body[data-m=wake] #run,body[data-m=fly] #run{display:flex}#run button{pointer-events:auto;min-width:112px;background:#ebeae6e6;box-shadow:inset 0 0 0 1.5px var(--ink)}#run [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #say{position:fixed;left:16px;right:16px;top:calc(56px + var(--t));margin:0;text-align:center;font-weight:700;pointer-events:none;text-shadow:0 0 6px var(--paper),0 0 6px var(--paper),0 0 6px var(--paper)}
 #tools{inset:auto 0 0;padding:10px calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end;background:#dddcd7;border-top:3px solid var(--ink)}
 .row{display:flex;gap:6px}#eyes{grid-column:1/-1;justify-content:space-between}
@@ -55,7 +56,7 @@ article{height:100%;position:relative;scroll-snap-align:center}article:after,#ta
   #roll img{position:absolute;left:0;bottom:0;width:100%;height:53%;margin:0;object-position:50% 34%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 16%);mask-composite:intersect}}
 @media(prefers-reduced-motion:no-preference){body[data-book] #roll{animation:unroll .55s cubic-bezier(.2,.7,.2,1)}@keyframes unroll{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}}
 @media(min-aspect-ratio:21/20){
-  body[data-m=end] #mute{right:auto;left:calc(8px + var(--l))}#end #edit{margin-left:-12px}
+  body[data-m=end] #mute{right:auto;left:calc(112px + var(--l))}#end #edit{margin-left:-12px}
   #title{inset:0 auto 0 0;width:44%;justify-content:center;align-items:flex-start;text-align:left;padding:24px 24px 24px calc(6vw + var(--l));background:linear-gradient(90deg,#ebeae6 30%,transparent)}h1{font-size:clamp(76px,12vw,190px)}#title p{font-size:19px}
   #tools{left:50%;right:auto;transform:translateX(-50%);width:min(780px,100%);grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:3px solid var(--ink);border-bottom:0}#eyes{grid-column:auto;flex-wrap:wrap;width:226px;justify-content:flex-start}
   #end{inset:0 0 0 auto;width:min(40%,520px);justify-content:center;align-items:flex-start;text-align:left;padding:24px 36px;border-top:0;border-left:3px solid var(--ink)}#end h2{font-size:clamp(28px,3vw,42px)}#end div{justify-content:flex-start}}
@@ -73,7 +74,8 @@ article{height:100%;position:relative;scroll-snap-align:center}article:after,#ta
   <button id="stamp" aria-label="落款を押して、竜を目覚めさせる">睛<small>完成</small></button>
 </section>
 <section id="end"><h2 id="name"></h2><button id="edit">名前をつけ直す</button><form id="rename" hidden><input id="own" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="竜の名前"><button class="go">決める</button></form><p id="tale"></p><div><button id="new" class="go">別の目を描く</button><button id="fix">描き足す</button><button id="log">冒険記</button></div></section>
-<div id="zoom"><button id="out" aria-label="縮小">−</button><button id="in" aria-label="拡大">＋</button></div>
+<div id="nav"><button id="home">タイトルへ</button><span id="zoom"><button id="out" aria-label="縮小">−</button><button id="in" aria-label="拡大">＋</button></span></div>
+<div id="run"><button id="quick" aria-pressed="false">早送り</button><button id="skip">スキップ</button></div>
 <p id="say" role="status"></p>
 <button id="mute">音を消す</button>
 <section id="book" role="dialog" aria-modal="true" aria-label="冒険記">
