@@ -21,4 +21,5 @@ export const play=(k,v=1)=>{if(!A)return;const t=A.currentTime+.01;
   if(k==='pine'){for(let i=0;i<9;i++)hiss(t+i*.05,.12,.3,3600+Math.random()*2600,2200,'bandpass');tone(130,t,.3,.5,'sine',60)}
   if(k==='star')tone([1568,1760,2093,2349,2637,3136][Math.random()*6|0],t,.5,.045*v,'sine');
   if(k==='flap')hiss(t,.16,.13,500,1500,'bandpass');
+  if(k==='miss'){hiss(t,.28,.5,420,3400,'bandpass');hiss(t+.16,.2,.2,2600,700,'bandpass')}
   if(k==='moon')for(const[i,f]of[523,659,784,1047].entries())tone(f,t+i*.14,1.6,.1)};
