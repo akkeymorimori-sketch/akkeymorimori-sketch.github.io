@@ -14,14 +14,18 @@ const Q=2,K=EYE.s/1000,EB=EYE.s*(HI-LO)/1000,EC=EB*Q,KEY='tensei.draft';
 const eyes={};for(const m of[-1,1])eyes[m]={m,st:[],art:canvas(EC,EC),lash:canvas(EC,EC),still:canvas(EC,EC),acc:canvas(EC,EC),as:[],ls:[],ss:[],patch:false};
 const ctxOf=k=>{const g=k.getContext('2d');g.setTransform(K*Q,0,0,K*Q,-LO*K*Q,-LO*K*Q);return g};
 let order=[];                                              // 一筆戻すための、描いた順
-const COL=['#121217','#121217','#fdfcf9'];
+const COL=['#121217','#121217','#fdfcf9',RED];
 // 線を1区間ずつ置く。丸をつなぐので、ゆっくり描くほど濃く太くなる
 function seg(g,s,i){const p=s.p,a=Math.max(0,i-3);g.strokeStyle=g.fillStyle=COL[s.t];g.lineCap='round';const x0=p[a],y0=p[a+1],x1=p[i],y1=p[i+1],r0=p[a+2],r1=p[i+2],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(1,Math.min(r0,r1)*.35)));
-  g.beginPath();for(let q=1;q<=n;q++){const u=q/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u),r=Math.max(1,lerp(r0,r1,u));g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.fill()}
+  const put=k=>{g.beginPath();for(let q=1;q<=n;q++){const u=q/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u),r=Math.max(1,lerp(r0,r1,u)*k);g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.fill()};
+  if(s.t!==3)return put(1);
+  // 紅：ごく薄い丸を細かく重ねてにじませる。墨の上では透け、白の上では染まる
+  g.save();g.globalCompositeOperation='multiply';const len=Math.hypot(x1-x0,y1-y0),N=i?Math.max(1,Math.ceil(len/Math.max(1.5,r1*.15))):1,thin=i?Math.min(1,len/N/Math.max(1.5,r1*.15)):1;
+  for(const[k,a]of[[1.3,.018],[1,.036],[.62,.05]]){g.globalAlpha=i?a*thin:a*6;for(let q=1;q<=N;q++){const u=q/N;g.beginPath();g.arc(lerp(x0,x1,u),lerp(y0,y1,u),Math.max(1,lerp(r0,r1,u)*k),0,7);g.fill()}}g.restore()}
 // 黒いまゆの上でも見えるように、紙色で縁取る
 function halo(g,s){const h={t:2,p:s.p.map((v,i)=>i%3===2?v+11:v)};for(let i=0;i<h.p.length;i+=3)seg(g,h,i)}
-function redraw(e,split=false){const a=ctxOf(e.art),l=ctxOf(e.lash),z=ctxOf(e.still),w=ctxOf(e.acc);for(const g of[a,l,z,w])g.clearRect(LO,LO,HI-LO,HI-LO);hiKey='';const bold=(s,j)=>split&&e.as.includes(j)&&!e.patch&&s.t<2?{t:s.t,p:s.p.map((v,i)=>i%3===2?Math.max(v,17):v)}:s; // 枠は、離れても見えるように太らせる
-  if(split)e.st.forEach((q,j)=>{const s=bold(q,j),g=e.as.includes(j)?s.t<2?w:null:e.ls.includes(j)?l:e.patch&&s.t<2?z:null;if(g)halo(g,s)});e.st.forEach((q,j)=>{const s=bold(q,j),g=!split?a:e.as.includes(j)?w:e.ls.includes(j)?l:e.ss.includes(j)?z:a;for(let i=0;i<s.p.length;i+=3)seg(g,s,i)})}
+function redraw(e,split=false){const a=ctxOf(e.art),l=ctxOf(e.lash),z=ctxOf(e.still),w=ctxOf(e.acc);for(const g of[a,l,z,w])g.clearRect(LO,LO,HI-LO,HI-LO);hiKey='';const bold=(s,j)=>split&&e.as.includes(j)&&!e.patch&&s.t!==2?{t:s.t,p:s.p.map((v,i)=>i%3===2?Math.max(v,17):v)}:s; // 枠は、離れても見えるように太らせる
+  if(split)e.st.forEach((q,j)=>{const s=bold(q,j),g=e.as.includes(j)?s.t!==2?w:null:e.ls.includes(j)?l:e.patch&&s.t<2?z:null;if(g)halo(g,s)});e.st.forEach((q,j)=>{const s=bold(q,j),g=!split?a:e.as.includes(j)?w:e.ls.includes(j)?l:e.ss.includes(j)?z:a;for(let i=0;i<s.p.length;i+=3)seg(g,s,i)})}
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify([eyes[-1].st,eyes[1].st]))}catch(e){}};
 let hiKey='';
 function load(L,R){eyes[-1].st=L;eyes[1].st=R;order=[...L.map(()=>-1),...R.map(()=>1)];redraw(eyes[-1]);redraw(eyes[1]);ui()}
@@ -98,7 +102,7 @@ function wear(g){const L=rims[-1],R=rims[1];if(!eyes[-1].as.length&&!eyes[1].as.
   else{const q=L||R,m=L?-1:1;line(()=>{g.moveTo(q.o,20);g.bezierCurveTo(q.o+m*70,190,q.o+m*20,330,q.o+m*120+Math.sin(T*2)*18,430)})}
   for(const m of[-1,1])if(eyes[m].as.length)g.drawImage(eyes[m].acc,m*EYE.x-EB/2,EYE.y-EB/2,EB,EB);g.restore()}
 // 化粧が水で流れる
-function run(g,m){const r=rng(m+9);g.fillStyle='#1b1b21';for(let i=0;i<7;i++){const x=m*(74+i*40)+(r()-.5)*16,y0=66+r()*26,l=(150+r()*250)*clamp(dr.run*1.3-r()*.3),w=5+r()*10;if(l<4)continue;g.globalAlpha=.72;g.beginPath();g.moveTo(x-w,y0);g.quadraticCurveTo(x-w*.4+Math.sin(i)*14,y0+l*.6,x-w*.6,y0+l);g.arc(x,y0+l,w*.8,3.14,0,true);g.quadraticCurveTo(x+w*.6+Math.sin(i)*14,y0+l*.5,x+w,y0);g.fill()}g.globalAlpha=1}
+function run(g,m){const r=rng(m+9);for(let i=0;i<7;i++){const x=m*(74+i*40)+(r()-.5)*16,y0=66+r()*26,l=(150+r()*250)*clamp(dr.run*1.3-r()*.3),w=5+r()*10;if(l<4)continue;g.fillStyle=o.beni&&i%2?RED:'#1b1b21';g.globalAlpha=.72;g.beginPath();g.moveTo(x-w,y0);g.quadraticCurveTo(x-w*.4+Math.sin(i)*14,y0+l*.6,x-w*.6,y0+l);g.arc(x,y0+l,w*.8,3.14,0,true);g.quadraticCurveTo(x+w*.6+Math.sin(i)*14,y0+l*.5,x+w,y0);g.fill()}g.globalAlpha=1}
 // 落款を押す
 function stamp(){snd.wake();if(mode!=='draw')return;if(!order.length)return say('まだ真っ白です。目を描いてください');
   const L=measure(eyes[-1].st,-1),R=measure(eyes[1].st,1);if(!L.any&&!R.any&&!L.patch&&!R.patch)return say('白目の中にも墨を入れてください');
@@ -154,11 +158,14 @@ function flight(dt){const f=fly,S=SPOT[o.dest]||[0,-900],big=.62;f.t+=dt;const t
     if(o.shade){dr.ga=.3*clamp(e*9)*clamp((2.3-e)*4);dr.gy=62*clamp(e*9)*clamp((2.3-e)*4);if(e>2.3&&!f.gl){f.gl=1;gleam()}}
     if(o.glass===1&&(k==='bell'||k==='pine')){const q=clamp(e*3);dr.gy=230*q;dr.gx=o.gside*150*q;dr.ga=Math.sin(e*5)*.5*Math.exp(-e*.5)*q}
     dr.wave=lerp(dr.wave,.55,dt);if(e>(k==='moon'?4.4:2.6)&&mode==='fly')result()}
+  const vx0=tx-dr.x,vy0=ty-dr.y;
   moveTo(tx,ty,s,(f.miss&&t-f.miss<2.4)||(f.end&&f.k!=='moon'&&f.k!=='none'));dr.rot=lerp(dr.rot,rot,dt*7);
   // まばたき。まぶしいと細目、重いと半目
   const bl=((t+2.2)*1000|0)%3100,base=o.blind?1:pose?.98:o.dazzle?.55+.3*Math.sin(t*11):o.heavy?.62:1;dr.open=lerp(dr.open,bl<130?.05:base,dt*22);
   dr.ex=lerp(dr.ex,f.end?Math.sin(t*.8)*.5:clamp(o.gx*.6,-.6,.6),dt*3);
   if(o.shade&&!f.end)for(const[k,a]of[[1,1.2],[2,3.4],[4,5.8]])if(t>a&&!(f.gm&k)){f.gm|=k;gleam()}
+  // 赤い目の光が、通った跡に尾を引く
+  if(o.redeye&&!f.end){f.rl=(f.rl||0)+dt*70;while(f.rl>1){f.rl--;for(const m of[-1,1]){const u=Math.random(),co=Math.cos(dr.rot),si=Math.sin(dr.rot),x=m*EYE.x;spark(dr.x+x*co*dr.s-vx0*u,dr.y+(x*si+EYE.y)*dr.s-vy0*u,0,0,58*dr.s,.95,'beni')}}}
   // きらきら
   if(o.light){f.sl=(f.sl||0)+dt*o.light*(f.end?1.6:4.2);while(f.sl>1){f.sl--;const m=Math.random()<.5?-1:1,a=Math.random()*6.3;spark(dr.x+(m*430*Math.cos(dr.rot))*dr.s+(Math.random()-.5)*260,dr.y+(m*430*Math.sin(dr.rot))*dr.s-90+(Math.random()-.5)*300,m*160+Math.cos(a)*190,Math.sin(a)*190-60,34+Math.random()*(50+o.light*7),1+Math.random()*1.2);if(Math.random()<.35)snd.play('star')}}
   if(o.mode==='front'&&!o.heavy&&!f.end&&t>2&&Math.random()<dt*9)spark(dr.x+(Math.random()-.5)*1900,dr.y-500+(Math.random()-.5)*2200,0,0,300+Math.random()*420,.16,'bolt')}
@@ -192,7 +199,7 @@ function step(dt){T+=dt;if(mode==='wake')wake();if(fly)flight(dt);
   const k=1-Math.exp(-dt*(mode==='wake'?4:6));let g=shot();
   if(fly){const e=mode==='end',ps=o.made&&o.mode!=='cross'&&!fly.end&&fly.t>poseAt()&&fly.t<poseAt()+2.2,z=(tall?W/1290:H/1900)*(ps?o.mode==='front'?1.1:1.45:e?(tall?1.12:1.15):o.mode==='front'&&fly.t<2.2?.9:.84),pan=e?(tall?$('end').offsetHeight/2/z:0):0;g={x:dr.x+(e&&!tall?W*.2/z:fly.end?(fly.still?{bell:400,pine:-400,pond:0}[fly.k]:fly.k==='bell'?230:0):o.gx*150),y:(fly.k==='pond'&&fly.end?WATER-(fly.still?430:o.made?300:170):dr.y)+(e?pan-40:0),z}}
   const kk=fly&&!fly.end?1-Math.exp(-dt*4.4):k;cam.x=lerp(cam.x,g.x,kk);cam.y=lerp(cam.y,g.y,kk);cam.z*=(g.z/cam.z)**(fly?1-Math.exp(-dt*2):k);shake=Math.max(0,shake-dt*.9);flash=Math.max(0,flash-dt*3.2);
-  parts=parts.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*2;if(p.k!=='star'&&p.k!=='bolt')p.vy+=1900*dt;else{p.vx*=1-dt*1.6;p.vy*=1-dt*1.6}return p.l>0});
+  parts=parts.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*2;if(p.k!=='star'&&p.k!=='bolt'&&p.k!=='beni')p.vy+=1900*dt;else{p.vx*=1-dt*1.6;p.vy*=1-dt*1.6}return p.l>0});
   if(shards){let live=0;for(const s of shards){if((s.d-=dt)>0){live++;continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=1500*dt;s.a+=s.w*dt;s.s+=s.vs*dt;if(s.y<H+260)live++}if(!live)shards=null}}
 // 描いている間の線は、画面の細かさで別に描く（拡大してもぼやけない）。画面が動いている間は使わない
 let hi=canvas(1,1),hiCam='';
@@ -205,7 +212,8 @@ function zoom(k,px=W/2,py=(H-uiH())/2){const a=ucam||shot(),b=shot(false),z=clam
 // 絵の点 (ex,ey) が画面の (px,py) に来るように置く
 function place(z,ex,ey,px,py){ucam={x:clamp(ex-(px-W/2)/z,-640,640),y:clamp(ey-(py-H/2)/z,-800,820),z}}
 let pat,stillKey='',stillOn='';const still=canvas(1,1);
-function bits(behind){const st=build().star;for(const p of parts){if((p.k==='star')!==behind)continue;const a=clamp(p.l/p.L*1.8);c.globalAlpha=a;if(p.k==='star'){const z=p.s*(1.15-Math.abs(p.l/p.L-.5));c.drawImage(st.k,p.x-z,p.y-z,z*2,z*2)}
+function bits(behind){const st=build().star;for(const p of parts){if((p.k==='star'||p.k==='beni')!==behind)continue;const a=clamp(p.l/p.L*1.8);c.globalAlpha=a;if(p.k==='beni'){c.globalAlpha=a*.5;c.fillStyle=RED;c.beginPath();c.arc(p.x,p.y,p.s*(.25+.75*p.l/p.L),0,7);c.fill();continue}
+    if(p.k==='star'){const z=p.s*(1.15-Math.abs(p.l/p.L-.5));c.drawImage(st.k,p.x-z,p.y-z,z*2,z*2)}
     else if(p.k==='bolt'){c.strokeStyle='#fffefb';c.lineWidth=16;c.lineJoin='miter';c.beginPath();let x=p.x,y=p.y;c.moveTo(x,y);for(let i=1;i<7;i++){x+=Math.sin(i*2.4+p.r*9)*p.s*.3;y+=p.s*.3;c.lineTo(x,y)}c.stroke();c.strokeStyle=INK;c.lineWidth=4;c.stroke()}
     else if(p.k==='needle'){c.strokeStyle=INK;c.lineWidth=6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+Math.cos(p.r)*p.s,p.y+Math.sin(p.r)*p.s);c.stroke()}
     else{c.fillStyle=p.k==='drop'?'#5d5f69':INK;c.beginPath();c.ellipse(p.x,p.y,p.s*.55,p.s*.9,Math.atan2(p.vy,p.vx)+1.57,0,7);c.fill()}}
@@ -241,7 +249,7 @@ let pen=null;
 const toEye=e=>{const x=(e.clientX-W/2)/cam.z+cam.x,y=(e.clientY-H/2)/cam.z+cam.y;return[x,y]};
 const local=(m,x,y)=>[clamp((x-m*EYE.x+EYE.s/2)/EYE.s*1000,LO+4,HI-4),clamp((y-EYE.y+EYE.s/2)/EYE.s*1000,LO+4,HI-4)];
 // 拡大すると線も細くなり、細かい所を描き込める
-let BASE=[31,9,17];const nib=()=>{const k=clamp((shot(false).z/cam.z*(view==='both'&&tall?.5:1))**.75,.2,1.25);BASE=[31,9,17].map(v=>Math.max(1.6,v*k))};
+let BASE=[31,9,17,25];const nib=()=>{const k=clamp((shot(false).z/cam.z*(view==='both'&&tall?.5:1))**.75,.2,1.25);BASE=[31,9,17,25].map(v=>Math.max(1.6,v*k))};
 const fing=new Map();let pinch=null;
 function grip(){const[a,b]=[...fing.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}}
 function down(e){if(mode==='wake'||mode==='fly'){fast=true;return}if(mode!=='draw')return;snd.wake();try{cv.setPointerCapture(e.pointerId)}catch(q){}
@@ -258,13 +266,13 @@ function move(e){if(fing.has(e.pointerId))fing.set(e.pointerId,{x:e.clientX,y:e.
   if(!pen||e.pointerId!==pen.id)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[a,b]=toEye(q),[tx,ty]=local(pen.m,a,b);
     // 手ぶれを少しならす
     pen.x+=(tx-pen.x)*.62;pen.y+=(ty-pen.y)*.62;const p=pen.s.p,n=p.length,d=Math.hypot(pen.x-p[n-3],pen.y-p[n-2]);if(d<clamp(pen.r*.5,2.5,7)||pen.left<=0)continue;
-    const now=performance.now(),v=d/Math.max(4,now-pen.t);pen.t=now;pen.hold=0;const B=BASE[pen.s.t],to=pen.s.t===2?B:clamp(B*(1.28-v*.16),B*.42,B*1.3);pen.r+=(to-pen.r)*.3;p.push(Math.round(pen.x),Math.round(pen.y),Math.max(1,Math.round(pen.r)));pen.left--;ink(pen.E,pen.s,p.length-3);snd.stroke(v);if(!pen.left)say('墨がいっぱいになりました')}}
+    const now=performance.now(),v=d/Math.max(4,now-pen.t);pen.t=now;pen.hold=0;const B=BASE[pen.s.t],to=pen.s.t>1?B:clamp(B*(1.28-v*.16),B*.42,B*1.3);pen.r+=(to-pen.r)*.3;p.push(Math.round(pen.x),Math.round(pen.y),Math.max(1,Math.round(pen.r)));pen.left--;ink(pen.E,pen.s,p.length-3);snd.stroke(v);if(!pen.left)say('墨がいっぱいになりました')}}
 function up(e){if(e?.type==='blur'){fing.clear();pinch=null}else if(e){fing.delete(e.pointerId);if(pinch&&(pinch.drag?pinch.drag===e.pointerId:!fing.size))pinch=null}if(e&&(e.type!=='blur')&&pen&&e.pointerId!==pen.id)return;fast=false;if(!pen)return;snd.stroke(0);
   // 払い：最後の点を細くして、すっと抜く
-  const p=pen.s.p,n=p.length;if(n>=12&&pen.s.t!==2&&pen.left>2){const dx=p[n-3]-p[n-6],dy=p[n-2]-p[n-5],l=Math.hypot(dx,dy);if(l>9&&p[n-1]>2){p.push(clamp(Math.round(p[n-3]+dx*.9),LO,HI),clamp(Math.round(p[n-2]+dy*.9),LO,HI),Math.min(2,p[n-1]));ink(pen.E,pen.s,n)}}
+  const p=pen.s.p,n=p.length;if(n>=12&&pen.s.t<2&&pen.left>2){const dx=p[n-3]-p[n-6],dy=p[n-2]-p[n-5],l=Math.hypot(dx,dy);if(l>9&&p[n-1]>2){p.push(clamp(Math.round(p[n-3]+dx*.9),LO,HI),clamp(Math.round(p[n-2]+dy*.9),LO,HI),Math.min(2,p[n-1]));ink(pen.E,pen.s,n)}}
   pen=null;save()}
 // 止めていると墨がたまる
-setInterval(()=>{if(!pen||pen.s.t===2)return;pen.hold++;if(pen.hold<4)return;snd.stroke(0);const p=pen.s.p,n=p.length,B=BASE[pen.s.t];if(p[n-1]<B*2.1){p[n-1]=Math.min(Math.round(B*2.1),p[n-1]+Math.max(1,Math.round(B*.07)));pen.r=p[n-1];ink(pen.E,pen.s,n-3)}},45);
+setInterval(()=>{if(!pen||pen.s.t>1)return;pen.hold++;if(pen.hold<4)return;snd.stroke(0);const p=pen.s.p,n=p.length,B=BASE[pen.s.t];if(p[n-1]<B*2.1){p[n-1]=Math.min(Math.round(B*2.1),p[n-1]+Math.max(1,Math.round(B*.07)));pen.r=p[n-1];ink(pen.E,pen.s,n-3)}},45);
 cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{if(mode!=='draw'||pen)return;e.preventDefault();zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?18:1),-160,160)*(e.ctrlKey?.009:.0022)),e.clientX,e.clientY)},{passive:false});
 for(const n of['gesturestart','touchmove'])document.addEventListener(n,e=>{if(mode==='draw')e.preventDefault()},{passive:false});
 $('in').onclick=()=>zoom(1.5);$('out').onclick=()=>zoom(1/1.5);
