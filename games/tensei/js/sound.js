@@ -16,10 +16,11 @@ export const play=(k,v=1)=>{if(!A)return;const t=A.currentTime+.01;
   if(k==='rumble')hiss(t,1.1,.5,60,260);
   if(k==='burst'){tone(90,t,1.6,1,'sine',32);hiss(t,1.7,.95,3800,120);for(let i=0;i<9;i++)hiss(t+.12+Math.random()*.8,.07,.25,2600,700,'bandpass')}
   if(k==='roar'){tone(110,t,1.5,.28,'sawtooth',62);tone(83,t,1.5,.28,'sawtooth',47);hiss(t,1.5,.35,900,180)}
-  if(k==='bell')for(const[f,g,d]of[[98,.7,6],[163,.34,4.5],[207,.2,3.6],[277,.2,2.8],[391,.12,2],[560,.08,1.2]]){tone(f,t,d,g);tone(f*1.004,t,d,g*.6)}
+  if(k==='bell')for(const[f,g,d]of[[98,.7,6],[163,.34,4.5],[207,.2,3.6],[277,.2,2.8],[391,.12,2],[560,.08,1.2]]){tone(f,t,d,g*v);tone(f*1.004,t,d,g*.6*v)}
   if(k==='splash'){hiss(t,1.1,.8,2600,320);hiss(t+.12,1.4,.35,5200,900,'bandpass');for(let i=0;i<7;i++)tone(500+Math.random()*900,t+.5+Math.random()*1.1,.09,.06,'sine',1400)}
   if(k==='pine'){for(let i=0;i<9;i++)hiss(t+i*.05,.12,.3,3600+Math.random()*2600,2200,'bandpass');tone(130,t,.3,.5,'sine',60)}
   if(k==='star')tone([1568,1760,2093,2349,2637,3136][Math.random()*6|0],t,.5,.045*v,'sine');
   if(k==='flap')hiss(t,.16,.13,500,1500,'bandpass');
+  if(k==='snap'){hiss(t,.05,.5,5200,2600,'bandpass');hiss(t+.09,.07,.4,3400,1600,'bandpass')}
   if(k==='miss'){hiss(t,.28,.5,420,3400,'bandpass');hiss(t+.16,.2,.2,2600,700,'bandpass')}
   if(k==='moon')for(const[i,f]of[523,659,784,1047].entries())tone(f,t+i*.14,1.6,.1)};
