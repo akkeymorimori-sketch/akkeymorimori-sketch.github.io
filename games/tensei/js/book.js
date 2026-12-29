@@ -19,7 +19,7 @@ export const ready=(async()=>{try{db=await open();const old=await ask(store('rea
 // 旅を1つ書く、または書き直す。しまえたら true
 export async function write(e){if(!log.includes(e))log.push(e);hang(e);await ready;if(!db)return false;try{await ask(store('readwrite').put(e));navigator.storage?.persist?.().catch(()=>{});return true}catch(x){kept=false;return false}}
 export async function erase(e){log=log.filter(q=>q!==e);if(url.has(e)){URL.revokeObjectURL(url.get(e).u);url.delete(e)}await ready;if(db)try{await ask(store('readwrite').delete(e.id))}catch(x){}}
-export const trips=eyes=>log.filter(e=>e.eyes===eyes);
+export const trips=eyes=>log.filter(e=>e.eyes===eyes&&!e.from); // from：送られてきた竜
 
 // ---- 絵巻
 const url=new Map(),pic=e=>{if(!e.pic)return'';const a=url.get(e);if(a?.b===e.pic)return a.u;if(a)URL.revokeObjectURL(a.u);const u=URL.createObjectURL(e.pic);url.set(e,{b:e.pic,u});return u};
@@ -29,8 +29,8 @@ const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=nu
 let now=null,sure=0,back=null,acts={};
 const roll=$('roll'),arts=()=>[...roll.querySelectorAll('article')];
 function paint(){const seen={};roll.querySelectorAll('article').forEach(a=>a.remove());let prev=0;
-  for(const e of log){const n=seen[e.eyes]=(seen[e.eyes]||0)+1,a=el('article');a.trip=e;const w=el('div','words');
-    w.append(el('time','',day(e.id,prev)+(n>1?'　'+num(n)+'度目の旅':'')),el('h3','',e.own||e.name),...e.text.map(s=>el('p','',s.replace(/\d/g,v=>D[v]))));prev=e.id;
+  for(const e of log){const n=e.from?0:seen[e.eyes]=(seen[e.eyes]||0)+1,a=el('article');a.trip=e;const w=el('div','words');
+    w.append(el('time','',day(e.id,prev)+(e.from?'　届いた竜':n>1?'　'+num(n)+'度目の旅':'')),el('h3','',e.own||e.name),...e.text.map(s=>el('p','',s.replace(/\d/g,v=>D[v]))));prev=e.id;
     a.append(w);$('tail').before(a);hang(e)}
   $('none').hidden=!!log.length;$('safe').textContent=kept?'この端末のブラウザの中だけに残ります。':'このブラウザでは残せないので、閉じると消えます。'}
 // 絵をはる。開いている間に絵ができたときも、ここではり替わる
@@ -48,9 +48,10 @@ export function shut(){if(!document.body.dataset.book)return;delete document.bod
 roll.addEventListener('scroll',look,{passive:true});addEventListener('resize',()=>document.body.dataset.book&&look());
 roll.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||e.ctrlKey)return;e.preventDefault();roll.scrollLeft-=e.deltaY*(e.deltaMode?30:1)},{passive:false});
 $('older').onclick=()=>next(-1);$('newer').onclick=()=>next(1);$('shut').onclick=shut;
-$('book').addEventListener('keydown',e=>{if(e.key==='Escape')shut();else if(e.key==='ArrowLeft')next(1);else if(e.key==='ArrowRight')next(-1);else return;e.preventDefault()});
+$('book').addEventListener('keydown',e=>{if($('give').open)return;if(e.key==='Escape')shut();else if(e.key==='ArrowLeft')next(1);else if(e.key==='ArrowRight')next(-1);else return;e.preventDefault()});
 $('again').onclick=()=>{const e=now?.trip;if(e){shut();acts.again(e)}};
 $('more').onclick=()=>{const e=now?.trip;if(e){shut();acts.more(e)}};
+$('hand').onclick=()=>{const e=now?.trip;if(e)acts.send(e)};
 $('fresh').onclick=()=>{shut();acts.fresh()};
 // 消すのは、2回押したときだけ
 $('burn').onclick=async()=>{const e=now?.trip;if(!e)return;if(!sure){sure=1;$('burn').textContent='本当に消す';$('burn').classList.add('sure');return}

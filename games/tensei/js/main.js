@@ -5,6 +5,8 @@ import{build,back,front,near,put,SPOT,WATER}from'./world.js';
 import{start,step as meetStep,draw as drawMeet,build as buildMeet,on}from'./meet.js';
 import*as snd from'./sound.js';
 import*as book from'./book.js';
+import{decode,wrap,MARK}from'./link.js';
+import{open as give}from'./send.js';
 const $=i=>document.getElementById(i),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let c=cv.getContext('2d'),W=0,H=0,D=1,tall=true;
 // ---- 絵の用意
@@ -157,8 +159,8 @@ function run(g,m){const r=rng(m+9);for(let i=0;i<7;i++){const x=m*(74+i*40)+(r()
 function stamp(){snd.wake();if(mode!=='draw')return;if(!order.length)return say('まだ真っ白です。目を描いてください');
   const L=measure(eyes[-1].st,-1),R=measure(eyes[1].st,1);if(!L.any&&!R.any&&!L.patch&&!R.patch)return say('白目の中にも墨を入れてください');
   for(const[e,q]of[[eyes[-1],L],[eyes[1],R]]){e.ls=q.lashSt;e.as=q.acc;e.patch=q.patch;e.tie=q.patch&&!q.strap}{ // 同じ竜の2度目からは、行き先の候補と出会う相手を変える
-    mark=book.pack(eyes[-1].st,eyes[1].st);const old=book.trips(mark);o=dragonOf(L,R,(seedOf(eyes[-1].st,eyes[1].st)+old.length*2654435761)>>>0,[...new Set([...seen,...(old.at(-1)?.meet||[]).map(q=>q[0])])]);if(!named&&old.length)named=old.at(-1).own||''}seen=o.meet.map(q=>q.k);if(o.made)for(const m of[-1,1]){const e=eyes[m];e.ls=e.ls.filter(j=>{const x=e.st[j].p.filter((_,i)=>i%3===0);return e.st[j].t!==3&&Math.max(...x)-Math.min(...x)<200})} // 塗った影や涙袋は、まつ毛と一緒に動かさない
-  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ls=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};for(const m of[-1,1]){const e=eyes[m];if(!e.patch&&!o.shade)e.ls=e.st.map((_,j)=>j).filter(j=>e.ls.includes(j)||!e.as.includes(j)&&root(m,e.st[j]));e.fs=e.patch||o.shade?[]:e.st.map((q,j)=>[j,e.as.includes(j)||e.ls.includes(j)?false:along(m,q)]).filter(q=>q[1])}{let a=0,n=0;for(const m of[-1,1])for(const j of eyes[m].as){const p=eyes[m].st[j].p;for(let i=2;i<p.length;i+=3){a+=p[i];n++}}thick=n&&!o.shade?clamp(a/n*2*K,5,22):10}redraw(eyes[-1],true);redraw(eyes[1],true);try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
+    mark=book.pack(eyes[-1].st,eyes[1].st);const old=book.trips(mark);if(gift){o=dragonOf(L,R,0,[],gift);named=gift.own}else{o=dragonOf(L,R,(seedOf(eyes[-1].st,eyes[1].st)+old.length*2654435761)>>>0,[...new Set([...seen,...(old.at(-1)?.meet||[]).map(q=>q[0])])]);if(!named&&old.length)named=old.at(-1).own||'';seen=o.meet.map(q=>q.k)}}if(o.made)for(const m of[-1,1]){const e=eyes[m];e.ls=e.ls.filter(j=>{const x=e.st[j].p.filter((_,i)=>i%3===0);return e.st[j].t!==3&&Math.max(...x)-Math.min(...x)<200})} // 塗った影や涙袋は、まつ毛と一緒に動かさない
+  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ls=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};for(const m of[-1,1]){const e=eyes[m];if(!e.patch&&!o.shade)e.ls=e.st.map((_,j)=>j).filter(j=>e.ls.includes(j)||!e.as.includes(j)&&root(m,e.st[j]));e.fs=e.patch||o.shade?[]:e.st.map((q,j)=>[j,e.as.includes(j)||e.ls.includes(j)?false:along(m,q)]).filter(q=>q[1])}{let a=0,n=0;for(const m of[-1,1])for(const j of eyes[m].as){const p=eyes[m].st[j].p;for(let i=2;i<p.length;i+=3){a+=p[i];n++}}thick=n&&!o.shade?clamp(a/n*2*K,5,22):10}redraw(eyes[-1],true);redraw(eyes[1],true);if(!gift)try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
 const spark=(x,y,vx,vy,s,l,k='star')=>{if(parts.length<420)parts.push({x,y,vx,vy,s,l,L:l,k,r:Math.random()*6})};
 const once=(k,t,f)=>{if(T-t0>=t&&!(said&k)){said|=k;f()}};
 function burst(){pals=[];ev.land=o.dest;fly={mi:0,q:null,rest:0,t:0,vx:0,vy:0,cx:0,cy:0,ang:-1.57,dir:o.gx>.1?1:o.gx<-.1?-1:o.meet[0].k.length%2?1:-1,end:0,sp:0};dr.flip=o.mode==='cross'?-fly.dir:o.dest!=='moon'&&o.gx<-.2?1:-1;shake=calm?0:1;snd.play('burst');snd.play('roar');
@@ -294,25 +296,39 @@ function end(k){const f=fly;f.end=f.t;f.k=k;f.px=dr.x;f.py=dr.y;f.a0=Math.atan2(
   if(k==='pond'){snd.play('splash');for(let i=0;i<130;i++){const a=-1.57+(Math.random()-.5)*1.5,v=500+Math.random()*1900;spark(dr.x+(Math.random()-.5)*500,WATER,Math.cos(a)*v,Math.sin(a)*v,12+Math.random()*40,1+Math.random()*1.1,'drop')}}
   if(k==='moon'||k==='cloud'||k==='peak'||k==='you')snd.play('moon')}
 let given='',named='',mark='',trip=null,again=0;
-function result(){const r=tell(o);given=r.name;$('name').textContent=named||given;naming(false);record(r);$('tale').replaceChildren(...r.text.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));set('end')}
+function result(){const r=tell(o);given=r.name;$('name').textContent=named||given;naming(false);record(r);$('new').textContent=gift?'自分の竜を描く':'別の目を描く';$('send').hidden=!trip;$('tale').replaceChildren(...r.text.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));set('end')}
 // 着いた場面を1枚の絵にする。画面の描き方をそのまま使い、大きさと写す範囲だけ変える
 function photo(){const k=canvas(720,1080),was=[c,W,H,D,cam,shake,flash,dr.open,tall];c=k.getContext('2d');W=360;H=540;D=2;tall=true;shake=flash=0;dr.open=fly.base??1;
   const z=W/(1500*Math.max(1,dr.s*1.12));cam={x:dr.x+(fly.k==='bell'&&!ends[o.fin]?.off?260:fly.k==='pine'?-120:0),y:fly.k==='pond'?WATER-260:dr.y+(fly.k==='you'?120:330),z};
   try{render()}finally{[c,W,H,D,cam,shake,flash,dr.open,tall]=was}return new Promise(f=>k.toBlob(f,'image/jpeg',.82))}
 // 冒険記に書く。絵は、着いてすぐと、少し落ち着いてからの2回写す（すぐ次へ進んでも残るように）
-function record(r){const e=trip={id:Date.now(),v:1,eyes:mark,name:r.name,own:named,text:r.text,self:o.self,dest:o.dest,fin:o.fin||'',meet:o.meet.map(q=>[q.k,q.how])};again=T+1.8;const p=photo();book.write(e);keep(e,p)}
+function record(r){if(gift){const old=book.log.find(q=>q.from&&q.eyes===mark&&q.dest===o.dest&&q.meet.map(z=>z[0]).join()===gift.meet.join());if(old||gift.look){trip=old||null;return}}
+  const e=trip={id:Date.now(),v:1,eyes:mark,name:r.name,own:named,text:r.text,self:o.self,dest:o.dest,fin:o.fin||'',meet:o.meet.map(q=>[q.k,q.how]),...(gift?{from:1}:{})};again=T+1.8;const p=photo();book.write(e);keep(e,p)}
 // 文は先にしまい、絵はでき次第足す
 const keep=(e,p)=>p.then(b=>{if(b&&book.log.includes(e)){e.pic=b;book.write(e)}});
-const reread=()=>{again=0;keep(trip,photo())};
+const reread=()=>{again=0;const p=photo();keep(trip,p);return p};
 const fly1=e=>{const[L,R]=book.unpack(e.eyes);named=e.own;load(L,R)};
-const read=()=>{reading=true;if(mode==='end'&&again)reread();book.show({closed(){reading=false},again(e){fly1(e);begin();stamp()},more(e){fly1(e);begin();save()},fresh(){$('new').onclick()}})};
+const read=()=>{reading=true;if(mode==='end'&&again)reread();book.show({closed(){reading=false},again(e){leave();if(e.from){receive({own:e.own,dest:e.dest,meet:e.meet.map(q=>q[0]),eyes:book.unpack(e.eyes)});rouse();return}fly1(e);begin();stamp()},more(e){leave();fly1(e);if(e.from)named='';begin();save()},send:e=>pass(e,()=>e.pic),fresh(){$('new').onclick()}})};
 let reading=false;
+// ---- 竜を送る・受け取る
+let gift=null; // 受け取った竜（行き先と出会いは、送った人の所と同じ）
+const pass=(e,pic)=>{const was=reading;reading=true;const text=wrap(e,book.unpack(e.eyes));give({text,name:e.own||e.name,pic:pic(),closed(){reading=was},look(){reading=false;book.shut();receive({...decode(text),look:true})}})};
+$('send').onclick=()=>{if(trip)pass(trip,()=>again?reread():trip.pic||photo())};
+// 受け取ったら、題字の画面で眠らせておく。自分の描きかけは残す
+function receive(g){wipe();gift=g;load(g.eyes[0],g.eyes[1]);view=tall?-1:'both';fast=false;says=[];again=0;trip=null;document.body.dataset.gift='1';$('lead').textContent='竜が一匹、届きました。まだ眠っています。';set('title');cam=shot();dr.open=0}
+function rouse(){snd.wake();mode='draw';ucam=null;stamp()}
+// 受け取った竜を閉じて、自分の目に戻る
+function leave(){if(!gift)return false;gift=null;named='';delete document.body.dataset.gift;$('lead').textContent=LEAD;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}load([],[]);draft();return true}
+const LEAD=$('lead').textContent,draft=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY));if(d?.[0]&&d[1])load(d[0],d[1])}catch(e){}};
+// リンクで開かれたとき
+function arrive(){const h=location.hash.slice(1);if(!h.startsWith(MARK))return;book.shut();try{receive(decode(h))}catch(e){if(mode!=='title')return say('このリンクの竜は、開けませんでした');$('lead').textContent='リンクが途中で切れていました。\nもう一度、送ってもらってください。'}}
+$('wakeup').onclick=rouse;$('mine').onclick=()=>{leave();begin()};
 // 早送り：押すたびに入れたり切ったり。次の竜にも続く
 $('quick').onclick=()=>{quick=!quick;$('quick').setAttribute('aria-pressed',quick)};
 // スキップ：着いて落ち着くところまで、絵も音も出さずに進める
 $('skip').onclick=()=>{if(mode!=='wake'&&mode!=='fly')return;snd.hold(true);try{for(let i=0;i<4000&&mode!=='end';i++)step(1/40)}finally{snd.hold(false)}shake=0;shards=null;flash=.55;$('new').focus({preventScroll:true})};
 // タイトルへ：描きかけや飛んでいる途中の目は、そのまま残す。飛び終わった竜は冒険記にあるので、白い目に戻す
-$('home').onclick=()=>{const done=mode==='end';if(done&&again)reread();if(done){named='';eyes[-1].st=[];eyes[1].st=[];order=[]}wipe();view=tall?-1:'both';fast=false;says=[];again=0;save();set('title');cam=shot();$('old').hidden=!book.log.length;$('go').focus({preventScroll:true})};
+$('home').onclick=()=>{const done=mode==='end';if(done&&again)reread();if(!leave()&&done){named='';eyes[-1].st=[];eyes[1].st=[];order=[]}wipe();view=tall?-1:'both';fast=false;says=[];again=0;save();set('title');cam=shot();$('old').hidden=!book.log.length;$('go').focus({preventScroll:true})};
 $('log').onclick=$('old').onclick=read;book.ready.then(()=>$('old').hidden=!book.log.length);
 function naming(on){$('rename').hidden=!on;$('name').hidden=$('edit').hidden=on;if(on){$('own').value=$('name').textContent;$('own').focus();$('own').select()}}
 $('edit').onclick=()=>naming(true);
@@ -320,12 +336,12 @@ $('rename').onsubmit=e=>{e.preventDefault();named=$('own').value.trim();$('name'
 // 文字盤が出ても、名前の欄が隠れないようにする
 const lift=()=>{const v=window.visualViewport;$('end').style.transform=v&&!$('rename').hidden&&innerHeight-v.height-v.offsetTop>60?`translateY(${v.offsetTop+v.height-innerHeight}px)`:''};window.visualViewport?.addEventListener('resize',lift);window.visualViewport?.addEventListener('scroll',lift);
 // ---- 毎フレーム
-function wake(){const t=T-t0,b=(a,d=.16)=>1-Math.exp(-(((t-a)/d)**2)*4);dr.open=Math.min(b(1.35),b(1.95),b(2.2),b(3.5));
+function wake(){const t=T-t0,b=(a,d=.16)=>1-Math.exp(-(((t-a)/d)**2)*4);dr.open=gift&&t<1.35?0:Math.min(b(1.35),b(1.95),b(2.2),b(3.5));
   once(1,1.3,()=>snd.play('blink'));once(2,1.9,()=>snd.play('blink'));
   const L=t<2.5?0:t<3?-1:t<3.45?1:0;if(L)once(L<0?4:8,0,()=>snd.play('look'));dr.ex=lerp(dr.ex,L*1.2,.22);
   once(16,3.6,()=>{snd.play('rumble');shake=calm?0:.35});if(t>3.6){dr.wave=clamp((t-3.6)*.7);shake=calm?0:Math.max(shake,.25)}if(t>4.5){dr.open=1;burst()}}
 function step(dt){T+=dt;if(again&&T>again){if(mode==='end')reread();else again=0}if(mode==='wake')wake();if(fly)flight(dt);
-  if(mode==='title')dr.wave=calm?0:.0;
+  if(mode==='title'){dr.wave=calm?0:.0;if(gift)dr.open=0}
   const k=1-Math.exp(-dt*(mode==='wake'?4:6));let g=shot();
   if(fly){const e=mode==='end',ps=o.made&&o.mode!=='cross'&&!fly.end&&fly.t>poseAt()&&fly.t<poseAt()+2.2,z=(tall?W/1290:H/1900)*(ps?o.mode==='front'?1.1:1.45:e?(tall?1.12:1.15):o.mode==='front'&&fly.t<2.2?.9:.84*(1+(fly.near||0)*.16-o.pts.cool*.2-o.pts.sharp*.1)),pan=e?(tall?$('end').offsetHeight/2/z:0):0;g={x:dr.x+(e&&!tall?W*.2/z:fly.end?(fly.still?{bell:400,pine:-400,pond:0}[fly.k]:fly.k==='bell'&&!ends[o.fin]?.off?230:0):o.gx*150),y:(fly.k==='pond'&&fly.end?WATER-(fly.still?430:o.fin==='look'?130:o.fin==='skip'?430:o.made?300:170):dr.y)+(e?pan-40:0),z}}
   const kk=fly&&!fly.end?1-Math.exp(-dt*4.4):k;cam.x=lerp(cam.x,g.x,kk);cam.y=lerp(cam.y,g.y,kk);cam.z*=(g.z/cam.z)**(fly?1-Math.exp(-dt*2):k);shake=Math.max(0,shake-dt*.9);flash=Math.max(0,flash-dt*3.2);
@@ -414,12 +430,12 @@ const undo=()=>{const m=order.pop();if(!m)return;eyes[m].st.pop();redraw(eyes[m]
 $('go').onclick=begin;$('stamp').onclick=stamp;$('undo').onclick=undo;$('clear').onclick=()=>{const v=view==='both'?[-1,1]:[view];for(const m of v){eyes[m].st=[];redraw(eyes[m])}order=order.filter(m=>!v.includes(m));save();ui()};
 for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{tool=+b.dataset.t;ui()};
 for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{view=b.dataset.v==='both'?'both':+b.dataset.v;ucam=null;ui()};
-$('new').onclick=()=>{named='';eyes[-1].st=[];eyes[1].st=[];order=[];save();begin()};$('fix').onclick=()=>{begin();save()};
+$('new').onclick=()=>{if(leave())return begin();named='';eyes[-1].st=[];eyes[1].st=[];order=[];save();begin()};$('fix').onclick=()=>{begin();save()};
 let mt=false;$('mute').onclick=()=>{mt=!mt;snd.mute(mt);$('mute').textContent=mt?'音を出す':'音を消す'};
 addEventListener('keydown',e=>{if(mode==='draw'&&(e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>stop=document.hidden);
 document.fonts?.load('40px "Yuji Boku"','睛ゴーンスカッバリドビごんっぱくふぐうお').catch(()=>{});
 resize();view=tall?-1:'both';cam=shot();set('title');
-try{const d=JSON.parse(sessionStorage.getItem(KEY));if(d?.[0]&&d[1])load(d[0],d[1])}catch(e){}
+draft();arrive();addEventListener('hashchange',arrive);
 requestAnimationFrame(loop);setTimeout(build,300);setTimeout(buildMeet,700);
 window.tensei={spine:b=>{bent=b;const p=spine(T);bent=true;return p.map((q,i)=>[...q,girth(i/(p.length-1))])},load,begin,stamp,state:()=>({mode,o,fly,view,n:order.length,x:dr.x,y:dr.y,pals:pals.map(q=>q.k),q:fly?.q?.k}),cam:()=>({...cam}),run:s=>{for(let i=0;i<s*60;i++)step(1/60);render()},pause:v=>stop=v,step:s=>{for(let i=0;i<s*60;i++)step(1/60)}}; // 動作確認用

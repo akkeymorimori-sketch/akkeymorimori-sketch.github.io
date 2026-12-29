@@ -109,7 +109,8 @@ export function measure(st,m){const o=eyeOf(st,m);o.frame=false;o.acc=[];o.bridg
   const S=sock(m),far=st.map((q,j)=>{if(q.t===2||f.includes(j))return false;let a=9999,b=0;for(let i=0;i<q.p.length;i+=3){const d=Math.abs(q.p[i]-S.x);a=Math.min(a,d);b=Math.max(b,d)}return b>470&&a>250}),keep=st.map((_,j)=>j).filter(j=>!f.includes(j)&&!far[j]),q=eyeOf(keep.map(j=>st[j]),m);
   q.lashSt=q.lashSt.map(j=>keep[j]);q.still=q.still.map(j=>keep[j]);q.patch=q.dark=false;q.frame=true;q.acc=st.map((_,j)=>j).filter(j=>!keep.includes(j));q.strap=o.strap;q.bridge=o.bridge;return q}
 // 両目を合わせて、竜の動きのもとにする
-export function dragonOf(L,R,seed=0,seen=[]){const P=(L.patch?1:0)+(R.patch?1:0),n=(L.any?1:0)+(R.any?1:0)||1,cross=L.any&&R.any?(L.gx-R.gx)/2:0;
+// fix：送られてきた竜。行き先と出会いが決まっている
+export function dragonOf(L,R,seed=0,seen=[],fix=null){const P=(L.patch?1:0)+(R.patch?1:0),n=(L.any?1:0)+(R.any?1:0)||1,cross=L.any&&R.any?(L.gx-R.gx)/2:0;
   const o={gx:(L.gx+R.gx)/n,gy:(L.gy+R.gy)/n,cross,light:L.light+R.light,lash:(L.lash+R.lash)/2,lashL:L.lash,lashR:R.lash,n:L.tips.length+R.tips.length,patch:P,side:L.patch?-1:R.patch?1:0,blind:P>0&&!L.any&&!R.any};
   // サングラス：両目とも黒く隠れている。ななめのひもが両方にあれば、両目眼帯
   o.shade=L.dark&&R.dark&&!(L.diag&&R.diag);if(o.shade)o.patch=0;
@@ -129,12 +130,12 @@ export function dragonOf(L,R,seed=0,seen=[]){const P=(L.patch?1:0)+(R.patch?1:0)
   o.vel=1+pts.sharp*.75+pts.angry*.2-pts.sweet*.16-pts.sleepy*.34;o.weave=Math.max(.1,1+pts.sweet*1.3-pts.sharp*.95+pts.sleepy*.5);o.jit=cl((av(q=>q.messy)-14)/40,0,1)*.7+pts.angry*.5;o.drift=cl((13-av(q=>q.nib))/8,0,1);
   // 行き先：見ているほうのいちばん近いもの。まっすぐ見ていれば、性格で決まる。まつ毛が重すぎると、どこを見ていても池へ落ちる
   const list=({sweet:['you','you','moon','cloud'],cool:['peak','moon','peak','pond'],sharp:['moon','bell','pine','moon'],sleepy:['cloud','peak','moon','pond','pine','bell'],cry:['cloud','you','peak','pond'],angry:['peak','you','cloud','bell'],dizzy:['pond','cloud','peak','you']}[o.self]||['moon','cloud','peak','you']),ahead=o.made||o.patch?'moon':list[seed%list.length],above=o.self==='sleepy'||o.self==='plain'&&!o.made&&seed%5>2?'cloud':'moon';
-  o.dest=o.shade?'bell':o.blind||o.mode==='cross'||o.heavy?'pond':o.mode==='apart'?'none':o.mode==='front'?ahead:Math.abs(o.gx)>Math.abs(o.gy)?o.gx>0?'bell':'pine':o.gy<0?above:'pond';
+  o.dest=o.shade?'bell':o.blind||o.mode==='cross'||o.heavy?'pond':o.mode==='apart'?'none':o.mode==='front'?ahead:Math.abs(o.gx)>Math.abs(o.gy)?o.gx>0?'bell':'pine':o.gy<0?above:'pond';if(fix)o.dest=fix.dest;
   // メガネ：よく見えるので、ぶつかる手前で止まれる
   o.stop=o.glass===2&&o.mode==='go'&&!o.heavy&&!o.dazzle&&o.dest!=='moon';
   // 道中：2つに出会う。1つ目は見た目や一番強い性格で、2つ目は次に強い性格で反応する
   const act=[...(o.shade?['shade']:o.blind?['blind']:o.made?['made']:o.glass===2?['glass']:[]),...mood];if(!act.length)act.push('plain');
-  const pool=KINDS.filter(q=>!seen.includes(q)),i=seed%pool.length,j=(i+1+(seed>>>8)%(pool.length-1))%pool.length;o.meet=[i,j].map((q,n)=>{const as=act[n]||act[0],[how,text]=MEET[pool[q]][as];return{k:pool[q],as,how,text}});
+  const pool=KINDS.filter(q=>!seen.includes(q)),i=seed%pool.length,j=(i+1+(seed>>>8)%(pool.length-1))%pool.length;o.meet=(fix?fix.meet:[pool[i],pool[j]]).map((k,n)=>{const as=act[n]||act[0],[how,text]=MEET[k][as];return{k,as,how,text}});
   // 結末：同じ場所でも、性格で違うことが起きる
   o.end='';if(o.dest!=='none'&&!o.stop&&!o.shade&&!o.blind&&!o.heavy){const f=FIN[o.dest];[o.fin,o.end]=f[o.self]||f.plain;if(o.made||o.dazzle)o.fin=''}else o.fin='';
   return o}
