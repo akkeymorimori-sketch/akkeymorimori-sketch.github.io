@@ -16,7 +16,7 @@ headS.getContext('2d').drawImage(head,0,0,headS.width,headS.height);
 // 描いた絵は、描いたまま目にくっついている。太さも形も変えず、ふちも足さない。分けるのは次の3つだけ
 // iris：白目の中だけにある線（黒目。目を動かすと一緒に動く）　acc：メガネ（ずれたり落ちたりする）　art：それ以外
 const Q=2,K=EYE.s/1000,EB=EYE.s*(HI-LO)/1000,EC=EB*Q,KEY='tensei.draft';
-const eyes={};for(const m of[-1,1])eyes[m]={m,st:[],art:canvas(EC,EC),iris:canvas(EC,EC),lid:canvas(EC,EC),lidK:-1,acc:canvas(EC,EC),accH:canvas(EC,EC),as:[],ls:[],fs:[],patch:false};
+const eyes={};for(const m of[-1,1])eyes[m]={m,st:[],art:canvas(EC,EC),iris:canvas(EC,EC),lid:canvas(EC,EC),lidK:-1,acc:canvas(EC,EC),accH:canvas(EC,EC),as:[],ls:[],fs:[],patch:false,inn:new Set()};
 const ctxOf=k=>{const g=k.getContext('2d');g.setTransform(K*Q,0,0,K*Q,-LO*K*Q,-LO*K*Q);return g};
 let order=[];                                              // 一筆戻すための、描いた順
 const COL=['#121217','#121217','#fdfcf9',RED];
@@ -32,8 +32,24 @@ const faceX=(m,x)=>m*EYE.x+(x-500)*K,faceY=y=>EYE.y+(y-500)*K;
 // 目の中心からの離れ方。白目のふちが1
 const away=(m,x,y)=>Math.hypot((x-500-18*m)/371,(y-516)/242);
 function inner(m,s){for(let i=0;i<s.p.length;i+=3)if(away(m,s.p[i],s.p[i+1])+s.p[i+2]/300>.97)return false;return true}
+// 完成のとき、線を層に分ける。下から iris（目玉と動く）→ art → 二重の線・まつ毛。描いた順とちがう重なり方をして、上に描いた線が隠れるときは、同じ層にそろえる
+const CELL=12,NC=Math.ceil((HI-LO)/CELL);
+function cells(s){const o=new Set(),p=s.p;for(let i=0;i<p.length;i+=3){const a=Math.max(0,i-3),r=Math.max(9,p[i+2]),n=Math.max(1,Math.ceil(Math.hypot(p[i]-p[a],p[i+1]-p[a+1])/CELL));for(let q=1;q<=n;q++){const x=lerp(p[a],p[i],q/n)-LO,y=lerp(p[a+1],p[i+1],q/n)-LO;
+    for(let Y=Math.max(0,(y-r)/CELL|0);Y<=Math.min(NC-1,(y+r)/CELL|0);Y++)for(let X=Math.max(0,(x-r)/CELL|0);X<=Math.min(NC-1,(x+r)/CELL|0);X++)if(((X+.5)*CELL-x)**2+((Y+.5)*CELL-y)**2<=r*r)o.add(Y*NC+X)}}return o}
+function arrange(e){e.inn=new Set();if(e.patch||e.as.length===e.st.length)return;const m=e.m,st=e.st,C=st.map(cells),ink=j=>Math.max(1,st[j].t),hit=(i,j)=>{let n=0;for(const v of C[j])if(C[i].has(v))n++;return n/(C[j].size||1)};
+  // まつ毛や二重の線の上に、あとから別の色を重ねていたら、その線は動かさずに絵として残す
+  const top=j=>e.ls.includes(j)||e.fs.some(q=>q[0]===j),over=i=>st.some((s,j)=>j>i&&s.t!==3&&ink(j)!==ink(i)&&!top(j)&&!e.as.includes(j)&&hit(i,j)>.25);const no=new Set([...e.ls,...e.fs.map(q=>q[0])].filter(over));e.ls=e.ls.filter(j=>!no.has(j));e.fs=e.fs.filter(q=>!no.has(q[0]));
+  // 白目とそのふちから、はみ出した割合
+  const out=j=>{let n=0;for(const v of C[j]){const x=faceX(m,(v%NC+.5)*CELL+LO),y=faceY(((v/NC|0)+.5)*CELL+LO),a=x*m;if(a<X0-8||a>X1+8||y<lidAt(0,x)-15||y>lidAt(1,x)+15)n++}return n/(C[j].size||1)};
+  const mid=j=>{const p=st[j].p;let a=0;for(let i=0;i<p.length;i+=3)a+=away(m,p[i],p[i+1]);return a/(p.length/3)<.8},all=st.map((_,j)=>j).filter(j=>!top(j)&&!e.as.includes(j)),big=[];
+  for(const j of all){if(inner(m,st[j])||mid(j)&&out(j)<.05)e.inn.add(j);else if(st[j].t<2&&mid(j))big.push(j)}
+  // 黒目の上に描いた光や紅は、黒目と一緒に動かす
+  const pupil=new Set();for(const j of e.inn)if(st[j].t<2)for(const v of C[j])pupil.add(v);for(const j of all)if(st[j].t>1&&!e.inn.has(j)){let n=0;for(const v of C[j])if(pupil.has(v))n++;if(n/C[j].size>.6&&out(j)<.15)e.inn.add(j)}
+  // 大きくはみ出した黒目は動かせない。それと重なる線も、下に隠れる線も、まとめて動かない層へ
+  const go=big.slice(),drop=j=>{if(e.inn.delete(j))go.push(j)};for(const j of[...e.inn])if(all.some(i=>i<j&&!e.inn.has(i)&&ink(i)!==ink(j)&&hit(i,j)>.08))drop(j);
+  while(go.length){const i=go.pop();for(const j of[...e.inn])if(hit(i,j)>.15||hit(j,i)>.15)drop(j)}}
 function redraw(e,split=false){const a=ctxOf(e.art),b=ctxOf(e.iris),w=ctxOf(e.acc),h=ctxOf(e.accH);for(const g of[a,b,w,h])g.clearRect(LO,LO,HI-LO,HI-LO);hiKey='';e.lidK=-1;
-  e.st.forEach((s,j)=>{const worn=split&&e.as.includes(j),g=!split?a:worn?w:e.ls.includes(j)||e.fs.some(q=>q[0]===j)?null:!e.patch&&inner(e.m,s)?b:a;if(!g)return;
+  e.st.forEach((s,j)=>{const worn=split&&e.as.includes(j),g=!split?a:worn?w:e.ls.includes(j)||e.fs.some(q=>q[0]===j)?null:e.inn.has(j)?b:a;if(!g)return;
     if(worn&&s.t!==2){const q={t:2,p:s.p.map((v,i)=>i%3===2?v+10:v)};for(let i=0;i<q.p.length;i+=3)seg(h,q,i)}
     for(let i=0;i<s.p.length;i+=3)seg(g,s,i)})}
 // まぶた。o=1で開き、0で閉じる。目じりと目がしらは動かない
@@ -160,7 +176,7 @@ function stamp(){snd.wake();if(mode!=='draw')return;if(!order.length)return say(
   const L=measure(eyes[-1].st,-1),R=measure(eyes[1].st,1);if(!L.any&&!R.any&&!L.patch&&!R.patch)return say('白目の中にも墨を入れてください');
   for(const[e,q]of[[eyes[-1],L],[eyes[1],R]]){e.ls=q.lashSt;e.as=q.acc;e.patch=q.patch;e.tie=q.patch&&!q.strap}{ // 同じ竜の2度目からは、行き先の候補と出会う相手を変える
     mark=book.pack(eyes[-1].st,eyes[1].st);const old=book.trips(mark);if(gift){o=dragonOf(L,R,0,[],gift);named=gift.own}else{o=dragonOf(L,R,(seedOf(eyes[-1].st,eyes[1].st)+old.length*2654435761)>>>0,[...new Set([...seen,...(old.at(-1)?.meet||[]).map(q=>q[0])])]);if(!named&&old.length)named=old.at(-1).own||'';seen=o.meet.map(q=>q.k)}}if(o.made)for(const m of[-1,1]){const e=eyes[m];e.ls=e.ls.filter(j=>{const x=e.st[j].p.filter((_,i)=>i%3===0);return e.st[j].t!==3&&Math.max(...x)-Math.min(...x)<200})} // 塗った影や涙袋は、まつ毛と一緒に動かさない
-  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ls=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};for(const m of[-1,1]){const e=eyes[m];if(!e.patch&&!o.shade)e.ls=e.st.map((_,j)=>j).filter(j=>e.ls.includes(j)||!e.as.includes(j)&&root(m,e.st[j]));e.fs=e.patch||o.shade?[]:e.st.map((q,j)=>[j,e.as.includes(j)||e.ls.includes(j)?false:along(m,q)]).filter(q=>q[1])}{let a=0,n=0;for(const m of[-1,1])for(const j of eyes[m].as){const p=eyes[m].st[j].p;for(let i=2;i<p.length;i+=3){a+=p[i];n++}}thick=n&&!o.shade?clamp(a/n*2*K,5,22):10}redraw(eyes[-1],true);redraw(eyes[1],true);if(!gift)try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
+  if(o.shade)for(const m of[-1,1]){const e=eyes[m];e.as=e.st.map((_,j)=>j);e.ls=[];e.tie=false}linked=L.bridge||R.bridge;rims={[-1]:rim(eyes[-1]),1:rim(eyes[1])};for(const m of[-1,1]){const e=eyes[m];if(!e.patch&&!o.shade)e.ls=e.st.map((_,j)=>j).filter(j=>e.ls.includes(j)||!e.as.includes(j)&&root(m,e.st[j]));e.fs=e.patch||o.shade?[]:e.st.map((q,j)=>[j,e.as.includes(j)||e.ls.includes(j)?false:along(m,q)]).filter(q=>q[1])}{let a=0,n=0;for(const m of[-1,1])for(const j of eyes[m].as){const p=eyes[m].st[j].p;for(let i=2;i<p.length;i+=3){a+=p[i];n++}}thick=n&&!o.shade?clamp(a/n*2*K,5,22):10}for(const m of[-1,1]){arrange(eyes[m]);redraw(eyes[m],true)}if(!gift)try{sessionStorage.removeItem(KEY)}catch(e){}snd.play('stamp');said=0;set('wake')}
 const spark=(x,y,vx,vy,s,l,k='star')=>{if(parts.length<420)parts.push({x,y,vx,vy,s,l,L:l,k,r:Math.random()*6})};
 const once=(k,t,f)=>{if(T-t0>=t&&!(said&k)){said|=k;f()}};
 function burst(){pals=[];ev.land=o.dest;fly={mi:0,q:null,rest:0,t:0,vx:0,vy:0,cx:0,cy:0,ang:-1.57,dir:o.gx>.1?1:o.gx<-.1?-1:o.meet[0].k.length%2?1:-1,end:0,sp:0};dr.flip=o.mode==='cross'?-fly.dir:o.dest!=='moon'&&o.gx<-.2?1:-1;shake=calm?0:1;snd.play('burst');snd.play('roar');
@@ -266,7 +282,7 @@ function flight(dt){const f=fly,S=o.dest==='pond'?[dr.x+f.dir*500,WATER]:SPOT[o.
   const vx0=tx-dr.x,vy0=ty-dr.y;
   moveTo(tx,ty,s,(f.miss&&t-f.miss<2.4)||(f.end&&(f.k!=='moon'||end0)&&f.k!=='none'));dr.rot=lerp(dr.rot,rot,dt*quick);
   // まばたき。まぶしいと細目、重いと半目、眠いと目が落ちる。線でつぶった目は、描いた線を見せる
-  const bl=((t+2.2)*1000|0)%3100,base=o.blind||o.shut?1:shut?.04:pose?.98:o.dazzle?.55+.3*Math.sin(t*11):o.heavy?.62:P.sleepy?.62+.3*Math.sin(t*1.5):1,hurt=f.bonk&&t-f.bonk<.3;dr.open=lerp(dr.open,o.shut?1:hurt||bl<130&&!shut?.05:base,dt*(shut?5:22));f.base=o.shut?1:base;
+  const bl=((t+2.2)*1000|0)%3100,base=o.blind||o.shut?1:shut?.04:pose?.98:o.dazzle&&!f.end?.55+.3*Math.sin(t*11):o.heavy?.62:P.sleepy?.62+.3*Math.sin(t*1.5):1,hurt=f.bonk&&t-f.bonk<.3;dr.open=lerp(dr.open,o.shut?1:hurt||bl<130&&!shut?.05:base,dt*(shut?5:22));f.base=o.shut?1:base;
   // 目は、会ったものを追う。そっけない竜は、わざと目をそらす
   if(f.q&&f.q.t<1.7){const m=o.self==='cool'?-1:1;eye=[f.q.side*.9*m,f.q.low?.9:o.self==='cool'?.2:-1.1]}
   dr.ex=lerp(dr.ex,o.blind?0:eye?eye[0]:f.end?Math.sin(t*.8)*.5:clamp(o.gx*.6,-.6,.6),dt*(eye?8:3));dr.ey=lerp(dr.ey,eye?eye[1]:0,dt*8);
@@ -438,4 +454,4 @@ document.fonts?.load('40px "Yuji Boku"','睛ゴーンスカッバリドビごん
 resize();view=tall?-1:'both';cam=shot();set('title');
 draft();arrive();addEventListener('hashchange',arrive);
 requestAnimationFrame(loop);setTimeout(build,300);setTimeout(buildMeet,700);
-window.tensei={spine:b=>{bent=b;const p=spine(T);bent=true;return p.map((q,i)=>[...q,girth(i/(p.length-1))])},load,begin,stamp,state:()=>({mode,o,fly,view,n:order.length,x:dr.x,y:dr.y,pals:pals.map(q=>q.k),q:fly?.q?.k}),cam:()=>({...cam}),run:s=>{for(let i=0;i<s*60;i++)step(1/60);render()},pause:v=>stop=v,step:s=>{for(let i=0;i<s*60;i++)step(1/60)}}; // 動作確認用
+window.tensei={head(w=900){const k=canvas(w,w*.62),g=k.getContext('2d'),was={...dr},f=hiOn;hiOn=false;Object.assign(dr,{x:0,y:0,s:1,rot:0,sx:1,open:1,ex:0,ey:0,beat:0,flap:0,wave:0,hx:0,hy:0,gx:0,gy:0,ga:0,gone:false,run:0});g.scale(w/800,w/800);g.translate(400,250);drawHeadAll(g,0,true);Object.assign(dr,was);hiOn=f;return k},spine:b=>{bent=b;const p=spine(T);bent=true;return p.map((q,i)=>[...q,girth(i/(p.length-1))])},load,begin,stamp,state:()=>({mode,o,fly,view,n:order.length,x:dr.x,y:dr.y,pals:pals.map(q=>q.k),q:fly?.q?.k}),cam:()=>({...cam}),run:s=>{for(let i=0;i<s*60;i++)step(1/60);render()},pause:v=>stop=v,step:s=>{for(let i=0;i<s*60;i++)step(1/60)}}; // 動作確認用
